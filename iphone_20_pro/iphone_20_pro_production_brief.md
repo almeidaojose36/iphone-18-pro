@@ -28,7 +28,7 @@ Voiceover copy: `iphone_20_pro_voiceover_script.md`
 ## Global Visual & Branding Rules
 
 - **3D Brand Logos on Mention:** Whenever a brand (`Apple`, `Honor`, `Xiaomi`) is spoken in the voiceover, float its transparent-background extruded 3D metallic/glass logo with subtle rim lighting beside the hardware for 1.5–2 seconds, then fade out cleanly. Never place logos inside white-box plaques or keep them pinned across the outro.
-- **B-Roll Pacing Rule:** Never stay in pure 3D renders for more than 25–35 seconds without cutting to a 3–5 second moody, cinematic human B-roll clip or physical analogy shot. (Within each chapter, no 3D stretch below runs longer than 33s; the chapter changes into Ch. 2 and Ch. 5 count as resets because the whole environment changes.)
+- **B-Roll Pacing Rule:** Never stay in pure 3D renders for more than 25–35 seconds without cutting to a 3–5 second moody, cinematic human B-roll clip or physical analogy shot. (No 3D stretch below runs longer than 33s.)
 - **Bottom-Right Footnotes:** Include understated source/prototype labels in the bottom-right corner (`Based on Dec 2026 leaks`, `Prototype specs subject to change`, `Simplified illustration, not to scale`).
 - **Dark Studio (`#0D0F14`) Reserve:** Use strictly for the Host Intro exploded-layer lockup (0:47–0:53) and the final `WATCH NEXT` End Screen (7:34–8:00).
 
@@ -70,8 +70,9 @@ Voiceover copy: `iphone_20_pro_voiceover_script.md`
 ### Chapter 2: A frame built from titanium dust (2:07 – 3:37) — Scenario 2: Laser Powder-Bed Cleanroom Bay
 
 - **Chapter Card (2:07):** `CHAPTER 2` / `A frame built from titanium dust`.
-- **2:07 – 2:31 (3D Powder-Bed Sintering — *"Apple is bringing titanium back…"*):** Camera enters a bright industrial metal-printing cleanroom bay. A sweeping recoater blade spreads fine silver-grey recycled titanium powder; a sharp cyan/white laser traces and fuses the iPhone 20 Pro mid-frame layer-by-layer out of the dust.
-  - **3D Logo Cue (2:11 — *"Apple is bringing titanium back"*):** Floating metallic Apple 3D logo for 1.5s.
+- **2:07 – 2:12 (Human B-Roll #3c — 5s — *"After moving to an aluminum unibody on the iPhone 18 Pro…"*):** Hand turning a current aluminum iPhone in window light, catching the matte metal edge.
+- **2:12 – 2:31 (3D Powder-Bed Sintering — *"Apple is bringing titanium back…"*):** Camera enters a bright industrial metal-printing cleanroom bay. A sweeping recoater blade spreads fine silver-grey recycled titanium powder; a sharp cyan/white laser traces and fuses the iPhone 20 Pro mid-frame layer-by-layer out of the dust.
+  - **3D Logo Cue (2:12 — *"Apple is bringing titanium back"*, first frame back in 3D):** Floating metallic Apple 3D logo for 1.5s.
   - **Headline Callout (2:18 — *"the frame is 3D-printed"*):** `LAYER-BY-LAYER TITANIUM`
 - **2:31 – 2:36 (Human B-Roll #4 — 5s — *"When you mill a frame from a solid chunk of metal…"*):** Macro real-world clip of a CNC mill throwing metal chips, or precision metal laser sparks.
 - **2:36 – 2:59 (3D Stress-Point Reinforcement — *"Printing layer by layer lets engineers add extra titanium…"*):** X-ray wireframe of the printed chassis lights up internal structural ribs thickening specifically at the four corners and around the Camera Control slot—contrasted with an amber ghost of wasted CNC-milled titanium scrap falling away.
@@ -111,7 +112,8 @@ Voiceover copy: `iphone_20_pro_voiceover_script.md`
 ### Chapter 5: What to keep in mind & Outro (6:31 – 8:00) — Scenario 5: Comparison Workbench → Dark End-Screen
 
 - **Chapter Card (6:31):** `CHAPTER 5` / `Wait or buy now?`
-- **6:31 – 6:46 (3D Comparison Workbench Intro — *"One quick reality check…"*):** The iPhone 18 Pro (left) and leaked iPhone 20 Pro prototype (right) rest on a clean studio workbench; a small amber tag `! Unconfirmed final name & specs` appears over the prototype.
+- **6:31 – 6:36 (Human B-Roll #8b — 5s — *"One quick reality check… inside Apple's factories"*):** Moody shot of an electronics assembly line, workers in cleanroom suits handling unbranded devices.
+- **6:36 – 6:46 (3D Comparison Workbench Intro — *"unreleased prototypes only carry internal codenames"*):** The iPhone 18 Pro (left) and leaked iPhone 20 Pro prototype (right) rest on a clean studio workbench; a small amber tag `! Unconfirmed final name & specs` appears over the prototype.
 - **6:46 – 6:51 (Human B-Roll #9 — 5s — *"details can still shift before a September 2027 launch"*):** Person setting their phone down on a desk next to a coffee cup, thinking over an upgrade.
 - **6:51 – 7:23 (3D Comparison Workbench Checklists — *"So here's the simple version."*):** Animated minimalist checklist cards slide in:
   - **Buy Today (iPhone 18 Pro, ~6:53):** `✓ Variable-aperture camera` · `✓ Up to 34h / 43h video playback` · `✓ Available now`
