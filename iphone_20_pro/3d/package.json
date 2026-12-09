@@ -1,0 +1,11 @@
+{
+  "name": "deep-teardown-iphone-20-pro-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}
