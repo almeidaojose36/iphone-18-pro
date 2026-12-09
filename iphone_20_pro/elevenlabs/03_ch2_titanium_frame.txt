@@ -1,0 +1,9 @@
+After moving to an aluminum unibody on the iPhone 18 Pro, Apple is bringing titanium back for this prototype—only this time, it isn't carving the frame out of a solid metal block.
+
+Instead, the frame is 3D-printed using recycled aerospace-grade titanium powder. Inside a laser printer, a thin bed of fine titanium dust gets melted layer by layer into the exact shape of the phone's chassis.
+
+That manufacturing shift solves a very practical engineering problem. When you mill a frame from a solid chunk of metal, you waste a huge amount of material and you're limited in how you shape the inside walls. Printing the metal layer by layer lets engineers deposit extra titanium right around the corners, button openings, and stress points where phones usually bend or crack during a drop, while keeping the rest of the frame thin and light.
+
+There is one catch Apple is still wrestling with right now, and it explains why the leaked prototype only shows bare, raw titanium.
+
+Printed metal naturally comes out with a microscopic, grainy surface texture. On cellular Apple Watch models, Apple actually used a similar printed texture on the inside of the case so the plastic antenna strips could grip the metal tighter. On the outside of a flagship iPhone, however, that same micro-texture makes it much harder for colored PVD coatings to bond smoothly and evenly. Until Apple perfects that finish before launch, raw titanium is the cleanest version they can show.

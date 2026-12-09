@@ -1,0 +1,11 @@
+The biggest quiet upgrade inside the iPhone 20 Pro lives inside the main camera, and it fixes a shortcut smartphones have relied on for more than a decade.
+
+When you shoot an HDR photo on an iPhone today, the phone doesn't capture all that bright and dark detail in one moment. It rapidly snaps a burst of different exposures—one for the dark shadows, one for the bright sky—and then software stitches them together. Most of the time it looks great, until someone walks across the frame or you hit record on a video, where stitching separate moments together can cause subtle ghosting around moving edges.
+
+This prototype moves to a custom stacked camera sensor built around a technology called LOFIC, which stands for Lateral Overflow Integration Capacitor.
+
+Here is the simplest way to picture how it works. Imagine every tiny pixel on your camera sensor as an empty bucket sitting out in the rain, where the raindrops are incoming light. Shaded areas only put a few drops in the bucket. A bright afternoon sky fills that bucket almost instantly, and once it overflows, all that extra light spills away forever. That lost light is why a bright sky turns into a flat white blob whenever your phone exposes for your face.
+
+LOFIC bolts a tiny overflow tank right next to every single pixel. When bright light fills the main bucket to the brim, the excess electrical charge spills sideways into that neighbor capacitor instead of disappearing.
+
+Because the sensor holds onto both the faint shadow drops and the bright overflow in the exact same instant, it captures true high dynamic range in a single exposure. You get cleaner backlit photos and noticeably smoother HDR video without the software having to glue multiple frames together.

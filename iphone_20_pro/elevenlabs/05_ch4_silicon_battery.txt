@@ -1,0 +1,7 @@
+Flip past the camera module and you reach the other major change inside the housing, sitting right beside the new 2-nanometer A21 Pro chip and Apple's upgraded C3 modem.
+
+For the first time in an iPhone, Apple is moving to a silicon-anode battery.
+
+Inside the iPhone in your pocket right now, the negative side of the battery is made of graphite—essentially the same layered carbon you find inside a pencil. Graphite is dependable and lasts for years, but it hits a tight ceiling on how many lithium ions it can pack into a slim rectangle.
+
+Silicon can hold far more lithium ions in the exact same physical space. Think of switching from a small single-level parking lot to a multi-story garage on the same patch of land. You won't suddenly get double the battery life, because Apple still has to balance capacity against cell swelling and long-term battery health, which is why Android makers like Honor and Xiaomi rolled out silicon-carbon batteries a couple of years earlier while Apple took its time. Even with a conservative tune, though, moving off graphite sets up one of the biggest battery jumps the iPhone has seen in years.
