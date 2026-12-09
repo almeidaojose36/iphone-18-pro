@@ -2,7 +2,7 @@
 
 - **Episode:** `Inside Apple's Leaked iPhone 20 Pro: 4 Engineering Shifts Explained [3D Teardown]`
 - **Target Runtime:** 8:00 (voiceover ends ~7:39, then a 20s end-screen hold) — Fast-track 24–48h sprint build
-- **Pipeline:** Blender (1 modified iPhone `.glb`) + Three.js / Hyperframes (4 procedural cutaway scenes) + ElevenLabs (`Almeida José`) + FFmpeg 4K
+- **Pipeline:** Blender (1 modified iPhone `.glb`) + Three.js / Hyperframes (4 procedural cutaway scenes) + ElevenLabs (`Almeida José`, voice ID `4CMNjoMhIa4nMPFl8ZX2`) + FFmpeg 4K
 - **Color Coding:**
   - Warm Amber (`#F59E0B`) = Legacy / Bottleneck / Risk (Waterfall concept, PVD defect, multi-frame ghosting, graphite ceiling)
   - Cool Cyan (`#06B6D4`) = New 2027 Hardware (0.5–1mm bezel, 3D-printed titanium, LOFIC overflow, silicon-anode lattice)

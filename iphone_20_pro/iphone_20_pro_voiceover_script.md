@@ -2,7 +2,7 @@
 
 - **Working Title:** Inside Apple's Leaked iPhone 20 Pro: 4 Engineering Shifts Explained [3D Teardown]
 - **Target Runtime:** 8:00 total — ~7:39 of voiceover (~1,132 words at ~150 WPM) + a 20-second end-screen hold
-- **Host / Voice:** Almeida José (ElevenLabs voice clone)
+- **Host / Voice:** Almeida José — ElevenLabs voice ID `4CMNjoMhIa4nMPFl8ZX2`
 
 > **Note:** Spoken copy below is completely free of stage directions or inline tags so you can paste directly into ElevenLabs. All visual, 3D logo, and B-roll timing cues live in `iphone_20_pro_production_brief.md`. Section timestamps are projected at ~150 WPM with ~1s between sections; after generating the audio, snap the brief's cues to the real waveform.
 
