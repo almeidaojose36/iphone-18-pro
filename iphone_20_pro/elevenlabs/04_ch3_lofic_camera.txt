@@ -1,11 +1,11 @@
-The biggest quiet upgrade inside the iPhone 20 Pro lives inside the main camera, and it fixes a shortcut smartphones have relied on for more than a decade.
+The biggest quiet upgrade lives inside the main camera, and it fixes a shortcut smartphones have relied on for more than a decade.
 
-When you shoot an HDR photo on an iPhone today, the phone doesn't capture all that bright and dark detail in one moment. It rapidly snaps a burst of different exposures—one for the dark shadows, one for the bright sky—and then software stitches them together. Most of the time it looks great, until someone walks across the frame or you hit record on a video, where stitching separate moments together can cause subtle ghosting around moving edges.
+When you shoot an HDR photo on an iPhone today, the phone doesn't capture all that bright and dark detail in one moment. It snaps a rapid burst of exposures—one for the shadows, one for the bright sky—and software stitches them together. That usually looks great, until someone walks across the frame or you hit record, where stitching separate moments can leave subtle ghosting around moving edges.
 
-This prototype moves to a custom stacked camera sensor built around a technology called LOFIC, which stands for Lateral Overflow Integration Capacitor.
+This prototype moves to a custom stacked sensor built around LOFIC, which stands for Lateral Overflow Integration Capacitor.
 
-Here is the simplest way to picture how it works. Imagine every tiny pixel on your camera sensor as an empty bucket sitting out in the rain, where the raindrops are incoming light. Shaded areas only put a few drops in the bucket. A bright afternoon sky fills that bucket almost instantly, and once it overflows, all that extra light spills away forever. That lost light is why a bright sky turns into a flat white blob whenever your phone exposes for your face.
+Here's the simplest way to picture it. Imagine every pixel on the sensor as a bucket out in the rain, where the raindrops are light. Shadows only put a few drops in. A bright sky fills the bucket almost instantly, and once it overflows, that extra light spills away for good. That's why a bright sky turns into a flat white blob when your phone exposes for your face.
 
-LOFIC bolts a tiny overflow tank right next to every single pixel. When bright light fills the main bucket to the brim, the excess electrical charge spills sideways into that neighbor capacitor instead of disappearing.
+LOFIC bolts a tiny overflow tank right beside every pixel. When the main bucket fills to the brim, the excess charge spills sideways into that capacitor instead of disappearing.
 
-Because the sensor holds onto both the faint shadow drops and the bright overflow in the exact same instant, it captures true high dynamic range in a single exposure. You get cleaner backlit photos and noticeably smoother HDR video without the software having to glue multiple frames together.
+Because the sensor holds both the faint shadows and the bright overflow in the same instant, it captures true high dynamic range in a single exposure. That means cleaner backlit photos and smoother HDR video, without software gluing frames together.

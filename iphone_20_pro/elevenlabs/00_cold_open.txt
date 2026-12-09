@@ -1,7 +1,7 @@
-Twenty years after the very first iPhone, Apple wanted its next big redesign to look like a single uninterrupted slab of glass. No flat metal edges, no screen borders, and zero cutouts at the top.
+Twenty years after the very first iPhone, Apple wanted its next big redesign to look like a single uninterrupted slab of glass. No metal edges, no screen borders, and zero cutouts at the top.
 
 Then reality stepped in.
 
-A fresh leak of Apple's upcoming 2027 anniversary prototype—widely called the iPhone 20 Pro—shows a phone that looks noticeably more grounded than those early concepts. The curved glass is subtler, the slim Dynamic Island is still there, and even the Action Button is gone.
+A fresh leak of Apple's 2027 anniversary prototype—widely called the iPhone 20 Pro—shows a phone that looks far more grounded. The curved glass is subtler, the slim Dynamic Island is still there, and the Action Button is gone.
 
-Yet underneath that calmer exterior, Apple is quietly testing four major hardware changes it has never shipped inside an iPhone before—from a frame printed out of titanium powder to a camera sensor that captures true HDR in a single shot.
+But underneath that calmer exterior, Apple is testing four big engineering shifts—from a nearly borderless display to a frame printed out of titanium powder, a camera sensor that captures true HDR in a single shot, and Apple's first silicon battery.

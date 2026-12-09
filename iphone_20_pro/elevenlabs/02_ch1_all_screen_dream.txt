@@ -1,7 +1,7 @@
-To understand what actually made it into this prototype, it helps to see what Apple had to leave on the drafting table.
+To understand what made it into this prototype, it helps to see what Apple left on the drafting table.
 
-Early plans for the twentieth-anniversary iPhone aimed for dramatic waterfall glass curving steeply over every edge, with both Face ID and the front-facing camera hidden completely behind the display. According to the latest production leaks, Apple got close to a single tiny camera hole with the Face ID sensors underneath, but putting the entire selfie camera under the screen without ruining photo quality simply wasn't ready for next year.
+Early plans for the twentieth-anniversary iPhone aimed for dramatic waterfall glass curving over every edge, with both Face ID and the front camera hidden behind the display. According to the latest leaks, Apple got close to a single tiny camera hole with the Face ID sensors underneath, but putting the entire selfie camera under the screen without ruining photo quality simply wasn't ready.
 
-So the hardware you're looking at now keeps a very slim bezel, roughly half a millimeter to one millimeter wide on each side, paired with gently curved glass on both the front and the back. The smaller Dynamic Island introduced on the iPhone 18 Pro stays right where it is, while early test panels stretch slightly taller, measuring around 6.41 inches and 6.96 inches.
+So this prototype keeps a very slim bezel, roughly half a millimeter to one millimeter on each side, with gently curved glass on the front and the back. The smaller Dynamic Island from the iPhone 18 Pro stays put, while early test panels stretch slightly taller, around 6.41 inches and 6.96 inches.
 
-Look along the side rail, though, and you'll notice something missing. The Action Button is gone. Apple is folding those shortcuts into a more versatile Camera Control button instead. Every button you remove means one fewer hole cut through the outer metal band, which matters a lot once you see how Apple is making that frame.
+Look along the side rail, though, and something's missing. The Action Button is gone, its shortcuts folded into a more versatile Camera Control button. Every button you remove means one fewer hole cut through the metal band, which matters once you see how Apple is making that frame.
