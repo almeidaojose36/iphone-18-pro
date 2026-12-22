@@ -293,7 +293,7 @@ for sy in (-1, 1):
     for x in (-32, 32):
         b.box(x-3, x+3, sy*61.2-.6, sy*61.2+.6, Z_LID0-5.5, Z_LID0+.1); b.box(x-3, x+3, *sorted((sy*60.8, sy*59.7)), Z_LID0-5.5, Z_LID0-4.4)
 b.make('Lid snap clips', 'lid', 'inner', bevel=.15, note='Eight snap hooks that hold the lid in the shell.')
-b = B(); [b.cyl(sx*x, sy*y, 1.6, Z_LID0-2.6, Z_LID0+.1, 20) for sx in (-1, 1) for sy in (-1, 1) for x, y in ((49, 57), (59.6, 46))]
+b = B(); [b.cyl(sx*x, sy*y, 1.6, Z_LID0-2.6, Z_LID0+.1, 20) for sx in (-1, 1) for sy in (-1, 1) for x, y in ((51, 57), (59.6, 46))]
 b.make('Lid locating pegs', 'lid', 'inner')
 
 # ================================================================== MAIN SHELL
@@ -326,6 +326,8 @@ for sx in (-1, 1): b._f([b.bm.verts.new((sx*xi, y, z)) for y, z in ((-46, 6), (4
 b._f([b.bm.verts.new((x, yi, z)) for x, z in ((-48.5, 26.8), (48.5, 26.8), (48.5, 38.6), (-48.5, 38.6))])
 b.make('Vent mesh', 'shell', 'mesh', uv=1/9, note='Dust mesh behind the side and rear slots.').data
 bpy.data.objects['Vent mesh'].data.uv_layers[0].data.foreach_set('uv', [c for l in bpy.data.objects['Vent mesh'].data.loops for p in [bpy.data.objects['Vent mesh'].data.vertices[l.vertex_index].co] for c in (((p.y if l.index < 8 else p.x)*10/9), p.z*10/9)])
+b = B(); [b.box(*sorted((sx*62.9, sx*62.6)), -46, 46, 6.5, 20.8) for sx in (-1, 1)]; b.box(-48.6, 48.6, 58.8, 59.1, 26.6, 38.4)
+b.make('Vent backing panels', 'shell', 'rubber', note='Matte black panels behind the vents, added to match the dark slots in the reference images. A visual aid, not a confirmed part of the real unit.')
 b = B()
 for x in (-32, 32):
     for sy in (-1, 1): b.box(x-4.5, x+4.5, *sorted((sy*62.05, sy*61.4)), 32.4, 34.2)

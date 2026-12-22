@@ -12,6 +12,7 @@
 - **Explode:** select `EXPLODE_CONTROL`, then Object Properties > Custom Properties > `explode` (0 to 1). It is already keyframed over frames 1-240: apart by 120, back together by 230. Delete those keys to drive it yourself.
 - **Move one assembly:** each has an `ASM ...` empty. Its travel is a driver on Location.
 - **Ports and vents:** live Boolean modifiers. Unhide the `Cutters (boolean)` collection to move or resize an opening.
+- **Dark vents:** `Vent backing panels` keeps the slots black, as in the references. It is a visual aid, not a confirmed part; hide it to see through the vents.
 - **Fins:** Array modifiers. **Heat pipes:** curves. **Port labels:** text objects.
 - **Fan:** `Fan impeller` spins on its own axle and is keyframed.
 - **Cameras:** `CAM Front`, `Back`, `Left`, `Right`, `Top`, `Three-quarter`, `Exploded`.
