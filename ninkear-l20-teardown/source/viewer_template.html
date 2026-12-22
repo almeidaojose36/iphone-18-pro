@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ninkear L20 teardown</title>
+<meta name="claude:search" content="Interactive 3D teardown viewer of the Ninkear L20 mini PC. Rotate the model, jump to front, back, side, top and bottom views, drag a slider to take it apart into an exploded view, and pick, isolate or hide individual parts. A light or dark product stage with a parts list, like a CAD or Sketchfab model viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#33353a);--panel:light-dark(#f3f3f2,#26282c);--ink:light-dark(#17181b,#f4f4f2);--soft:light-dark(#5b5d63,#b9bbc1);--line:light-dark(#d5d5d3,#4b4e55);--red:light-dark(#c8161f,#ff6a6e);--on:light-dark(#17181b,#f4f4f2);--onink:light-dark(#fff,#17181b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 320px;overflow:hidden}
+button{font:500 15px/1 Barlow,system-ui,sans-serif;color:inherit;background:none;border:0;border-radius:6px;min-height:44px;padding:0 13px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%}
+#stage{position:relative;overflow:hidden}
+canvas{display:block;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header{position:absolute;left:20px;top:16px;pointer-events:none;z-index:2}
+h1{font-size:clamp(24px,3vw,34px);font-weight:600;line-height:1.05;margin:0 0 4px}
+#load{position:absolute;inset:0;display:grid;place-content:center;color:var(--soft);padding:20px;text-align:center}
+#tags span{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;font-weight:500;pointer-events:none;padding:2px 0 2px 22px}
+#tags .l{padding:2px 22px 2px 0}#tags .l::before{left:auto;right:0}
+#tags span::before{content:"";position:absolute;left:0;top:50%;width:17px;border-top:1.5px solid var(--red)}
+#bar{border-top:1px solid var(--line);padding:10px 16px 12px}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.gap{flex:1}
+#ex{display:grid;grid-template-columns:auto auto minmax(80px,1fr) auto;gap:12px;align-items:center;margin-bottom:6px}
+#play{background:var(--red);color:light-dark(#fff,#17181b);min-width:148px}
+#play:hover{filter:brightness(1.1)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
+#step{color:var(--soft);min-width:190px;font-size:15px}
+aside{background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
+#info{padding:18px 18px 12px;border-bottom:1px solid var(--line);min-height:172px}
+#info h2{font-size:20px;line-height:1.15;margin:0 0 4px;font-weight:600}
+#info p{margin:0 0 8px;color:var(--soft);font-size:15px}
+#info .row button{padding:0 10px;font-size:14px;border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:default;background:none}
+#list{overflow:auto;padding:6px 10px 24px}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;min-height:46px;padding:0 6px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{flex:1;font-weight:600}summary small{color:var(--soft);font-size:14px;font-weight:400}
+summary input{width:20px;height:20px;accent-color:var(--red);margin:0}
+#list button{display:block;width:100%;text-align:left;min-height:38px;padding:0 8px 0 34px;font-weight:400}
+#list button.off{opacity:.45;text-decoration:line-through}
+@media(max-width:900px){
+ html,body{height:auto}body{display:block;overflow:auto}
+ main{height:auto;display:block}#stage{height:min(60svh,620px)}
+ aside{height:auto;display:block;border:0;border-top:1px solid var(--line)}#list{overflow:visible}#info{min-height:0}
+ #bar{padding:8px 12px}.gap{display:none}
+ #ex{grid-template-columns:auto minmax(0,1fr);gap:4px 12px}#ex label{display:none}#step{grid-column:1/-1;min-width:0}
+ #views{flex-wrap:nowrap;overflow-x:auto}#views button{flex:none}header{left:16px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<main>
+ <div id="stage"><header><h1>Ninkear L20</h1></header>
+  <div id="load">Loading the 3D model…</div><div id="tags" aria-hidden="true"></div></div>
+ <div id="bar">
+  <div id="ex"><button id="play">Take it apart</button><label for="explode">Exploded view</label><input id="explode" type="range" min="0" max="1" step="0.002" value="0" aria-label="Exploded view"><span id="step" aria-live="polite">Fully assembled</span></div>
+  <div class="row" id="views"></div>
+  <div class="row" id="opts"></div>
+ </div>
+</main>
+<aside><div id="info"><h2 id="iname">No part selected</h2><p id="inote">Drag to rotate, scroll or pinch to zoom. Click a part, or choose one below.</p>
+ <div class="row"><button id="solo" disabled>Show only this</button><button id="hide" disabled>Hide</button><button id="all">Show all</button></div></div>
+ <div id="list"></div></aside>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=i=>document.getElementById(i),stage=$('stage'),still=matchMedia('(prefers-reduced-motion:reduce)');
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.toneMapping=THREE.NeutralToneMapping;ren.toneMappingExposure=1.0;
+stage.prepend(ren.domElement);
+const scene=new THREE.Scene(),persp=new THREE.PerspectiveCamera(28,1,.5,600),flat=new THREE.OrthographicCamera(-1,1,1,-1,-300,600);
+scene.environment=new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(),.03).texture;scene.environmentIntensity=.75;
+const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(-10,22,18);scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,2);rim.position.set(9,12,-20);scene.add(rim);
+const under=new THREE.DirectionalLight(0xffffff,1.3);under.position.set(-5,-20,6);scene.add(under);
+const ctl=new OrbitControls(persp,ren.domElement);ctl.enableDamping=!still.matches;ctl.dampingFactor=.09;ctl.minDistance=4;ctl.maxDistance=260;
+
+let asms=[],parts=[],fan,e=0,ortho=false,dirty=true,tween=null,playing=0,sel=null,xray=false,labels=true,fanOn=false;
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const box=new THREE.Box3(),tmp=new THREE.Box3(),v=new THREE.Vector3(),c=new THREE.Vector3();
+const off=(a,x)=>{const k=ss(a.win[0],a.win[1],x)*.1;return v.set(a.mm[0]*k,a.mm[2]*k,-a.mm[1]*k)};
+function bounds(x){box.makeEmpty();for(const a of asms){tmp.copy(a.box).translate(off(a,x));box.union(tmp)}return box}
+// distance at which every corner of the model fits the frame, looking along direction d
+function need(d,x){const b=bounds(x);b.getCenter(c);const f=d.clone().negate().normalize(),r=new THREE.Vector3().crossVectors(f,Math.abs(f.y)>.999?new THREE.Vector3(0,0,-1):new THREE.Vector3(0,1,0)).normalize(),u=new THREE.Vector3().crossVectors(r,f);
+ const ty=Math.tan(persp.fov*Math.PI/360),tx=ty*persp.aspect;let m=0;
+ for(let i=0;i<8;i++){const p=new THREE.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).sub(c),z=ortho?0:-p.dot(f);m=Math.max(m,Math.abs(p.dot(r))/tx+z,Math.abs(p.dot(u))/ty+z)}
+ return m*1.16}
+function setE(x){const d=persp.position.clone().sub(ctl.target),old=need(d,e),oc=c.clone(),k=d.length()/old;
+ e=Math.min(1,Math.max(0,x));for(const a of asms)a.node.position.copy(off(a,e));
+ const n=need(d,e);ctl.target.add(c).sub(oc);persp.position.copy(ctl.target).addScaledVector(d.normalize(),n*k);
+ $('explode').value=e;$('step').textContent=e<.003?'Fully assembled':e<.2?'Base screws out':e<.4?'Base plate off':e<.58?'SSD and Wi-Fi card out':e<.7?'Top lid off':e<.86?'Main shell lifted':e<.99?'Cooler off the CPU':'Fully exploded';
+ $('play').textContent=playing?'Pause':e>.99?'Put it back':'Take it apart';dirty=true}
+const VIEWS={'3D':[.55,.55,1],Front:[0,0,1],Back:[0,0,-1],Left:[-1,0,0],Right:[1,0,0],Top:[0,1,.00001],Bottom:[0,-1,.00001]};
+function view(n,now){const d=new THREE.Vector3(...VIEWS[n]).normalize();setOrtho(n!=='3D');const D=need(d,e),to=new THREE.Spherical().setFromVector3(d),from=new THREE.Spherical().setFromVector3(persp.position.clone().sub(ctl.target));
+ to.radius=D;let dt=to.theta-from.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));mark('#views',n);
+ tween={t:performance.now(),ms:now||still.matches?1:650,from,to,dt,a:ctl.target.clone(),b:c.clone()};dirty=true}
+const mark=(q,n)=>document.querySelectorAll(q+' button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===n));
+function setOrtho(o){ortho=o;const b=$('o-flat');if(b)b.setAttribute('aria-pressed',o);dirty=true}
+$('views').innerHTML=Object.keys(VIEWS).map(n=>`<button aria-pressed="${n==='3D'}">${n}</button>`).join('');
+$('views').onclick=ev=>{const n=ev.target.closest('button')?.textContent;if(n&&asms.length)view(n)};
+const OPT={flat:['No perspective',()=>setOrtho(!ortho)],xray:['See-through case',()=>{xray=!xray;paint();return xray}],tags:['Labels',()=>labels=!labels],turn:['Auto-rotate',()=>ctl.autoRotate=!ctl.autoRotate],fan:['Spin fan',()=>fanOn=!fanOn]};
+$('opts').innerHTML=Object.entries(OPT).map(([k,o])=>`<button id="o-${k}" aria-pressed="${k==='tags'}">${o[0]}</button>`).join('');
+$('opts').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const r=OPT[b.id.slice(2)][1]();if(b.id!=='o-flat')b.setAttribute('aria-pressed',!!r);dirty=true};
+$('explode').oninput=ev=>{playing=0;setE(+ev.target.value)};
+$('play').onclick=()=>{if(!asms.length)return;if(playing)playing=0;else if(still.matches){setE(e>.99?0:1);return}else playing=e>.99?-1:1;setE(e)};
+
+const cache=new Map();
+function variant(m,k){const id=m.uuid+k;if(!cache.has(id)){const n=m.clone();if(k==='sel'){n.emissive=new THREE.Color(0xd01820);n.emissiveIntensity=.55;n.emissiveMap=null}else{n.transparent=true;n.opacity=.16;n.depthWrite=false}cache.set(id,n)}return cache.get(id)}
+function paint(){for(const p of parts)for(const m of p.mesh){const x=xray&&/lid|shell/i.test(p.asm);m.material=p===sel?variant(m.userData.mat,'sel'):x?variant(m.userData.mat,'x'):m.userData.mat;m.renderOrder=x?2:0}dirty=true}
+function pick(p){sel=p;$('iname').textContent=p?p.name:'No part selected';$('inote').textContent=p?(p.note||'Part of the '+p.asm.toLowerCase()+'.'):'Drag to rotate, scroll or pinch to zoom. Click a part, or choose one below.';
+ $('solo').disabled=$('hide').disabled=!p;sync();paint()}
+function sync(){for(const p of parts){p.node.visible=p.on;p.btn.className=p.on?'':'off';p.btn.setAttribute('aria-pressed',p===sel)}
+ for(const a of asms){const n=a.parts.filter(p=>p.on).length;a.chk.checked=n>0;a.chk.indeterminate=n>0&&n<a.parts.length}
+ $('hide').textContent=sel&&!sel.on?'Show':'Hide';dirty=true}
+$('solo').onclick=()=>{for(const p of parts)p.on=p===sel;sync()};
+$('hide').onclick=()=>{sel.on=!sel.on;sync()};
+$('all').onclick=()=>{for(const p of parts)p.on=true;pick(null)};
+let down;const ray=new THREE.Raycaster();
+ren.domElement.addEventListener('pointerdown',ev=>{down=[ev.clientX,ev.clientY];tween=null});
+ren.domElement.addEventListener('pointerup',ev=>{if(!down||Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>5)return;const r=stage.getBoundingClientRect();
+ ray.setFromCamera(new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2),ortho?flat:persp);
+ const hit=ray.intersectObjects(parts.filter(p=>p.on&&!(xray&&/lid|shell/i.test(p.asm))).map(p=>p.node),true)[0];let o=hit?.object;while(o&&!o.userData.part)o=o.parent;pick(o?o.userData.part():null);
+ if(sel)sel.btn.closest('details').open=true});
+ctl.addEventListener('start',()=>mark('#views',''));ctl.addEventListener('change',()=>dirty=true);
+
+function tags(){const T=$('tags');T.hidden=!labels||e<.5;if(T.hidden)return;const cam=ortho?flat:persp,W=stage.clientWidth,H=stage.clientHeight,L=[],mid=v.copy(ctl.target).project(cam).x;
+ for(const a of asms){if(!a.parts.some(p=>p.on)){a.tag.style.display='none';continue}
+  let x=-1e9,y=0,lo=1e9;for(let i=0;i<8;i++){const b=a.box;v.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).add(a.node.position).project(cam);x=Math.max(x,v.x);lo=Math.min(lo,v.x);y+=v.y/8}
+  const left=a.mm[0]!==0&&(x+lo)/2<mid;a.tag.className=left?'l':'';a.tag.style.display='';L.push({a,left,x:left?Math.max((lo+1)/2*W-4-a.tag.offsetWidth,4):Math.min((x+1)/2*W+4,W-a.tag.offsetWidth-8),y:(1-y)/2*H-12})}
+ L.sort((p,q)=>p.y-q.y);let last=-99;for(const l of L){if(!l.left)l.y=Math.max(l.y,last+25);if(!l.left)last=l.y;l.a.tag.style.transform=`translate(${l.x|0}px,${l.y|0}px)`}}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const k=asms.length?persp.position.distanceTo(ctl.target)/need(persp.position.clone().sub(ctl.target),e):0;
+ ren.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();if(k){const d=persp.position.clone().sub(ctl.target);persp.position.copy(ctl.target).addScaledVector(d.clone().normalize(),need(d,e)*k)}dirty=true}
+const ro=new ResizeObserver(size);ro.observe(stage);
+let prev=performance.now();
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1000);prev=t;if(!asms.length)return;
+ if(tween){const k=Math.min(1,Math.max(0,(t-tween.t)/tween.ms)),s=k*k*(3-2*k),q=tween;ctl.target.lerpVectors(q.a,q.b,s);
+  const p=new THREE.Spherical(q.from.radius+(q.to.radius-q.from.radius)*s,q.from.phi+(q.to.phi-q.from.phi)*s,q.from.theta+q.dt*s);persp.position.setFromSpherical(p).add(ctl.target);if(k===1)tween=null;dirty=true}
+ if(playing&&!tween){const n=e+playing*dt/7;if(n>=1||n<=0)playing=0;setE(n)}
+ if(fanOn&&fan){fan.rotation.y-=dt*14;dirty=true}
+ ctl.update(dt);if(!dirty)return;dirty=false;
+ if(ortho){const h=persp.position.distanceTo(ctl.target)*Math.tan(persp.fov*Math.PI/360),w=h*persp.aspect;flat.left=-w;flat.right=w;flat.top=h;flat.bottom=-h;const D=persp.position.distanceTo(ctl.target);flat.near=D-60;flat.far=D+60;flat.position.copy(persp.position);flat.quaternion.copy(persp.quaternion);flat.updateProjectionMatrix();flat.updateMatrixWorld()}
+ ren.render(scene,ortho?flat:persp);tags()}
+
+try{
+ const bin=Uint8Array.from(atob($('glb').textContent.trim()),ch=>ch.charCodeAt(0));
+ const g=await new GLTFLoader().parseAsync(bin.buffer,'');scene.add(g.scene);g.scene.updateMatrixWorld(true);
+ g.scene.traverse(n=>{const u=n.userData;if(u.explode_mm)asms.push({node:n,name:u.label.replace('ASM ',''),mm:u.explode_mm,win:u.window,box:new THREE.Box3().setFromObject(n),parts:[]})});
+ g.scene.traverse(n=>{const u=n.userData;if(!u.assembly||!u.label)return;const p={node:n,name:u.label,note:u.note,asm:u.assembly,on:true,mesh:[]};n.traverse(m=>{if(m.isMesh){if(m.material.name==='Lid gloss panel'){m.material.envMap=scene.environment;m.material.envMapIntensity=.07;m.material.clearcoat=0;m.material.roughness=.16}m.userData.mat=m.material;p.mesh.push(m)}});u.part=()=>p;parts.push(p);asms.find(a=>a.name===p.asm).parts.push(p);if(p.name==='Fan impeller')fan=n});
+ const ord=['Top lid','Main shell','Cooling module','Mainboard','M.2 SSD','Wi-Fi card','Base plate','Base screws'];asms.sort((a,b)=>ord.indexOf(a.name)-ord.indexOf(b.name));
+ for(const a of asms){const d=document.createElement('details'),s=document.createElement('summary'),k=a.chk=document.createElement('input'),b=document.createElement('b'),m=document.createElement('small');
+  k.type='checkbox';k.checked=true;k.id='a-'+a.name.replace(/\W/g,'');k.setAttribute('aria-label','Show '+a.name);k.onclick=ev=>ev.stopPropagation();k.onchange=()=>{for(const p of a.parts)p.on=k.checked;sync()};b.textContent=a.name;m.textContent=a.parts.length;s.append(k,b,m);d.append(s);
+  for(const p of a.parts){const q=p.btn=document.createElement('button');q.textContent=p.name;q.onclick=()=>pick(p===sel?null:p);d.append(q)}$('list').append(d);
+  a.tag=document.createElement('span');a.tag.textContent=a.name;$('tags').append(a.tag)}
+ $('load').remove();persp.position.set(10,10,20);size();setE(0);view('3D',true);requestAnimationFrame(frame);
+}catch(err){$('load').textContent='The 3D model could not load. This page needs WebGL and an internet connection for the three.js library.';console.error(err)}
+</script>
+<script type="text/plain" id="glb">__GLB__</script>
+</body></html>
