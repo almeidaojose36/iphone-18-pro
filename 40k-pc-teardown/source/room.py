@@ -26,7 +26,7 @@ def build(PC, pc_root):
     def area(n, loc, tgt, sz, e, c, sy=None):
         l = bpy.data.lights.new('ROOM '+n, 'AREA'); l.energy = e; l.color = lin(c); l.size = sz; o = bpy.data.objects.new('ROOM '+n, l); col.objects.link(o); o.location = loc; o.rotation_euler = (Vector(tgt)-Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); o.visible_glossy = n != 'Key'
         if sy: l.shape = 'RECTANGLE'; l.size_y = sy
-    area('Key', (-70, -190, 170), (0, 0, 15), 110, 560000, (255, 246, 250)); area('Pink fill', (-210, 20, 120), (-20, 110, 60), 70, 300000, (255, 90, 225)); area('Blue fill', (230, 40, 130), (60, 110, 60), 70, 290000, (70, 130, 255)); area('Chair rim', (150, 60, 90), (75, 5, 20), 40, 90000, (255, 80, 200))
+    area('Key', (-70, -190, 170), (0, 0, 15), 110, 800000, (255, 246, 250)); area('Pink fill', (-210, 20, 120), (-20, 110, 60), 70, 300000, (255, 90, 225)); area('Blue fill', (230, 40, 130), (60, 110, 60), 70, 290000, (70, 130, 255)); area('Chair rim', (150, 60, 90), (75, 5, 20), 40, 90000, (255, 80, 200))
     w = bpy.data.worlds.new('Gaming room'); 
     if w.node_tree is None: w.use_nodes = True
     bg = next((n for n in w.node_tree.nodes if n.type == 'BACKGROUND'), None)
@@ -37,5 +37,5 @@ def build(PC, pc_root):
     # camera solved from the photo
     def cam(n, elev, lens, shift=(0, 0), D=None):
         c = bpy.data.cameras.new(n); o = bpy.data.objects.new(n, c); col.objects.link(o); D = D or (CAM_D**2+35**2)**.5; a = radians(elev); o.location = (0, -D*cos(a), 20+D*sin(a)); o.rotation_euler = (radians(90-elev), 0, 0); c.lens = lens; c.clip_end = 2000; c.shift_x, c.shift_y = shift; return o
-    P = cam('CAM Photo match', 8.5, 36*3206/1600, (.114, .252)); 
+    P = cam('CAM Photo match', 8.5, 36*3206/1600, (.114, .267)); 
     S.camera = P; S.render.engine = 'CYCLES'; S.cycles.samples = 96; S.cycles.use_denoising = True; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.render.resolution_x = S.render.resolution_y = 1600; S.render.fps = 30; S.frame_end = 240
