@@ -8,8 +8,10 @@ _studio = st.studio
 def studio(S, size, name, views, refs=None):
     """kit studio plus broad soft lights, so the gold reads as gold straight on from every side"""
     c0 = Vector(views['_c'])*U; _studio(S, size, name, views, refs); k = size*U; col = bpy.data.collections[name+' studio']
-    for nm, d, p in (('Front', (-.25, -1, .32), 62), ('Rear', (.25, 1, .32), 62), ('Left', (-1, -.1, .2), 34), ('Right', (1, -.1, .2), 34)):
-        l = bpy.data.lights.new(name+' '+nm, 'AREA'); l.energy = p*k*k; l.size = k*3.4; o = bpy.data.objects.new(name+' '+nm, l); col.objects.link(o); v = Vector(d).normalized(); o.location = c0+v*k*4.2; o.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
+    for nm, d, p in (('Front', (-.25, -1, .32), 22), ('Rear', (.25, 1, .32), 22), ('Left', (-1, -.1, .2), 14), ('Right', (1, -.1, .2), 14)):
+        l = bpy.data.lights.new(name+' '+nm, 'AREA'); l.energy = p*k*k; l.size = k*2.8; o = bpy.data.objects.new(name+' '+nm, l); col.objects.link(o); v = Vector(d).normalized(); o.location = c0+v*k*4.2; o.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
+    for nm, d, dist, w, h, r, p in (('Strip front', (-.35, -1, .2), .95, .22, 1.5, -.45, 3.4), ('Strip front low', (.5, -1, -.52), 1.5, .5, 1.5, .3, 6), ('Strip rear', (.4, 1, .2), .95, .22, 1.5, .45, 3.4), ('Strip rear low', (-.5, 1, -.5), 1.5, .5, 1.5, -.3, 5)):   # close softboxes: a sheen across the flat gold
+        l = bpy.data.lights.new(name+' '+nm, 'AREA'); l.shape = 'RECTANGLE'; l.energy = p*k*k; l.size = k*w; l.size_y = k*h; o = bpy.data.objects.new(name+' '+nm, l); col.objects.link(o); v = Vector(d).normalized(); o.location = c0+v*k*dist; o.rotation_euler = ((-v).to_track_quat('-Z', 'Y') @ Matrix.Rotation(r, 3, 'Z').to_quaternion()).to_euler(); o.visible_camera = False
     for o in col.objects:
         if o.get('view') == 'Top': o.rotation_euler = (0, 0, 0)          # long-edge lettering the right way up
 st.studio = studio

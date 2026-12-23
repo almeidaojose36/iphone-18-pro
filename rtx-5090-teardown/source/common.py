@@ -71,11 +71,13 @@ TQ = Fg(crop(520, 325, 3, [(245,53),(1312,53),(1360,100),(1360,1005),(1318,1050)
 
 def materials():
     detail.CELLS[:] = [('GDDR7', '16Gb', ''), ('GDDR7', '16Gb', ''), ('PWM', 'CTRL', ''), ('SPS', '80A', ''), ('MCU', '', ''), ('FAN', 'CTRL', ''), ('USB', '', ''), ('LVL', '', ''), ('PMIC', '', ''), ('GPU', '', ''), ('R15', '', ''), ('R22', '', ''), ('560', '2.5V', ''), ('BIOS', '', ''), ('CLK', '', ''), ('RGB', 'CTRL', '')]
-    palette(); R = np.random.default_rng(8); gn = np.asarray(Image.fromarray((R.random((512, 512))*255).astype('uint8')).filter(ImageFilter.GaussianBlur(.8)), float); gn = (gn-gn.mean())/gn.std()
-    mat('au', 'Satin gold', (230, 192, 118), .86, .4, tex=img('gold_grain', np.clip((1+gn*.035)[..., None]*np.array((230, 192, 118.)), 0, 255)), uv=boxuv(34))
-    mat('aup', 'Polished gold', (244, 210, 136), 1, .15); mat('aub', 'Brushed gold', (236, 200, 124), 1, .3, tex=img('gold_brushed', brushed((236, 200, 124), .035, 9)), uv=boxuv(110))
-    mat('aud', 'Shadow gold', (140, 104, 50), .9, .45); mat('etch', 'Engraved gold', (150, 104, 44), .6, .5); mat('bronze', 'Bronze coated fins', (190, 156, 100), 1, .3); mat('pipe', 'Heat pipe copper', (226, 164, 116), 1, .17)
-    mat('frame', 'Warm nickel frame', (196, 182, 156), 1, .3); mat('fanb', 'Fan plastic', (42, 43, 48), 0, .4, .12); mat('hub', 'Black hub cap', (28, 28, 31), .75, .3); mat('gun', 'Brushed bracket steel', (178, 174, 171), 1, .3, tex=img('steel_brushed', brushed((178, 174, 171), .035, 12)), uv=boxuv(60)); mat('xbr', 'Black nickel', (134, 127, 124), 1, .17)
+    detail.CHOKE = ((186, 189, 194), (52, 54, 58)); palette()
+    for k_, n_, c_, r_ in (('steel', 'Polished silver steel', 238, .09), ('nickel', 'Silver chrome', 240, .06), ('titan', 'Silver screws', 230, .14), ('solder', 'Bright solder', 228, .2), ('grey', 'Satin silver', 226, .18), ('choke', 'Silver inductor', 214, .26)): bpy.data.materials.remove(M[k_]); mat(k_, n_, (c_, c_, c_+2), 1, r_)
+    R = np.random.default_rng(8); gn = np.asarray(Image.fromarray((R.random((512, 512))*255).astype('uint8')).filter(ImageFilter.GaussianBlur(.8)), float); gn = (gn-gn.mean())/gn.std()
+    mat('au', 'Satin gold', (255, 208, 122), 1, .24, .3, tex=img('gold_grain', np.clip((1+gn*.022)[..., None]*np.array((255, 208, 122.)), 0, 255)), uv=boxuv(34))
+    mat('aup', 'Polished gold', (255, 216, 134), 1, .06); mat('aub', 'Brushed gold', (255, 209, 124), 1, .2, tex=img('gold_brushed', brushed((250, 205, 121), .045, 9)), uv=boxuv(110))
+    mat('aud', 'Shadow gold', (140, 104, 50), .9, .45); mat('etch', 'Engraved gold', (104, 64, 18), .25, .6); mat('bronze', 'Bronze coated fins', (190, 156, 100), 1, .3); mat('pipe', 'Heat pipe copper', (226, 164, 116), 1, .17)
+    mat('frame', 'Silver frame', (232, 233, 236), 1, .14); mat('fanb', 'Fan plastic', (42, 43, 48), 0, .4, .12); mat('hub', 'Black hub cap', (28, 28, 31), .75, .3); mat('gun', 'Brushed silver bracket', (232, 233, 236), 1, .19, tex=img('steel_brushed', brushed((230, 231, 234), .04, 12)), uv=boxuv(60)); mat('xbr', 'Polished silver', (228, 230, 234), 1, .1)
     # turquoise stone: layered noise with dark veins, then gold inlay lines
     k = 9; W, H = 166*k, 140*k
     def noise(s, seed): q = np.asarray(Image.fromarray((np.random.default_rng(seed).random((int(140*s)+2, int(166*s)+2))*255).astype('uint8')).resize((W, H), 3), float)/255; return (q-.5)*2

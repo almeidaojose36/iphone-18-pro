@@ -95,6 +95,8 @@ const ENV={studio:softboxes([[.42,.43,.46],[1.05,1.07,1.12]],[[13,8,-9,9,13,'#ff
 const rig=new T.Group();scene.add(rig);
 const key=new T.DirectionalLight(0xffffff,1.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.05;key.shadow.radius=4;scene.add(key,key.target);
 const rims=[[9,6,-14,.9,.9,'#ffffff','#7aa8ff'],[-14,3,-9,.4,.8,'#ffffff','#ff70d8'],[14,3,8,.4,.8,'#ffffff','#e4e2ff'],[-3,-12,6,.25,.1,'#ffffff','#ffffff']].map(([x,y,z,i,j,a,b])=>{const l=new T.DirectionalLight(a,i);l.position.set(x,y,z);l.v=[[a,i],[b,j]];rig.add(l);return l});
+// product.json "metalLight": brighter reflections plus softboxes close to the product, so flat metal shows a moving sheen
+const sheen=[];if(CFG.metalLight){T.RectAreaLightUniformsLib.init();for(const [w,h,x,y,z,r,i] of [[7,46,-11,6,30,-.45,1.25],[1.6,46,1,6,30,-.45,1.1],[13,34,21,-13,21,.3,.95],[10,40,-26,8,14,-.2,.9]]){const l=new T.RectAreaLight('#fff',i,w,h);l.position.set(x,y,z);l.lookAt(0,0,0);l.rotateZ(r);l.full=i;rig.add(l);sheen.push(l)}}
 // spill from the case fans, only while the PC is closed
 const spill=[[-5,7,10,'#ff7ad8',34],[-5,7,-8,'#6fb4ff',34],[-2,24,9,'#c08cff',24]].map(([x,y,z,k,i])=>{const l=new T.PointLight(k,0,34,2);l.position.set(x,y,z);l.full=i;scene.add(l);return l});
 const ctl=new T.OrbitControls(persp,ren.domElement);ctl.enableDamping=!still.matches;ctl.dampingFactor=.09;
@@ -141,8 +143,8 @@ function loadRoom(){return roomReady||=(async()=>{const bd=JSON.parse($('bd').te
 const scaleOf=x=>{const k=bounds(x).getSize(v).length()/PCD;return k>1?k**.68:k};
 // ------- light controls: one value per slider, 1 (or 0 degrees) is the look as designed
 const LT={room:1,prod:1,dir:0,rgb:1,hue:0},LD=[['room','Room light',0,2,.02],['hue','Room colour',-180,180,2],['prod','Light on the product',0,2,.02],['dir','Light direction',-180,180,2],['rgb','RGB glow',0,2,.02]];
-function relight(){const on=inRoom;roomU.lv.value=LT.room**1.6;roomU.hu.value=LT.hue*Math.PI/180;const p=LT.prod**1.4;scene.environmentIntensity=(on?.47:.42)*p;key.intensity=1.4*p;for(const l of rims){l.color.set(l.v[+on][0]);if(on)l.color.offsetHSL(LT.hue/360,0,0);l.intensity=l.v[+on][1]*p}
- for(const m of [...glowM,...cache.values()])if(m.userData.ei&&!m.userData.fix)m.emissiveIntensity=m.userData.ei*LT.rgb;fiM.uniforms.bl.value=.09*Math.min(1.6,LT.rgb*.6+.4);shade=dirty=true}
+function relight(){const on=inRoom;roomU.lv.value=LT.room**1.6;roomU.hu.value=LT.hue*Math.PI/180;const p=LT.prod**1.4;scene.environmentIntensity=(on?.47:.42*(CFG.metalLight||1))*p;for(const l of sheen)l.intensity=l.full*p*(on?0:1);key.intensity=1.4*p;for(const l of rims){l.color.set(l.v[+on][0]);if(on)l.color.offsetHSL(LT.hue/360,0,0);l.intensity=l.v[+on][1]*p}
+ for(const m of [...glowM,...cache.values()])if(m.userData.ei&&!m.userData.fix)m.emissiveIntensity=m.userData.ei*LT.rgb;fiM.uniforms.bl.value=(CFG.metalLight?.03:.09)*Math.min(1.6,LT.rgb*.6+.4);shade=dirty=true}
 const glowM=[];
 function lightPanel(){const P=$('lights');P.innerHTML='<div class="row"><b>Light</b><button id="lreset">Reset</button></div>'+LD.map(([k,n,a,b,s])=>`<label data-k="${k}">${n}<output></output><input type="range" min="${a}" max="${b}" step="${s}" value="${LT[k]}" aria-label="${n}"></label>`).join('');
  P.oninput=ev=>{const k=ev.target.parentNode.dataset.k;LT[k]=+ev.target.value;showLight();relight()};$('lreset').onclick=()=>{Object.assign(LT,{room:1,prod:1,dir:0,rgb:1,hue:0});showLight();relight()};showLight()}
@@ -264,7 +266,7 @@ function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=mo
  $('list').scrollTop=0;pick(null);ctl.target.set(0,0,0);persp.position.set(-10,8,20);const b=bounds(1).getSize(v).length();ctl.minDistance=b*.06;ctl.maxDistance=b*8;size();setE(0);view('3D',true);
  try{history.replaceState(null,'','#'+k.toLowerCase())}catch{}}
 
- scene.environment=ENV.studio;scene.environmentIntensity=.5;
+ scene.environment=ENV.studio;scene.environmentIntensity=.5;if(CFG.metalLight)relight();
  const g=await new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder).parseAsync(b64('glb'),''),mats=new Set();
  for(const s of g.scenes)s.traverse(n=>{if(n.isMesh)mats.add(n.material);const u=n.userData;if(u.solo&&!models[u.solo])models[u.solo]=n});
  for(const m of mats){const n=m.name;m.userData.glow=/light|blade|mirror (hub|pump|side)|lettering/i.test(n);if(m.map)m.map.anisotropy=8;if(m.userData.glow&&!/blade/i.test(n))m.emissiveIntensity*=1.25;if(m.metalness>.8)m.envMapIntensity=2.7;

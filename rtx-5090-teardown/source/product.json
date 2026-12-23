@@ -6,5 +6,6 @@
   "notes": {"SHROUD": "Satin gold frame with turquoise inlay.", "FAN": "One of the three front fans. The motor inside is illustrative.", "HEATSINK": "Vapour chamber, eight heat pipes and four fin stacks.", "BOARD": "GPU, sixteen memory chips and the power supply. Small parts and chip markings are illustrative.", "BACKPLATE": "Engraved brushed plate with a fourth fan that pulls air through the card."},
   "views": {"ALL": [-0.42, 0.5, 1], "SHROUD": [-0.45, 0.5, 1], "FAN": [-0.5, 0.4, 1], "HEATSINK": [-0.5, 0.6, 1], "BOARD": [-0.45, 0.55, 1], "BACKPLATE": [0.5, 0.45, -1]},
   "explodedViews": {"ALL": [-0.8, 0.5, 1], "SHROUD": [-0.8, 0.6, 1], "FAN": [-1.1, 0.5, 0.8], "HEATSINK": [-0.8, 0.75, 1], "BOARD": [-0.6, 0.5, 1], "BACKPLATE": [1, 0.5, -1]},
+  "metalLight": 1.25,
   "shellLabel": "See-through covers"
 }

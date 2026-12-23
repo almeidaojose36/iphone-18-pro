@@ -48,7 +48,7 @@ Apply to **every** component, including the insides that only show when exploded
 
 ## Page settings: `product.json`
 
-`title`, `slug` (must equal the Project slug), `description`, `tabs` (`[key, name]`, with `ALL` first for the assembled product; leave `ALL` out when there is one component), `notes` per key, `views` and `explodedViews` (camera direction per key, with x right, y up and z towards the viewer), `shellLabel`. `room` plus a backdrop folder with `plate.webp` and `stand.webp` turns on a photo background. Its geometry is tuned to the 40K PC photo, so adjust `RD`, `scaleOf` and the card position for another one. If a room is wanted, use the user's real photo with the product removed. A modelled room was rejected as looking terrible.
+`title`, `slug` (must equal the Project slug), `description`, `tabs` (`[key, name]`, with `ALL` first for the assembled product; leave `ALL` out when there is one component), `notes` per key, `views` and `explodedViews` (camera direction per key, with x right, y up and z towards the viewer), `shellLabel`, and `metalLight` (optional, about 1.25) for products that are mostly polished metal: brighter reflections, close softboxes and less glow. `room` plus a backdrop folder with `plate.webp` and `stand.webp` turns on a photo background. Its geometry is tuned to the 40K PC photo, so adjust `RD`, `scaleOf` and the card position for another one. If a room is wanted, use the user's real photo with the product removed. A modelled room was rejected as looking terrible.
 
 In Blender: set `group['shell'] = 1` for covers the see-through button should fade, `ob['spin'] = 1` (or `-1`) for parts that turn, and put "light" in a material's name to make it glow and follow the RGB switch.
 

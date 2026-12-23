@@ -28,6 +28,7 @@ Saved from Blender 5.3. Textures are packed inside the files.
   - Light bar: plain gold from above, turquoise in the three-quarter view. It is modelled lit; the page's RGB button switches it off.
   - Memory: the exploded photo shows about 14 chips. 32 GB of GDDR7 needs sixteen, so sixteen are modelled.
   - Vapour chamber: the exploded photo carries the copper plate under the whole heatsink. It stops at the end of the circuit board here, because the rear fan needs a clear path.
+- **Finish:** at the creator's request the gold is shinier than in the photos, and grey metals (bracket, GPU spring bracket, heatsink frame, screws, inductors) are bright silver. The photos show a satin gold, a dark nickel spring bracket and a gunmetal port bracket. Colours are in `materials()` in `source/common.py`.
 - **Illustrative:** fan motors, small board parts, board tracks, chip markings, the number of power phases, heat pipe routing, the inside face of the backplate.
 - **ROG mark and ASUS lettering:** the ROG mark is traced from the front photo, where it is about 65 pixels wide. ASUS and GEFORCE RTX use a similar typeface. Replace them with the official vector files for close-ups.
 - **Not modelled:** power cable, fan and light wiring.
