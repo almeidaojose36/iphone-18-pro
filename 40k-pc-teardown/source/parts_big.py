@@ -99,11 +99,11 @@ def build_gpu():
     b = B()
     for p in scr: screw(b, p[0], 29, p[1], 2.3, 'steel', 'y', 1)
     c.part('Backplate', 'Backplate screws', b, 0)
-    # IO bracket: plate in the YZ plane at the left end
+    # IO bracket: plate in the YZ plane at the left end. Ports sit 8 mm lower than the photo so all four clear the case slot
     BX = -164.5; YZ = lambda p: [((x-253)*.285-16, (1025-y)*.285) for x, y in p]
     pl = poly(YZ([(253, 868), (398, 868), (398, 1250), (392, 1290), (387, 1332), (345, 1332), (345, 1305), (324, 1288), (302, 1305), (302, 1332), (267, 1332), (253, 1290)])); pl = affinity.scale(pl, -1, 1, origin=(6, 0)); ys = lambda x: 12-((x-253)*.285-16)
     hexs = unary_union([Polygon([(ys(306+i*18.5)+2.35*cos(pi/6+k*pi/3), (1025-(906+j*16+(8 if i % 2 else 0)))*.285+2.35*sin(pi/6+k*pi/3)) for k in range(6)]) for i in range(5) for j in range(20) if 306+i*18.5 < 386])
-    ports = [(966, 0), (1049, 0), (1132, 0), (1216, 1)]   # 8 mm lower than the photo, so all four clear the case slot; ph = unary_union([rect(ys(275)-3, (1025-z)*.285-9, ys(275)+3, (1025-z)*.285+9) for z, _ in ports])
+    ports = [(966, 0), (1049, 0), (1132, 0), (1216, 1)]; ph = unary_union([rect(ys(275)-3, (1025-z)*.285-9, ys(275)+3, (1025-z)*.285+9) for z, _ in ports])
     b = B(); b.prism(pl.difference(hexs).difference(ph), BX-1, BX, 'steel', 'x'); q = pl.bounds; b.box(BX-12, BX, q[0]+1, q[2]-1, q[3]-1, q[3], 'steel'); c.part('IO bracket', 'Bracket plate', b, .15, 'Two-slot bracket that screws to the case. The hexagon holes let air out.')
     b = B()
     for z, hd in ports:
