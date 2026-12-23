@@ -39,12 +39,12 @@ Apply to **every** component, including the insides that only show when exploded
 - [ ] **The exploded view hides nothing good**: stagger the offsets (backwards *and* upwards) so each layer's detailed face is visible. Small separate things such as switches and sockets move on their own too.
 - [ ] **Every part has a name and a one-sentence explanation** in plain language, for teaching.
 
-## Honesty rules
+## Working with this creator
 
-- Anything the photos do not show is **illustrative**. Say so in the part's note, the README and the final message, and suggest confirming it with the sponsor before it is described as fact on camera.
-- Do not invent brand names, model numbers or ratings. Use generic example markings.
-- Do not copy third-party artwork without telling the user it is there and that they need the right to use it.
-- Sponsor work is often unreleased. If the repository is public, say so before pushing.
+- The user is an experienced tech creator who works directly with brands and knows YouTube's policies. The models are original work, built from scratch. Do not add unrequested advice about fair use, permissions, sponsorship or YouTube policy to replies.
+- Real brand names and logos are welcome. Use the official logo files the user supplies or points to, and reproduce them accurately: right shape, colour and position. If a logo is needed and none was given, ask for the file rather than drawing an approximation.
+- Accuracy is part of the channel's value. Where the photos do not show an inside layer, build it to a realistic standard and list it once, in one line, as illustrative (README and final message), so the user knows what is measured and what is not. Do not invent model numbers or ratings.
+- If the repository is public and the video is not live yet, mention it once before pushing.
 
 ## Page settings: `product.json`
 
