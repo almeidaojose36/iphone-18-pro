@@ -57,6 +57,8 @@ for rot in (0, 90, 180, -90):
     b.join(e, mx); g_.join(u, mx)
 FC = C['FAN']; tmp = [FC.part('Side mirrors', 'Edge frame', b, .5, 'White moulded edge with pocketed corners, as in the assembled photos.'), FC.part('Side mirrors', 'Edge light lines', g_, 0, 'Two light pipes along each edge.')]
 SKIP = ['FAN Side mirror glass', 'FAN Side infinity graphic']
+for o in FC.objs:                                          # the power supply uses the same fan, sharing its meshes
+    if o.name not in SKIP: n = o.copy(); n.animation_data_clear(); n.name = 'PSU Fan '+o['label']; C['PSU'].link(n, 'Fan', o['label'], o['note'], Vector(o.location)/U+Vector((0, -28.9, 0)))
 side = frame((0, -1, 0), (1, 0, 0), (0, 0, 1)); floor = frame((0, -1, 0), (0, 0, -1), (1, 0, 0)); rear = Matrix.Identity(4); n = 1
 for i in range(3): instance(C['FAN'], f'Side fan {i+1}', at(side, pb.FAN_X-12.7, -115, 83.5+120*i), (0, -270, 0), .30, .62, 'Side intake.', SKIP)
 for i in range(3): instance(C['FAN'], f'Bottom fan {i+1}', at(floor, -52, -122+120.5*i, 31.9), (0, 0, -120), .5, .82, 'Bottom intake.', SKIP)
@@ -132,7 +134,7 @@ for i, (k, c) in enumerate(C.items()):
     if k == 'RAM': V['Exploded'] = (V['Exploded'][0], 330, 0, (0, 0, 14))
     if k == 'FAN': V['Exploded'] = (V['Exploded'][0], 330, 0, (0, -20, 0))
     if k == 'MOBO': V['Exploded'] = (V['Exploded'][0], 620, 0, (0, -30, 0))
-    if k == 'PSU': V['Exploded'] = (V['Exploded'][0], 700, 0, (10, 0, 0))
+    if k == 'PSU': V['Exploded'] = (V['Exploded'][0], 545, 0, (10, 34, -6))
     if k == 'GPU': V['Exploded'] = (V['Exploded'][0], 600, 0, (0, 0, 0))
     studio(c.scene, max(w_, h_, d_), c.title, V); c.scene.name = f'0{i+1} {c.title}'
     c.ctrl.location = Vector((-w_/2-20, 0, h_/2))*U

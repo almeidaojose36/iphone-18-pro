@@ -31,7 +31,7 @@ Saved from Blender 5.3. Textures are packed inside the files.
 - The graphics card, the memory sticks, and the infinity fan in its own scene follow the pack. The card's long side is closed a little further than in the pack, leaving two narrow slots. The photos show a different pattern on the memory's side.
 - The room is the supplied lifestyle photo, cleaned and widened by `source/plate.py`. The far left and right, the desk area behind the PC and the full chair are reconstructed. Check that you have the right to use the photo and the artwork on its screens.
 - The graphics card's port row sits 8 mm lower than in its photo, so all four ports line up with the case opening.
-- **Power supply:** the pack shows only the empty bay, so this is a standard ATX unit (86 x 150 x 140 mm) sized to fit it, with an illustrative inside. Confirm the real model with the sponsor.
+- **Power supply:** the pack shows only the empty bay, so this is a standard ATX unit (86 x 150 x 140 mm) sized to fit it, with an illustrative circuit board and an example rating label. It uses the same infinity fan as the rest of the build. Confirm the real model with the sponsor.
 - **Not modelled, because no reference shows them:** CPU, SSDs, motherboard and fan cables.
 - **Illustrative:** chips under the RAM heat spreaders, the inside of the graphics card (GPU, memory, power stages), fan motor, pump interior, and small motherboard parts. Check these with the sponsor before describing them as fact on camera.
 - Fine filter mesh on the top and right side is a transparent texture. The larger round holes are real geometry.

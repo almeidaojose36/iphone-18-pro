@@ -214,11 +214,25 @@ ctl.addEventListener('start',()=>mark('#views',''));ctl.addEventListener('change
 
 const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.append(path);
 function tags(){const G=$('tags'),show=labels&&e>=.45;G.hidden=!show;if(!show)return;const cam=ortho?flat:persp,W=stage.clientWidth,H=stage.clientHeight,L=[],R=[];
- for(const a of M.items){if(!a.tag)continue;if(!a.parts.some(p=>p.on)){a.tag.style.display='none';continue}a.tag.style.display='';a.box.getCenter(v);const o=v.clone().add(off(a,e)).project(cam),x=(o.x+1)/2*W,y=(1-o.y)/2*H;(x<W/2?L:R).push({a,x,y})}
+ for(const a of M.items){if(!a.tag)continue;if(a.hid||!a.parts.some(p=>p.on)){a.tag.style.display='none';continue}a.tag.style.display='';(a.spot?v.copy(a.spot):a.box.getCenter(v));const o=v.clone().add(off(a,e)).project(cam),x=(o.x+1)/2*W,y=(1-o.y)/2*H;(x<W/2?L:R).push({a,x,y})}
  // two tidy columns, joined to their parts by leader lines
  let d='';for(const [S,left] of [[L,true],[R,false]]){S.sort((p,q)=>p.y-q.y);const g=26,n=S.length;if(!n)continue;let y=-1e9;for(const l of S)y=l.ty=Math.max(l.y,y+g,20);let over=S[n-1].ty-(H-20);if(over>0){let lim=H-20;for(let i=n-1;i>=0;i--){S[i].ty=Math.min(S[i].ty,lim);lim=S[i].ty-g}}
-  for(const l of S){const w=l.a.w||=l.a.tag.offsetWidth,tx=left?12:W-12-w;l.a.tag.style.transform=`translate(${tx|0}px,${l.ty-11|0}px)`;const s=left?tx+w+6:tx-6;d+=`M${s|0} ${l.ty|0}L${(s+(left?14:-14))|0} ${l.ty|0}L${l.x|0} ${l.y|0}`}}
+  for(const l of S){const w=l.a.w||=l.a.tag.offsetWidth,tx=left?12:W-12-w;l.a.tag.style.transform=`translate(${tx|0}px,${l.ty-11|0}px)`;const s=left?tx+w+6:tx-6;d+=`M${s|0} ${l.ty|0}L${(s+(left?14:-14))|0} ${l.ty|0}L${l.x|0} ${l.y|0}m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0`}}
  path.setAttribute('d',d)}
+// Labels must touch the part they name. Draw each part in its own flat colour, find the pixels where it can really be seen, and pin the label there.
+const IDW=320,ids=[],pinRay=new T.Raycaster();let idT=null,pinKey='',pinAt=0;pinRay.layers.set(5);
+const idMat=i=>ids[i]||=new T.MeshBasicMaterial({color:new T.Color().setRGB((i+1)/255,0,0,T.LinearSRGBColorSpace),side:T.DoubleSide,toneMapped:false,fog:false});
+function pins(cam){const h=Math.max(1,Math.round(IDW*stage.clientHeight/stage.clientWidth));if(!idT||idT.height!==h){idT?.dispose();idT=new T.WebGLRenderTarget(IDW,h)}
+ const back=[],cc=new T.Color(),ca=ren.getClearAlpha(),su=ren.shadowMap.needsUpdate,rt=ren.getRenderTarget(),lay=cam.layers.mask;ren.getClearColor(cc);
+ M.items.forEach((a,i)=>{for(const p of a.parts)for(const q of p.mesh){const m=[].concat(q.material)[0],see=m.transparent&&m.opacity<.5;back.push([q,q.material,q.visible]);q.layers.enable(5);if(see)q.visible=false;else q.material=idMat(i)}});
+ cam.layers.set(5);ren.setRenderTarget(idT);ren.setClearColor(0,0);ren.clear();ren.render(M.root,cam);const px=new Uint8Array(IDW*h*4);ren.readRenderTargetPixels(idT,0,0,IDW,h,px);
+ ren.setRenderTarget(rt);ren.setClearColor(cc,ca);ren.shadowMap.needsUpdate=su;cam.layers.mask=lay;for(const [q,m,s] of back){q.material=m;q.visible=s}
+ const S=M.items.map(()=>[0,0,0]),at=(x,y)=>px[(y*IDW+x)*4+3]?px[(y*IDW+x)*4]-1:-1;
+ for(let y=0;y<h;y++)for(let x=0;x<IDW;x++){const s=S[at(x,y)];if(s){s[0]++;s[1]+=x;s[2]+=y}}
+ // nearest pixel to the middle of the visible area, preferring pixels well inside the part
+ const B=S.map(()=>[1e9,0,0]);for(let y=1;y<h-1;y++)for(let x=1;x<IDW-1;x++){const i=at(x,y);if(i<0||!S[i])continue;const s=S[i],k=(x-s[1]/s[0])**2+(y-s[2]/s[0])**2+(at(x-1,y)===i&&at(x+1,y)===i&&at(x,y-1)===i&&at(x,y+1)===i?0:400);if(k<B[i][0])B[i]=[k,x,y]}
+ M.items.forEach((a,i)=>{a.spot=null;a.hid=S[i][0]<6;if(!a.tag||a.hid)return;pinRay.setFromCamera(new T.Vector2((B[i][1]+.5)/IDW*2-1,(B[i][2]+.5)/h*2-1),cam);const t=pinRay.intersectObjects(a.parts.filter(p=>p.on).flatMap(p=>p.mesh),false).find(t=>{const m=[].concat(t.object.material)[0];return !(m.transparent&&m.opacity<.5)});if(t)a.spot=t.point.clone().sub(off(a,e))})}
+function pinCheck(t){if(!labels||e<.45)return;const cam=ortho?flat:persp,k=[M.key,ortho,xray,e.toFixed(3),stage.clientWidth,stage.clientHeight,...cam.position.toArray().map(n=>n.toFixed(2)),...ctl.target.toArray().map(n=>n.toFixed(2)),M.items.map(a=>a.parts.reduce((n,p)=>n+p.on,0))].join();if(k===pinKey||t-pinAt<180)return;pinKey=k;pinAt=t;pins(cam);dirty=true}
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const k=M?persp.position.distanceTo(ctl.target)/need(persp.position.clone().sub(ctl.target),e):0;ren.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();
  if(k){const d=persp.position.clone().sub(ctl.target);persp.position.copy(ctl.target).addScaledVector(d.clone().normalize(),need(d,e)*k)}dirty=true}
 const ro=new ResizeObserver(size);ro.observe(stage);
@@ -228,13 +242,13 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/10
  if(tween){const k=Math.min(1,Math.max(0,(t-tween.t)/tween.ms)),s=k*k*(3-2*k),q=tween;ctl.target.lerpVectors(q.a,q.b,s);persp.position.setFromSpherical(new T.Spherical(q.from.radius+(q.to.radius-q.from.radius)*s,q.from.phi+(q.to.phi-q.from.phi)*s,q.from.theta+q.dt*s)).add(ctl.target);if(k===1)tween=null;dirty=true}
  if(playing&&!tween){const n=e+playing*dt/8;if(n>=1||n<=0)playing=0;setE(n)}
  if(spin&&M.fans.length){for(const f of M.fans)f.rotateZ(-dt*7*f.userData.spin);turn-=dt*7;for(const t of glow)t.rotation=turn;dirty=true}
- ctl.update(dt);if(!dirty)return;dirty=false;placeRoom();if(shade){sun();shade=false}
+ ctl.update(dt);pinCheck(t);if(!dirty)return;dirty=false;placeRoom();if(shade){sun();shade=false}
  // slow graphics: drop to the lighter setting once, on its own
  if(auto&&still.matches===false){slow=slow*.95+dt*.05;if(++cnt>90&&slow>.045){auto=0;$('o-hq').click()}}
  if(ortho){const D=persp.position.distanceTo(ctl.target),h=D*Math.tan(persp.fov*Math.PI/360),w=h*persp.aspect;flat.left=-w;flat.right=w;flat.top=h;flat.bottom=-h;flat.near=D-400;flat.far=D+400;flat.position.copy(persp.position);flat.quaternion.copy(persp.quaternion);flat.updateProjectionMatrix();flat.updateMatrixWorld()}
  draw(ortho?flat:persp);tags()}
 
-const NOTES={PSU:'Standard ATX unit, 86 × 150 × 140 mm. The reference photos show only its empty bay, so ask the sponsor which model they fit.',CASE:'White steel and tempered glass, 420 × 285 × 400 mm.',RAM:'DDR5 module, 133 × 44 × 8 mm. The PC uses four.',GPU:'Three fans, five heat pipes and a flow-through tail, about 320 mm long.',MOBO:'Full ATX board, 305 × 244 mm.',FAN:'120 × 120 × 25 mm. The PC uses ten.',AIO:'Radiator 397 × 120 × 27 mm, shown in the pose from the reference photos.'};
+const NOTES={PSU:'Standard ATX unit, 86 × 150 × 140 mm. The reference photos show only its empty bay, so ask the sponsor which model they fit. The electronics are illustrative.',CASE:'White steel and tempered glass, 420 × 285 × 400 mm.',RAM:'DDR5 module, 133 × 44 × 8 mm. The PC uses four.',GPU:'Three fans, five heat pipes and a flow-through tail, about 320 mm long.',MOBO:'Full ATX board, 305 × 244 mm.',FAN:'120 × 120 × 25 mm. The PC uses ten.',AIO:'Radiator 397 × 120 × 27 mm, shown in the pose from the reference photos.'};
 const short=n=>n.replace(/ \d+$/,'');
 function build(root){const key=root.userData.solo,m={key,root,title:root.userData.label,note:NOTES[key]||'',items:[],fans:[]};root.updateMatrixWorld(true);
  const own=(n,it)=>{for(const k of n.children){const u=k.userData;if(it.stop&&u.grp)continue;if(u.part){const p={node:k,name:u.label,note:u.note,on:true,item:it,mesh:[]};k.traverse(q=>{if(q.isMesh)p.mesh.push(q)});for(const q of p.mesh){q.userData.mat=q.material;q.userData.part=p;q.receiveShadow=true}if(u.spin)m.fans.push(k);it.parts.push(p)}else own(k,it)}};
