@@ -49,12 +49,21 @@ for i, x in enumerate((690, 716, 742, 768)):              # DIMM: long axis vert
 gz = (MB @ Vector((0, 0, (528-619)*.3653))).z
 instance(C['GPU'], 'Graphics card', at(R_GPU, F_X-3.4-76.1, 206-160-2.5+.5, gz-22.6), (-330, 0, -25), .22, .52, 'Hangs in the top PCIe slot with its fans facing down.')
 # ten infinity fans, as in the assembled photos: 3 side, 3 bottom, 3 roof, 1 rear.  Fan front (-Y local) faces the viewer side
+b = B(); g_ = B()
+for rot in (0, 90, 180, -90):
+    mx = Matrix.Rotation(radians(rot), 4, 'Y'); e = B(); u = B()
+    e.prism(unary_union([outline(cham(s*47.6-9, -11, s*47.6+9, 11, 1), 2.6) for s in (-1, 1)]), 59.6, 61, 'white2', 'z'); e.prism(unary_union([rect(s*47.6-7, -9, s*47.6+7, 9) for s in (-1, 1)]), 59.5, 60.05, 'pad', 'z')
+    for y in (-3.1, 3.1): u.prism(rect(-37.5, y-.75, 37.5, y+.75), 59.2, 60.4, 'rgbfan', 'z')
+    b.join(e, mx); g_.join(u, mx)
+FC = C['FAN']; tmp = [FC.part('Side mirrors', 'Edge frame', b, .5, 'White moulded edge with pocketed corners, as in the assembled photos.'), FC.part('Side mirrors', 'Edge light lines', g_, 0, 'Two light pipes along each edge.')]
+SKIP = ['FAN Side mirror glass', 'FAN Side infinity graphic']
 side = frame((0, -1, 0), (1, 0, 0), (0, 0, 1)); floor = frame((0, -1, 0), (0, 0, -1), (1, 0, 0)); rear = Matrix.Identity(4); n = 1
-for i in range(3): instance(C['FAN'], f'Side fan {i+1}', at(side, pb.FAN_X-12.7, -115, 83.5+120*i), (0, -270, 0), .30, .62, 'Side intake.')
-for i in range(3): instance(C['FAN'], f'Bottom fan {i+1}', at(floor, -52, -122+120.5*i, 31.9), (0, 0, -120), .5, .82, 'Bottom intake.')
+for i in range(3): instance(C['FAN'], f'Side fan {i+1}', at(side, pb.FAN_X-12.7, -115, 83.5+120*i), (0, -270, 0), .30, .62, 'Side intake.', SKIP)
+for i in range(3): instance(C['FAN'], f'Bottom fan {i+1}', at(floor, -52, -122+120.5*i, 31.9), (0, 0, -120), .5, .82, 'Bottom intake.', SKIP)
 roof = frame((0, -1, 0), (0, 0, 1), (-1, 0, 0))
-for i in range(3): instance(C['FAN'], f'Roof fan {i+1}', at(roof, -47, -111.5+120*i, 356.4), (0, 0, 292), .16, .50, 'Pushes air up through the radiator.')
-instance(C['FAN'], 'Rear fan', at(rear, -77, 195.6, 275), (0, 120, 0), .52, .84, 'Rear exhaust.')
+for i in range(3): instance(C['FAN'], f'Roof fan {i+1}', at(roof, -47, -111.5+120*i, 356.4), (0, 0, 292), .16, .50, 'Pushes air up through the radiator.', SKIP)
+instance(C['FAN'], 'Rear fan', at(rear, -77, 195.6, 275), (0, 120, 0), .52, .84, 'Rear exhaust.', SKIP)
+for o in tmp: FC.objs.remove(o); bpy.data.objects.remove(o)
 AIOM = at(R_GPU, -47, 3.5, 382.4); a, new, col = instance(C['AIO'], 'Liquid cooler', AIOM, (0, 0, 310), .16, .48, 'Radiator in the roof, pump on the CPU.', [o.name for o in C['AIO'].col.objects if 'label' in o and o['label'].startswith('Fan ')])
 q = MB @ Vector((sl(533.5), 0, (528-373)*.3653)); PM = at(R_MB, F_X-8.8, q.y, q.z)     # pump sits on the socket
 loc = AIOM.inverted() @ PM
@@ -63,7 +72,7 @@ for o, n in new.items():
 inv = AIOM.inverted(); w = lambda *p: tuple(inv @ Vector(p))
 rb = [AIOM @ Vector((186, -29, 28)), AIOM @ Vector((186, -29, -27))]; pe = [PM @ Vector((41, -35, 17)), PM @ Vector((41, -35, -17))]
 for i in range(2):
-    r, p = rb[i], pe[i]; m = (-84 if i == 0 else -50, -78-10*(1-i), 268-24*i); pts = [(w(*r), w(r.x, r.y, r.z+18), w(r.x, r.y, r.z-52)), (w(*m), w(m[0], m[1]-48, m[2]+14), w(m[0], m[1]+48, m[2]-12)), (w(*p), w(p.x-44, p.y-3, p.z), w(p.x+10, p.y, p.z))]
+    r, p = rb[i], pe[i]; m = (-88 if i == 0 else -46, -100+10*i, 262-6*i); pts = [(w(*r), w(r.x, r.y, r.z+18), w(r.x, r.y, r.z-52)), (w(*m), w(m[0], m[1]-48, m[2]+14), w(m[0], m[1]+48, m[2]-12)), (w(*p), w(p.x-(44 if i == 0 else 27), p.y-3, p.z), w(p.x+10, p.y, p.z))]
     cu = tube_data(f'AIO Hose {i+1} installed', pts, 6.1, 'sleeve'); n = next(v for k, v in new.items() if k.name == f'AIO Hose {i+1}'); n.data = cu; n['src'] = cu.name
 n = next(v for k, v in new.items() if k.name == 'AIO Hose clip'); bpy.data.objects.remove(n)     # the assembled photos show no clip
 
@@ -91,7 +100,13 @@ def studio(S, size, name, views, refs=None):
     w = bpy.data.worlds.get('Studio') or bpy.data.worlds.new('Studio'); w.use_nodes = True if w.node_tree is None else w.use_nodes
     bg = next((n for n in w.node_tree.nodes if n.type == 'BACKGROUND'), None)
     if bg is None: bg = w.node_tree.nodes.new('ShaderNodeBackground'); o = w.node_tree.nodes.new('ShaderNodeOutputWorld'); w.node_tree.links.new(bg.outputs[0], o.inputs[0])
-    bg.inputs[0].default_value = (.40, .415, .44, 1); bg.inputs[1].default_value = 1.; S.world = w; k = size*U
+    
+    if 'studio_env' not in bpy.data.images:
+        H, W = 256, 512; y, x = np.mgrid[0:H, 0:W]; el = (y/H-.5)*180; az = x/W*360-180; E = np.ones((H, W, 4), np.float32); E[..., :3] = (.24+.16*(el[..., None]+90)/180)*np.array([.97, .985, 1.])
+        soft = lambda a, c, w: 1/(1+np.exp((np.abs(a-c)-w)/2.2))
+        for a0, aw, e0, ew, v in ((-60, 26, 38, 24, 3.2), (62, 10, 20, 46, 2.6), (150, 22, 34, 26, 2.4), (-150, 8, 18, 50, 2.6), (0, 170, 84, 10, 2.6)): E[..., :3] += (soft(az, a0, aw)*soft(el, e0, ew))[..., None]*v
+        im = bpy.data.images.new('studio_env', W, H, float_buffer=True); im.pixels.foreach_set(E.ravel()); im.pack(); n = w.node_tree.nodes.new('ShaderNodeTexEnvironment'); n.image = im; w.node_tree.links.new(n.outputs[0], bg.inputs[0]); lp = w.node_tree.nodes.new('ShaderNodeLightPath'); mx = w.node_tree.nodes.new('ShaderNodeMixRGB'); mx.inputs[2].default_value = (.40, .415, .44, 1); w.node_tree.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); w.node_tree.links.new(n.outputs[0], mx.inputs[1]); w.node_tree.links.new(mx.outputs[0], bg.inputs[0])
+    bg.inputs[1].default_value = 1.; S.world = w; k = size*U
     ctr = views.pop('_c', (0, 0, 0))
     for nm, d, p, sz in (('Key', (-.9, -1.2, 1.3), 62, .8), ('Fill', (1.4, -.8, .3), 20, 1.6), ('Rim', (.5, 1.4, 1.1), 60, .8), ('Under', (-.4, -.6, -1.4), 9, 1.4)):
         l = bpy.data.lights.new(name+' '+nm, 'AREA'); l.energy = p*k*k*1.75; l.size = sz*k*2.2; o = bpy.data.objects.new(name+' '+nm, l); col.objects.link(o); v = Vector(d).normalized(); o.location = v*k*4+Vector(ctr)*U; o.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler()
@@ -99,10 +114,10 @@ def studio(S, size, name, views, refs=None):
     for nm, (d, sc, ortho, c0) in views.items():
         cam = bpy.data.cameras.new(f'{name} {nm}'); o = bpy.data.objects.new(f'CAM {nm} ({name})', cam); col.objects.link(o); v = Vector(d).normalized(); cam.clip_end = 2000; cam.clip_start = .5
         if ortho: cam.type = 'ORTHO'; cam.ortho_scale = sc*U; dist = 60+k
-        else: cam.lens = 60; dist = sc*U*60/36
+        else: cam.lens = 60; dist = sc*U*60/36; cam.clip_start = 1
         o.location = v*dist+Vector(c0)*U; q = (-v).to_track_quat('-Z', 'Y'); o.rotation_euler = q.to_euler(); o['view'] = nm
         if first is None: first = o
-    S.camera = first; S.render.engine = 'CYCLES'; S.cycles.samples = 96; S.cycles.use_denoising = True; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.exposure = -.05; S.render.resolution_x = 1600; S.render.resolution_y = 1200; S.render.fps = 30; S.frame_end = 240
+    S.camera = first; S.render.engine = 'CYCLES'; S.cycles.samples = 96; S.cycles.use_denoising = True; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.exposure = -.16; S.render.resolution_x = 1600; S.render.resolution_y = 1200; S.render.fps = 30; S.frame_end = 240
 def views(w, h, d, tq=(-.62, -1, .55), ex=None, exc=(0, 0, 0)):
     m = 1.12; r = 4/3; s = lambda a, b: max(a, b*r)*m; diag = (w*w+h*h+d*d)**.5
     V = {'Three-quarter': (tq, diag*1.32, 0, (0, 0, 0)), 'Front': ((0, -1, 0), s(w, h), 1, (0, 0, 0)), 'Back': ((0, 1, 0), s(w, h), 1, (0, 0, 0)), 'Left': ((-1, 0, 0), s(d, h), 1, (0, 0, 0)), 'Right': ((1, 0, 0), s(d, h), 1, (0, 0, 0)), 'Top': ((0, -.0001, 1), s(w, d), 1, (0, 0, 0))}
@@ -130,11 +145,12 @@ def keys(ctrl, prop='explode'):
     ctrl[prop] = 0.
 for c in C.values(): keys(c.ctrl)
 keys(CTRL); CTRL.location = Vector((-190, -210, 420))*U
-V = views(285, 400, 420, (-1, -1.05, .42)); V = {k: (a, b, o, (0, 0, 200)) for k, (a, b, o, q) in V.items()}; V['Exploded'] = ((-1, -1.05, .42), 1850, 0, (-90, -60, 300)); V['_c'] = (0, 0, 200); V['Three-quarter'] = (V['Three-quarter'][0], 900, 0, (0, 0, 196)); studio(PC, 420, 'PC', V)
+V = views(285, 400, 420, (-1, -1.05, .42)); V = {k: (a, b, o, (0, 0, 200)) for k, (a, b, o, q) in V.items()}; V['Exploded'] = ((-1, -1.05, .42), 1850, 0, (-90, -60, 300)); V['_c'] = (0, 0, 200); V['Front'] = ((0, -1, .045), 760, 0, (0, 0, 196)); V['Three-quarter'] = (V['Three-quarter'][0], 900, 0, (0, 0, 196)); studio(PC, 420, 'PC', V)
 # box UVs so the braided sleeve texture tiles along the curves
 for cu in bpy.data.curves:
     if cu.materials and cu.materials[0].name.startswith('Braided'):
         cu.materials[0].node_tree.nodes['Image Texture'].image = IMG['braid']
+import room; room.build(PC, root)
 bpy.context.window.scene = PC; bpy.data.scenes.remove(base)
 bpy.ops.file.pack_all(); p = os.path.join(OUT, '40k_pc.blend'); bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=p, compress=True); print('saved', p, os.path.getsize(p)/1e6, 'MB', len(PC.objects), 'objects')

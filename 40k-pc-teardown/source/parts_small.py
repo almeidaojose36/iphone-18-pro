@@ -2,19 +2,19 @@
 from lib import *
 
 def materials(ref):
-    mat('white', 'White powder coat', (238, 239, 241), 0, .42)
-    mat('white2', 'White moulded plastic', (232, 233, 236), 0, .36, coat=.15)
+    mat('white', 'White powder coat', (240, 241, 243), 0, .34, coat=.25)
+    mat('white2', 'White moulded plastic', (236, 237, 240), 0, .3, coat=.3)
     mat('pad', 'White pad', (222, 224, 228), 0, .55)
-    mat('ridge', 'White ridge line', (206, 209, 214), .1, .38)
-    bw = img('brushed_white', brushed((214, 216, 220), .035)); bs = img('brushed_silver', brushed((186, 188, 192), .06, 5))
-    mat('brush', 'Brushed white aluminium', (214, 216, 220), .45, .36, tex=bw, uv=boxuv(90))
-    mat('silver', 'Brushed silver inlay', (186, 188, 192), .45, .38, tex=bs, uv=boxuv(60))
-    mat('steel', 'Steel', (190, 189, 186), 1, .3); mat('nickel', 'Nickel plate', (172, 171, 168), 1, .24)
-    mat('fin', 'Aluminium fins', (150, 153, 160), .9, .38); mat('radfin', 'Radiator fins', (158, 161, 168), .5, .45)
-    mat('copper', 'Copper', (214, 134, 96), 1, .28); mat('gold', 'Gold contacts', (222, 172, 78), 1, .3)
+    mat('ridge', 'Silver edge line', (216, 218, 222), 1, .2); mat('cav', 'Connector cavity', (92, 95, 102), 0, .55)
+    bw = img('brushed_white', brushed((232, 233, 236), .03)); bs = img('brushed_silver', brushed((212, 213, 216), .045, 5))
+    mat('brush', 'Brushed white aluminium', (232, 233, 236), .88, .27, tex=bw, uv=boxuv(90))
+    mat('silver', 'Brushed silver inlay', (212, 213, 216), 1, .2, tex=bs, uv=boxuv(60))
+    mat('steel', 'Polished steel', (222, 222, 221), 1, .16); mat('nickel', 'Chrome plate', (216, 216, 217), 1, .09)
+    mat('fin', 'Aluminium fins', (214, 216, 221), 1, .22); mat('radfin', 'Radiator fins', (208, 211, 217), 1, .28)
+    mat('copper', 'Copper', (226, 146, 108), 1, .17); mat('gold', 'Gold contacts', (236, 188, 92), 1, .2)
     mat('black', 'Black plastic', (16, 16, 18), 0, .5); mat('dark', 'Dark recess', (34, 35, 39), 0, .7)
     mat('chip', 'IC package', (30, 31, 34), 0, .42); mat('pcbk', 'Black PCB', (20, 21, 24), .05, .4)
-    mat('ceramic', 'Ceramic capacitor', (168, 140, 108), 0, .5); mat('grey', 'Inductor grey', (120, 121, 124), .5, .45)
+    mat('ceramic', 'Ceramic capacitor', (168, 140, 108), 0, .5); mat('grey', 'Satin silver', (186, 188, 192), 1, .26)
     mat('slot', 'White connector plastic', (228, 229, 231), 0, .5); mat('usb', 'USB blue', (30, 92, 206), 0, .4)
     mat('silk', 'Silkscreen grey', (150, 153, 158), 0, .6); mat('gloss', 'Black glass', (8, 8, 10), 0, .05, coat=1.)
     mat('glass', 'Tempered glass', (150, 165, 175), 0, .02, alpha=.07); mat('glassedge', 'Glass edge', (150, 172, 176), 0, .1)
@@ -22,10 +22,10 @@ def materials(ref):
     g = img('rgb_gradient', grad(np.linspace(0, 1, 256)[None].repeat(8, 0)))
     pale = img('rgb_gradient_pale', grad(np.linspace(0, 1, 256)[None].repeat(8, 0))*.42+255*.58*np.array([.93, .95, 1.]))
     # blades glow white-hot at the hub and fall off to cyan (left) and pink (right), as in the assembled photos
-    n = 512; y, x = np.mgrid[0:n, 0:n]/(n-1)*104-52; rr = np.hypot(x, y); w = np.exp(-((rr-17)/13.)**2)[..., None]*.8; fg = grad((x+40)/80)
+    n = 512; y, x = np.mgrid[0:n, 0:n]/(n-1)*104-52; rr = np.hypot(x, y); w = np.exp(-((rr-17)/15.)**2)[..., None]*.95; q = np.clip((x+34)/68, 0, 1)[..., None]; q = q*q*(3-2*q); fg = np.array([86, 170, 255.])*(1-q)+np.array([255, 92, 208.])*q
     fan = img('fan_glow', fg*(1-w)*.92+255*w+(1-w)*18)
     mat('rgbram', 'RAM light bar', (150, 140, 255), 0, .25, coat=.4, emit=.9, tex=g, etex=g, uv=planar(-68, 68, -5, 60))
-    mat('rgbfan', 'Fan light track', (150, 140, 255), 0, .3, emit=1.0, tex=g, etex=g, uv=planar(-60, 60, -60, 60))
+    mat('rgbfan', 'Fan light track', (150, 140, 255), 0, .3, emit=1.0, tex=g, etex=g, uv=planar(-61, 61, -61, 61))
     mat('blade', 'Frosted fan blade', (200, 200, 240), 0, .35, emit=.6, tex=fan, etex=fan, alpha=.9, uv=planar(-52, 52, -52, 52))
     # infinity-mirror graphics
     N = 40

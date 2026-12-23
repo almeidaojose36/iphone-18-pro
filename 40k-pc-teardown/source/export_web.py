@@ -27,3 +27,15 @@ for S in bpy.data.scenes:
     tris[S.name] = T
 bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_extras=True, export_animations=False, export_apply=False, export_cameras=False, export_lights=False, export_yup=True, use_active_scene=False, export_image_format='AUTO')
 print('triangles per scene', tris, 'unique', sum(t for _, t in cache.values()), 'GLB MB', os.path.getsize(out)/1e6)
+# the room is exported on its own: positions only, because the page colours it from the rendered backdrops
+bpy.ops.wm.open_mainfile(filepath=src); S = next(s for s in bpy.data.scenes if s.name.startswith('07')); bpy.context.window.scene = S; dg = S.view_layers[0].depsgraph; dg.update(); V, F = [], []
+for o in S.objects:
+    if 'room' not in o or any(k in o.name for k in ('Tablet keys', 'holes', 'ports')): continue
+    for m in o.modifiers:
+        if m.type == 'BEVEL': m.segments = 1
+dg.update()
+for o in S.objects:
+    if 'room' not in o or any(k in o.name for k in ('Tablet keys', 'holes', 'ports')): continue
+    e = o.evaluated_get(dg); me = e.to_mesh(); me.calc_loop_triangles(); b = len(V); V += [tuple(o.matrix_world @ v.co) for v in me.vertices]; F += [tuple(b+i for i in t.vertices) for t in me.loop_triangles]; e.to_mesh_clear()
+me = bpy.data.meshes.new('Room'); me.from_pydata(V, [], F); R = bpy.data.scenes.new('Room web'); o = bpy.data.objects.new('Room', me); R.collection.objects.link(o); bpy.context.window.scene = R
+bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.dirname(out), 'room.glb'), export_format='GLB', export_yup=True, use_active_scene=True, export_normals=False, export_texcoords=False, export_materials='NONE', export_animations=False); print('room triangles', len(F))

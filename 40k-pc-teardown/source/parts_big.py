@@ -15,9 +15,16 @@ def build_gpu():
     V = unary_union(vents)
     b = B(); b.prism(out.difference(H).difference(V), -26.5, -17, 'white'); c.part('Shroud', 'Front shroud', b, 2.2, 'Guides air from the three fans down through the fin stack.', seg=3)
     b = B(); b.prism(unary_union(slats), -26, -22, 'white'); b.prism(V, -18, -17.6, 'dark'); c.part('Shroud', 'Vent slats', b, .3)
-    rim = outline(out, 3.2); b = B(); b.prism(rim, -17, -8, 'white')
-    ends = rim.intersection(unary_union([rect(-165, -70, -148, 70), rect(146, -70, 165, 70), rect(-34, -70, -22, 70)])); b.prism(ends, -8, 19, 'white'); b.prism(rim.intersection(rect(40, 30, 165, 70)), 12, 19, 'white')
-    c.part('Shroud', 'Side walls', b, .6, 'Open along the top edge so warm air can leave.')
+    # shell as in the assembled photos: open finned tail, a tall corner block, and a cut-away side that shows the heat pipes
+    rim = outline(out, 3.6); b = B(); b.prism(rim, -17, -5, 'white')
+    tail = rim.intersection(rect(146, -70, 165, 70)); b.prism(unary_union([tail, rim.intersection(rect(56, 30, 165, 70))]).buffer(0).difference(rect(150, -37, 170, 37)), -5, 19, 'white'); b.prism(rim.intersection(rect(-165, -70, -140, 70)), -5, 19, 'white')
+    for s_ in (-1, 1): b.prism(poly([(-5, s_*37.2), (19, s_*37.2), (-5, s_*30)]), 156.6, 160, 'white', 'x')
+    c.part('Shroud', 'Side walls', b, .8, 'Cut away along the side and open at the tail, so warm air can leave.', seg=3)
+    b = B(); b.prism(poly([(-134, -14), (-70, -14), (-62, 2), (-72, 11), (-134, 11)]), 61.2, 63.2, 'brush', 'z'); c.part('Shroud', 'Side accent plate', b, .4, 'Brushed metal plate on the glass side.')
+    b = B(); b.prism(rect(-7, -37, 19, 37), 147.4, 148, 'black', 'x'); c.part('Heatsink', 'Tail shadow plate', b, 0, 'Dark backing behind the tail fins.')
+    b = B(); b.box(148, 158.6, -5, 20.5, -36.4, -35.7, 'fin'); c.part('Heatsink', 'Tail fins', b, 0, 'The end of the fin stack, visible through the open tail. Array modifier.', smooth=5, arr=(31, (0, 0, 2.4)))
+    c.tube('Heatsink', 'Side heat pipe A', [((-74, 15, 57.4), (-90, 16, 57.4), (-60, 14, 57.4)), ((-38, 2, 57.6), (-50, 9, 57.6), (-30, -3, 57.6)), ((-12, -4, 57.4), (-22, -5, 57.4), (0, -3, 57.4))], 2.7, 'nickel', 'Pipes loop out of the fin stack here.')
+    c.tube('Heatsink', 'Side heat pipe B', [((-74, 9, 56.8), (-90, 10, 56.8), (-62, 8, 56.8)), ((-46, -2, 57), (-56, 4, 57), (-38, -7, 57)), ((-24, -9, 57), (-32, -10, 57), (-10, -8, 57))], 2.7, 'nickel', 'Pipes loop out of the fin stack here.')
     b = B(); br = []
     fr = lambda i, p: poly(T(p)).difference(circ(*FC[i], R+4.2, 72))
     L = [[(84, 445), (84, 428), (176, 360), (290, 360), (402, 450), (402, 470), (346, 480), (130, 480)], [(84, 578), (84, 604), (176, 676), (290, 676), (420, 590), (420, 604), (300, 688), (330, 688), (440, 604), (398, 566), (130, 560)]]
@@ -53,7 +60,7 @@ def build_gpu():
     win = poly(K([(740, 392), (866, 392), (906, 432), (906, 602), (866, 641), (740, 641), (697, 598), (697, 435)]))
     fing = [poly(T([(228, 688), (490, 688), (490, 731), (270, 731), (270, 712), (264, 712), (264, 731), (228, 731)])), poly(T([(497, 688), (540, 688), (540, 706), (530, 721), (497, 721)]))]
     # the photo shows the key notch near the bracket end
-    pcb = unary_union([out.buffer(-2.5, join_style=2).intersection(rect(-300, -53, 300, 70)), poly(T([(120, 356), (940, 356), (940, 682), (560, 682), (520, 700), (190, 700), (190, 715), (88, 715), (88, 640), (120, 640)]))]+fing).buffer(0); pcb = pcb.difference(win.buffer(1)).difference(poly(T([(204, 700), (228, 700), (228, 740), (204, 740)])))
+    pcb = unary_union([out.buffer(-2.5, join_style=2).intersection(rect(-300, -53, 300, 70)), poly(T([(120, 356), (940, 356), (940, 682), (560, 682), (520, 700), (190, 700), (190, 715), (88, 715), (88, 640), (120, 640)]))]+fing).buffer(0); pcb = pcb.difference(poly(T([(204, 700), (228, 700), (228, 740), (204, 740)])))
     b = B(); b.prism(pcb, 21.8, 23.4, 'pcbk'); c.part('Circuit board', 'Board', b, 0, 'Carries the GPU, its memory and the power stages. The parts on its hidden face are illustrative.')
     b = B()
     for y0, y1 in ((21.7, 21.8), (23.4, 23.5)):
@@ -82,23 +89,19 @@ def build_gpu():
         for j in range(2): b.box(x-8+i*2.9, x-6+i*2.9, 13+j*3.6, 15+j*3.6, z+3.4, z+3.7, 'nickel')
     c.part('Circuit board', 'Power connector', b, .3, 'High-current 12-volt input for the card.')
     b = B(); b.box(DX-15, DX+15, 23.4, 23.9, DZ-15, DZ+15, 'caps'); UVF['caps'] = lambda p, n: ((p[0]-DX)/30+.5, (p[2]-DZ)/30+.5); c.part('Circuit board', 'Rear capacitor field', b, 0, 'Decoupling capacitors directly behind the GPU smooth out sudden current swings.')
-    # backplate
-    bo = poly(K([(45, 372), (78, 343), (430, 343), (524, 350), (524, 362), (704, 362), (704, 346), (948, 346), (948, 690), (530, 690), (520, 680), (445, 680), (438, 690), (80, 690), (45, 660)]))
-    X = unary_union([line(K([(258, 432), (418, 600)]), 15, 1), line(K([(418, 432), (258, 600)]), 15, 1), poly(K([(284, 462), (392, 462), (404, 476), (404, 562), (392, 574), (284, 574), (272, 562), (272, 476)]))])
-    scr = K([(90, 393), (90, 641), (308, 669), (580, 674), (676, 457), (676, 576), (511, 364), (930, 366)])
-    b = B(); b.prism(bo.difference(win).difference(X), 27.6, 29, 'white'); c.part('Backplate', 'Backplate', b, .35, 'Stiffens the card and helps cool the rear of the board.')
-    ib = [[(62, 420), (92, 380), (220, 380), (232, 388), (322, 388), (322, 379), (432, 379), (722, 672), (870, 672), (938, 602), (938, 428), (872, 362), (742, 362), (612, 458), (640, 488), (692, 532), (692, 520), (634, 458), (748, 372), (866, 372), (926, 432), (926, 598), (864, 660), (726, 660), (440, 390)]]
-    lines = [line(K(p), w*S, 2) for p, w in (([(72, 420), (96, 384), (436, 384), (722, 664), (868, 664), (934, 600), (934, 432), (870, 368), (745, 368), (622, 458), (693, 524)], 14), ([(72, 420), (72, 604), (152, 646), (640, 646), (680, 684)], 11), ([(90, 540), (188, 634)], 9))]
-    b = B(); b.prism(unary_union(lines+[poly(K([(518, 500), (606, 580), (590, 586), (560, 586), (518, 520)])), poly(K([(545, 458), (582, 458), (690, 566), (690, 606)]))]).difference(win.buffer(1.5)).difference(X.buffer(1)).intersection(bo.buffer(-1)), 29, 29.12, 'silver'); c.part('Backplate', 'Backplate inlays', b, 0)
-    b = B(); b.prism(outline(win.buffer(2), 1.6), 28.9, 29.4, 'nickel'); 
-    for i in range(6): p = K([(224+i*15, 390), (230+i*15, 378)]); b.prism(line(p, 2), 29.1, 29.25, 'white')
-    p = K([(690, 517), (890, 517)]); b.prism(line(p, 4), 27.8, 28.8, 'grey'); c.part('Backplate', 'Flow-through window trim', b, 0, 'Behind this opening there is no circuit board, so air blows straight through the fins and out.')
-    br = X.buffer(-1.6).difference(unary_union([poly(K([(300, 472), (378, 472), (384, 480), (384, 556), (378, 564), (300, 564), (294, 556), (294, 480)]))])); b = B(); b.prism(br, 25, 28.4, 'nickel')
-    for p in K([(258, 432), (418, 432), (258, 600), (418, 600)]): screw(b, p[0], 28.4, p[1], 3.2, 'steel', 'y', 1)
-    c.part('Backplate', 'GPU retention bracket', b, .5, 'Four spring screws pull the cooler evenly against the GPU.')
+    # backplate: plain, as in the assembled photos
+    bo = poly([(-160, -49), (-148, -61.5), (118, -61.5), (124, -58), (147.6, -58), (160, -46), (160, 44), (143, 61.5), (62, 61.5), (57, 58), (6, 58), (1, 61.5), (-148, 61.5), (-160, 49)])
+    PS = [(-57, 43), (30, 43), (-57, -38), (30, -38)]
+    b = B(); b.prism(bo.difference(unary_union([circ(x, z, 4.4, 32) for x, z in PS])), 27, 29.4, 'white'); c.part('Backplate', 'Backplate', b, .7, 'Stiffens the card and helps cool the rear of the board.', seg=3)
+    b = B(); b.prism(outline(bo, 2.4).intersection(rect(146, -70, 170, 70)), 19.2, 27.2, 'white'); c.part('Backplate', 'Tail lip', b, .6, 'The backplate folds down over the end of the card.')
+    b = B(); b.prism(line([(66, 61), (100, 40), (159, 22)], .9).intersection(bo.buffer(-1)), 29.3, 29.55, 'ridge'); b.prism(line([(72, 61), (104, 43), (159, 26)], .5).intersection(bo.buffer(-1)), 29.3, 29.5, 'ridge'); c.part('Backplate', 'Backplate crease', b, 0)
     b = B()
-    for p in scr: screw(b, p[0], 29, p[1], 2.3, 'steel', 'y', 1)
-    c.part('Backplate', 'Backplate screws', b, 0)
+    for x, z in PS: b.prism(circ(x, z, 4.4, 32).difference(circ(x, z, 3.5, 32)), 26.4, 29.1, 'nickel'); screw(b, x, 26.8, z, 3.4, 'steel', 'y', 1)
+    c.part('Backplate', 'Backplate screws', b, 0, 'Four recessed screws.')
+    X = unary_union([line([(DX-28, -28), (DX+28, 28)], 13, 1), line([(DX+28, -28), (DX-28, 28)], 13, 1)]).difference(rect(DX-13, -13, DX+13, 13)); b = B(); b.prism(X, 24, 26.2, 'nickel')
+    for sx in (-1, 1):
+        for sz in (-1, 1): screw(b, DX+sx*28, 26.2, sz*28, 3, 'steel', 'y', 1)
+    c.part('Circuit board', 'GPU retention bracket', b, .4, 'Four spring screws pull the cooler evenly against the GPU.')
     # IO bracket: plate in the YZ plane at the left end. Ports sit 8 mm lower than the photo so all four clear the case slot
     BX = -164.5; YZ = lambda p: [((x-253)*.285-16, (1025-y)*.285) for x, y in p]
     pl = poly(YZ([(253, 868), (398, 868), (398, 1250), (392, 1290), (387, 1332), (345, 1332), (345, 1305), (324, 1288), (302, 1305), (302, 1332), (267, 1332), (253, 1290)])); pl = affinity.scale(pl, -1, 1, origin=(6, 0)); ys = lambda x: 12-((x-253)*.285-16)
@@ -158,25 +161,38 @@ def build_mobo():
         for i in range(nx):
             for j in range(ny): x = p[0]+(q[0]-p[0])*(i+.5)/nx; z = p[1]+(q[1]-p[1])*(j+.5)/ny; b.box(x-.32, x+.32, F-h+(1 if not open_ else 0), F, z-.32, z+.32, pin)
     b = B()
-    for a in ((238, 922, 274, 940, 5, 2), (296, 924, 330, 940, 5, 2), (346, 928, 376, 940, 4, 1), (390, 928, 420, 940, 4, 1), (432, 928, 460, 940, 4, 1), (472, 924, 502, 940, 4, 2), (698, 924, 728, 942, 4, 1), (732, 924, 762, 942, 4, 1), (770, 922, 846, 940, 10, 2), (662, 118, 692, 134, 4, 1), (698, 118, 728, 134, 4, 1), (786, 118, 818, 132, 5, 1), (838, 152, 848, 184, 1, 5), (838, 192, 848, 224, 1, 5), (834, 814, 850, 844, 1, 4), (834, 848, 850, 878, 1, 4)): header(b, *a)
+    for a in ((238, 922, 274, 940, 5, 2), (296, 924, 330, 940, 5, 2), (346, 928, 376, 940, 4, 1), (390, 928, 420, 940, 4, 1), (432, 928, 460, 940, 4, 1), (472, 924, 502, 940, 4, 2), (698, 924, 728, 942, 4, 1), (732, 924, 762, 942, 4, 1), (770, 922, 846, 940, 10, 2), (662, 118, 692, 134, 4, 1), (698, 118, 728, 134, 4, 1), (786, 118, 818, 132, 5, 1), (838, 152, 848, 184, 1, 5), (838, 192, 848, 224, 1, 5), (838, 864, 850, 890, 1, 3)): header(b, *a)
     for a in ((514, 918, 556, 944, 5, 2), (566, 918, 608, 944, 5, 2), (634, 918, 690, 944, 8, 2)): header(b, *a, 9, False)
     c.part('Printed circuit board', 'Fan, RGB and front-panel headers', b, 0, 'Small headers for the case buttons, fans and lights.')
     def power(b, x0, y0, x1, y1, nx, ny):
         p, q = P(x0, y1), P(x1, y0); b.box(p[0], q[0], F-13, F, p[1], q[1], 'slot'); w, h = (q[0]-p[0])/nx, (q[1]-p[1])/ny
         for i in range(nx):
             for j in range(ny): x, z = p[0]+w*(i+.5), p[1]+h*(j+.5); b.prism(cham(x-w*.4, z-h*.4, x+w*.4, z+h*.4, .5), F-13, F-13.1, 'black'); b.box(x-.6, x+.6, F-13.2, F-13, z-.6, z+.6, 'gold')
-    b = B(); power(b, 823, 284, 852, 437, 2, 12); c.part('Printed circuit board', '24-pin power connector', b, .2, 'The main feed from the power supply.')
+    b = B(); power(b, 823, 284, 852, 437, 2, 12); q0, q1 = P(852, 437), P(852, 284); zm = (q0[1]+q1[1])/2; b.box(q0[0], q0[0]+1.5, F-12, F-7.4, zm-9, zm+9, 'white2'); b.box(q0[0], q0[0]+2.6, F-9.6, F-8, zm-9, zm+9, 'white2')
+    for i in range(13): zc = q0[1]+(q1[1]-q0[1])*i/12; b.box(q0[0], q0[0]+.35, F-7, F-.2, zc-.35, zc+.35, 'white2')
+    for y in (152, 192):
+        a, e = P(0, y+32)[1], P(0, y)[1]; X = P(848, 0)[0]; b.box(X, X+1.4, F-9.6, F-.2, a+1.5, e-1.5, 'white2'); b.box(X+1.4, X+1.5, F-7, F-3, a+3.4, e-3.4, 'cav')
+    c.part('Printed circuit board', '24-pin power connector', b, .2, 'The main feed from the power supply.')
     b = B(); power(b, 298, 109, 338, 138, 3, 2); power(b, 343, 109, 396, 138, 4, 2); c.part('Printed circuit board', 'CPU power connectors', b, .2, 'Dedicated 12-volt inputs for the processor.')
+    # the edge that faces the front glass, laid out as in the assembled front photo
+    EX = P(862, 0)[0]; zz = lambda y: P(0, y)[1]
+    def edge_pins(b, y0, y1, n, x0=828, h=12.6):
+        a, e = zz(y1), zz(y0); X = P(x0, 0)[0]; bo = rect(F-h, a, F, e); ca = rect(F-h+1.3, a+1.3, F-1.2, e-1.3); b.prism(bo, X, EX-5, 'slot', 'x'); b.prism(bo.difference(ca).difference(rect(F-h-1, (a+e)/2-2.2, F-h+2, (a+e)/2+2.2)), EX-5, EX, 'slot', 'x'); b.prism(ca, EX-5, EX-4.9, 'cav', 'x')
+        for i in range(n):
+            for j in range(2): y = F-h/2+(j-.5)*3.6; z = a+2.6+(e-a-5.2)*i/(n-1); b.box(EX-5, EX-.8, y-.42, y+.42, z-.42, z+.42, 'steel')
     b = B()
     for y0, y1 in ((452, 488), (506, 544)):
-        pbox(b, 831, y0, 846, y1, 9, 'black'); pbox(b, 835, y0+3, 842, y1-3, .1, 'grey', 9)
-    c.part('Printed circuit board', 'USB-C and internal headers', b, .2)
+        a, e = zz(y1), zz(y0); X0, X1 = P(828, 0)[0], P(848, 0)[0]; b.box(X0, X1, F-10.5, F, a, e, 'slot'); b.box(X0+1.6, X1-1.6, F-10.55, F-10.4, a+1.6, e-1.6, 'black'); b.box(X0+3, X1-3, F-11, F-10.4, a+2.6, e-2.6, 'steel'); b.prism(outline(rect(F-8.6, a+2, F-2, e-2), .9), X1, X1+1, 'slot', 'x'); b.prism(rect(F-7.7, a+2.9, F-2.9, e-2.9), X1, X1+.1, 'cav', 'x')
+    c.part('Printed circuit board', 'USB-C and internal headers', b, .2, 'Front-panel USB-C and a spare header.')
+    b = B(); edge_pins(b, 604, 662, 9); c.part('Printed circuit board', 'Front USB 3 header', b, .15, 'Nineteen pins that feed the USB ports on the case.')
     b = B()
-    for y0, y1, n in ((622, 690, 1), (696, 743, 2), (747, 794, 2)):
-        p, q = P(826, y1), P(860, y0); b.box(p[0], q[0], F-12.5, F, p[1], q[1], 'slot')
-        for k in range(n):
-            zc = p[1]+(q[1]-p[1])*(k+.5)/n; h = (q[1]-p[1])/n*.38; b.prism(outline(rect(-11.5, zc-h, -2.4, zc+h), .7), q[0], q[0]+.35, 'pad', 'x'); b.box(q[0], q[0]+.1, -8, -6, zc-h*.7, zc+h*.7, 'black')
-    c.part('Printed circuit board', 'USB 3 and SATA ports', b, .3, 'Right-angle connectors for drives and front USB.')
+    for y0, y1 in ((667, 711), (713, 757), (759, 803)):
+        a, e = zz(y1), zz(y0); X = P(824, 0)[0]; H = 14.2; bo = rect(F-H, a, F, e); cs = [rect(F-H+.9+k*6.7, a+1, F-H+.9+k*6.7+5.6, e-1) for k in (0, 1)]
+        b.prism(bo, X, EX-4.5, 'slot', 'x'); b.prism(bo.difference(unary_union(cs)), EX-4.5, EX+.6, 'slot', 'x')
+        for k, q in enumerate(cs):
+            u = q.bounds; b.prism(q, EX-4.5, EX-4.4, 'cav', 'x'); b.prism(unary_union([rect(u[0]+2.6, u[1]+2.2, u[0]+3.9, u[3]-2.2), rect(u[0]+2.6, u[1]+2.2, u[2]-.2, u[1]+3.4)]), EX-4.5, EX+.1, 'slot', 'x'); b.box(EX-4.4, EX-.6, u[0]+2.35, u[0]+2.6, u[1]+3.4, u[3]-2.8, 'gold')
+    c.part('Printed circuit board', 'SATA ports', b, .12, 'Six right-angle ports for storage drives, stacked in pairs.')
+    b = B(); edge_pins(b, 808, 860, 8); c.part('Printed circuit board', 'Lower front-panel header', b, .15, 'Second pin header on the front edge, as in the assembled photo.')
     b = B(); pbox(b, 788, 536, 819, 590, 6, 'slot'); pbox(b, 794, 564, 816, 588, 4, 'white', 6); c.part('Printed circuit board', 'PCIe release button', b, .7, 'Press it to unlatch the graphics card.')
     # ---- socket
     b = B(); q = [P(457, 477), P(612, 274)]; so = rrect(q[0][0], q[0][1], q[1][0], q[1][1], 2); W = rrect(*P(480, 426), *P(588, 319), 2); 
