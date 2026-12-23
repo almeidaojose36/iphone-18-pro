@@ -2,11 +2,12 @@
 Writes 40k_pc.blend (assembled PC + one scene per component)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-import lib, parts_small as ps, parts_big as pb, parts_psu as pp
+import lib, parts_small as ps, parts_big as pb, parts_psu as pp, premium
 REF, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); os.makedirs(OUT, exist_ok=True)
-reset(); base = bpy.context.scene; ps.materials(REF)
+reset(); base = bpy.context.scene; ps.materials(REF); pp.materials(); premium.materials()
 C = {}
 for f in (pb.build_case, ps.build_ram, pb.build_gpu, pb.build_mobo, ps.build_fan, ps.build_aio, pp.build_psu): c = f(); C[c.key] = c; print('built', c.key, len(c.objs), 'parts')
+premium.run(C); print('detail added', {k: len(c.objs) for k, c in C.items()})
 # hose clip sits half way along the hoses
 def place_clip(ob, p, d): ob.location = Vector(p)*U; ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = Vector((0, 1, 0)).rotation_difference(Vector(d).normalized())
 place_clip(bpy.data.objects['AIO Hose clip'], (163, -108, -105), (-.35, .06, -.75)); bpy.data.objects['AIO Hose clip'].rotation_quaternion = Vector((0, 1, 0)).rotation_difference(Vector((-.42, .1, -.72)).normalized())
@@ -56,7 +57,7 @@ for rot in (0, 90, 180, -90):
     for y in (-3.1, 3.1): u.prism(rect(-37.5, y-.75, 37.5, y+.75), 59.2, 60.4, 'rgbfan', 'z')
     b.join(e, mx); g_.join(u, mx)
 FC = C['FAN']; tmp = [FC.part('Side mirrors', 'Edge frame', b, .5, 'White moulded edge with pocketed corners, as in the assembled photos.'), FC.part('Side mirrors', 'Edge light lines', g_, 0, 'Two light pipes along each edge.')]
-SKIP = ['FAN Side mirror glass', 'FAN Side infinity graphic']
+SKIP = ['FAN Side mirror glass', 'FAN Side infinity graphic', 'FAN Motor coils', 'FAN Motor driver board', 'FAN Shaft and bearing']   # the last three can never be seen while the fan is closed
 for o in FC.objs:                                          # the power supply uses the same fan, sharing its meshes
     if o.name not in SKIP: n = o.copy(); n.animation_data_clear(); n.name = 'PSU Fan '+o['label']; C['PSU'].link(n, 'Fan', o['label'], o['note'], Vector(o.location)/U+Vector((0, -28.9, 0)))
 side = frame((0, -1, 0), (1, 0, 0), (0, 0, 1)); floor = frame((0, -1, 0), (0, 0, -1), (1, 0, 0)); rear = Matrix.Identity(4); n = 1
@@ -105,13 +106,13 @@ def studio(S, size, name, views, refs=None):
     if bg is None: bg = w.node_tree.nodes.new('ShaderNodeBackground'); o = w.node_tree.nodes.new('ShaderNodeOutputWorld'); w.node_tree.links.new(bg.outputs[0], o.inputs[0])
     
     if 'studio_env' not in bpy.data.images:
-        H, W = 256, 512; y, x = np.mgrid[0:H, 0:W]; el = (y/H-.5)*180; az = x/W*360-180; E = np.ones((H, W, 4), np.float32); E[..., :3] = (.24+.16*(el[..., None]+90)/180)*np.array([.97, .985, 1.])
+        H, W = 256, 512; y, x = np.mgrid[0:H, 0:W]; el = (y/H-.5)*180; az = x/W*360-180; E = np.ones((H, W, 4), np.float32); E[..., :3] = (.15+.15*(el[..., None]+90)/180)*np.array([.97, .985, 1.])
         soft = lambda a, c, w: 1/(1+np.exp((np.abs(a-c)-w)/2.2))
         for a0, aw, e0, ew, v in ((-60, 26, 38, 24, 3.2), (62, 10, 20, 46, 2.6), (150, 22, 34, 26, 2.4), (-150, 8, 18, 50, 2.6), (0, 170, 84, 10, 2.6)): E[..., :3] += (soft(az, a0, aw)*soft(el, e0, ew))[..., None]*v
         im = bpy.data.images.new('studio_env', W, H, float_buffer=True); im.pixels.foreach_set(E.ravel()); im.pack(); n = w.node_tree.nodes.new('ShaderNodeTexEnvironment'); n.image = im; w.node_tree.links.new(n.outputs[0], bg.inputs[0]); lp = w.node_tree.nodes.new('ShaderNodeLightPath'); mx = w.node_tree.nodes.new('ShaderNodeMixRGB'); mx.inputs[2].default_value = (.40, .415, .44, 1); w.node_tree.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); w.node_tree.links.new(n.outputs[0], mx.inputs[1]); w.node_tree.links.new(mx.outputs[0], bg.inputs[0])
     bg.inputs[1].default_value = 1.; S.world = w; k = size*U
     ctr = views.pop('_c', (0, 0, 0))
-    for nm, d, p, sz in (('Key', (-.9, -1.2, 1.3), 62, .8), ('Fill', (1.4, -.8, .3), 20, 1.6), ('Rim', (.5, 1.4, 1.1), 60, .8), ('Under', (-.4, -.6, -1.4), 9, 1.4)):
+    for nm, d, p, sz in (('Key', (-.9, -1.0, 1.5), 66, .5), ('Fill', (1.4, -.8, .3), 7, 1.6), ('Rim', (.5, 1.4, 1.1), 60, .8), ('Under', (-.4, -.6, -1.4), 9, 1.4)):
         l = bpy.data.lights.new(name+' '+nm, 'AREA'); l.energy = p*k*k*1.75; l.size = sz*k*2.2; o = bpy.data.objects.new(name+' '+nm, l); col.objects.link(o); v = Vector(d).normalized(); o.location = v*k*4+Vector(ctr)*U; o.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler()
     first = None
     for nm, (d, sc, ortho, c0) in views.items():
@@ -120,7 +121,7 @@ def studio(S, size, name, views, refs=None):
         else: cam.lens = 60; dist = sc*U*60/36; cam.clip_start = 1
         o.location = v*dist+Vector(c0)*U; q = (-v).to_track_quat('-Z', 'Y'); o.rotation_euler = q.to_euler(); o['view'] = nm
         if first is None: first = o
-    S.camera = first; S.render.engine = 'CYCLES'; S.cycles.samples = 96; S.cycles.use_denoising = True; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.exposure = -.16; S.render.resolution_x = 1600; S.render.resolution_y = 1200; S.render.fps = 30; S.frame_end = 240
+    S.camera = first; S.render.engine = 'CYCLES'; S.cycles.samples = 96; S.cycles.use_denoising = True; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.exposure = -.2; S.render.resolution_x = 1600; S.render.resolution_y = 1200; S.render.fps = 30; S.frame_end = 240
 def views(w, h, d, tq=(-.62, -1, .55), ex=None, exc=(0, 0, 0)):
     m = 1.12; r = 4/3; s = lambda a, b: max(a, b*r)*m; diag = (w*w+h*h+d*d)**.5
     V = {'Three-quarter': (tq, diag*1.32, 0, (0, 0, 0)), 'Front': ((0, -1, 0), s(w, h), 1, (0, 0, 0)), 'Back': ((0, 1, 0), s(w, h), 1, (0, 0, 0)), 'Left': ((-1, 0, 0), s(d, h), 1, (0, 0, 0)), 'Right': ((1, 0, 0), s(d, h), 1, (0, 0, 0)), 'Top': ((0, -.0001, 1), s(w, d), 1, (0, 0, 0))}
@@ -130,12 +131,12 @@ fold = {'CASE': '01_panoramic_white_case', 'RAM': '02_rgb_ddr5_ram', 'GPU': '03_
 for i, (k, c) in enumerate(C.items()):
     w_, h_, d_ = dims[k]; V = views(w_, h_, d_, ex={'GPU': (-.75, -1, .5), 'MOBO': (.85, -1, .4), 'FAN': (-1.2, -1, .45), 'RAM': (-.7, -1, .5), 'AIO': (-.8, -1, .35), 'PSU': (1, 1.1, .45)}.get(k), **({'tq': (1, 1.1, .45)} if k == 'PSU' else {})); 
     if k == 'AIO': V = {a: (b[0], b[1], b[2], (0, 0, -70)) for a, b in V.items()}
-    if k == 'AIO': V['Exploded'] = (V['Exploded'][0], 720, 0, (0, 0, -60))
+    if k == 'AIO': V['Exploded'] = (V['Exploded'][0], 740, 0, (0, -20, -70))
     if k == 'RAM': V['Exploded'] = (V['Exploded'][0], 330, 0, (0, 0, 14))
-    if k == 'FAN': V['Exploded'] = (V['Exploded'][0], 330, 0, (0, -20, 0))
+    if k == 'FAN': V['Exploded'] = (V['Exploded'][0], 400, 0, (0, -34, 0))
     if k == 'MOBO': V['Exploded'] = (V['Exploded'][0], 620, 0, (0, -30, 0))
     if k == 'PSU': V['Exploded'] = (V['Exploded'][0], 545, 0, (10, 34, -6))
-    if k == 'GPU': V['Exploded'] = (V['Exploded'][0], 600, 0, (0, 0, 0))
+    if k == 'GPU': V['Exploded'] = (V['Exploded'][0], 760, 0, (0, 8, 40))
     studio(c.scene, max(w_, h_, d_), c.title, V); c.scene.name = f'0{i+1} {c.title}'
     c.ctrl.location = Vector((-w_/2-20, 0, h_/2))*U
     if k not in fold: continue

@@ -9,7 +9,7 @@ White panoramic gaming PC, 420 x 285 x 400 mm, modelled at real size from the 36
 | `components/*.blend` | The seven components as separate files |
 | `40k_pc.glb` | Flattened copy for other 3D tools |
 | `renders/` | Cycles stills |
-| `source/` | Scripts that build the models, the preview and the renders |
+| `source/` | Scripts that build the models, the preview and the renders (`premium.py` adds the fine detail) |
 
 Saved from Blender 5.3. Textures are packed inside the files.
 
@@ -33,7 +33,7 @@ Saved from Blender 5.3. Textures are packed inside the files.
 - The graphics card's port row sits 8 mm lower than in its photo, so all four ports line up with the case opening.
 - **Power supply:** the pack shows only the empty bay, so this is a standard ATX unit (86 x 150 x 140 mm) sized to fit it, with an illustrative circuit board and an example rating label. It uses the same infinity fan as the rest of the build. Confirm the real model with the sponsor.
 - **Not modelled, because no reference shows them:** CPU, SSDs, motherboard and fan cables.
-- **Illustrative:** chips under the RAM heat spreaders, the inside of the graphics card (GPU, memory, power stages), fan motor, pump interior, and small motherboard parts. Check these with the sponsor before describing them as fact on camera.
+- **Illustrative:** everything under a cover. That is the chips, power parts and board tracks on the memory, graphics card and motherboard, the motors in the fans and pump, and the pump impeller and cold plate fins. All chip lettering and values are examples. Check these with the sponsor before describing them as fact on camera.
 - Fine filter mesh on the top and right side is a transparent texture. The larger round holes are real geometry.
 
 ## Rebuild

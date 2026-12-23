@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--stage:light-dark(#b4b8bd,#2b2c30);--on:light-dark(#141416,#fff);--panel:light-dark(#fff,#18181b);--ink:light-dark(#17171a,#f5f5f7);--soft:light-dark(#5a5b62,#b3b4bc);--line:light-dark(#dcdde0,#38393f);--hot:light-dark(#c4006f,#ff6abb);--hotink:light-dark(#fff,#1a0010)}
+:root{color-scheme:light dark;--stage:light-dark(#9ba0a7,#2b2c30);--on:light-dark(#141416,#fff);--panel:light-dark(#fff,#18181b);--ink:light-dark(#17171a,#f5f5f7);--soft:light-dark(#5a5b62,#b3b4bc);--line:light-dark(#dcdde0,#38393f);--hot:light-dark(#c4006f,#ff6abb);--hotink:light-dark(#fff,#1a0010)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -141,7 +141,7 @@ function loadRoom(){return roomReady||=(async()=>{const bd=JSON.parse($('bd').te
 const scaleOf=x=>{const k=bounds(x).getSize(v).length()/PCD;return k>1?k**.68:k};
 // ------- light controls: one value per slider, 1 (or 0 degrees) is the look as designed
 const LT={room:1,prod:1,dir:0,rgb:1,hue:0},LD=[['room','Room light',0,2,.02],['hue','Room colour',-180,180,2],['prod','Light on the product',0,2,.02],['dir','Light direction',-180,180,2],['rgb','RGB glow',0,2,.02]];
-function relight(){const on=inRoom;roomU.lv.value=LT.room**1.6;roomU.hu.value=LT.hue*Math.PI/180;const p=LT.prod**1.4;scene.environmentIntensity=(on?.47:.5)*p;key.intensity=1.2*p;for(const l of rims){l.color.set(l.v[+on][0]);if(on)l.color.offsetHSL(LT.hue/360,0,0);l.intensity=l.v[+on][1]*p}
+function relight(){const on=inRoom;roomU.lv.value=LT.room**1.6;roomU.hu.value=LT.hue*Math.PI/180;const p=LT.prod**1.4;scene.environmentIntensity=(on?.47:.42)*p;key.intensity=1.4*p;for(const l of rims){l.color.set(l.v[+on][0]);if(on)l.color.offsetHSL(LT.hue/360,0,0);l.intensity=l.v[+on][1]*p}
  for(const m of [...glowM,...cache.values()])if(m.userData.ei&&!m.userData.fix)m.emissiveIntensity=m.userData.ei*LT.rgb;fiM.uniforms.bl.value=.09*Math.min(1.6,LT.rgb*.6+.4);shade=dirty=true}
 const glowM=[];
 function lightPanel(){const P=$('lights');P.innerHTML='<div class="row"><b>Light</b><button id="lreset">Reset</button></div>'+LD.map(([k,n,a,b,s])=>`<label data-k="${k}">${n}<output></output><input type="range" min="${a}" max="${b}" step="${s}" value="${LT[k]}" aria-label="${n}"></label>`).join('');
@@ -267,7 +267,7 @@ function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=mo
  scene.environment=ENV.studio;scene.environmentIntensity=.5;
  const g=await new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder).parseAsync(b64('glb'),''),mats=new Set();
  for(const s of g.scenes)s.traverse(n=>{if(n.isMesh)mats.add(n.material);const u=n.userData;if(u.solo&&!models[u.solo])models[u.solo]=n});
- for(const m of mats){const n=m.name;m.userData.glow=/light|blade|mirror (hub|pump|side)|lettering/i.test(n);if(m.map)m.map.anisotropy=8;if(m.userData.glow&&!/blade/i.test(n))m.emissiveIntensity*=1.25;if(m.metalness>.8)m.envMapIntensity=1.9;
+ for(const m of mats){const n=m.name;m.userData.glow=/light|blade|mirror (hub|pump|side)|lettering/i.test(n);if(m.map)m.map.anisotropy=8;if(m.userData.glow&&!/blade/i.test(n))m.emissiveIntensity*=1.25;if(m.metalness>.8)m.envMapIntensity=2.7;
   if(/blade/i.test(n)){m.transparent=false;m.opacity=1;m.depthWrite=true;m.emissiveIntensity=.62;for(const t of [m.map,m.emissiveMap])if(t){t.center.set(.5,.5);glow.add(t)}}   // the light stays put while the blades turn
   if(/filter mesh/i.test(n)){m.transparent=true;m.alphaTest=0;m.depthWrite=false;m.side=T.DoubleSide}
   if(/^Tempered glass/i.test(n)){m.transparent=true;m.opacity=.05;m.color.set(0x000000);m.roughness=0;m.metalness=0;m.depthWrite=false;m.side=T.FrontSide;m.envMapIntensity=.5;m.blending=T.CustomBlending;m.blendSrc=T.OneFactor;m.blendDst=T.OneMinusSrcAlphaFactor;m.blendSrcAlpha=T.OneFactor;m.blendDstAlpha=T.OneMinusSrcAlphaFactor}}

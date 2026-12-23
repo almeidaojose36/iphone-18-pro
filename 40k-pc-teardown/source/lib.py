@@ -188,6 +188,12 @@ class B:
         for q, m in zip(o.f, o.m): s.f.append(tuple(base+i for i in q)); s.m.append(s._mat(o.k[m]))
         return s
 
+def smd(b, x, z, w, h, y0, y1, m):
+    """surface-mount part: coloured body between two soldered metal ends"""
+    if m in ('slot', 'grey'): return b.box(x-w, x+w, y0, y1, z-h, z+h, m)
+    if w >= h: b.box(x-w*.58, x+w*.58, y0, y1, z-h*.94, z+h*.94, m); [b.box(*sorted((x+s*w*.58, x+s*w)), y0, y1, z-h, z+h, 'solder') for s in (-1, 1)]
+    else: b.box(x-w*.94, x+w*.94, y0, y1, z-h*.58, z+h*.58, m); [b.box(x-w, x+w, y0, y1, *sorted((z+s*h*.58, z+s*h)), 'solder') for s in (-1, 1)]
+    return b
 def fix(me, recalc=False):
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
 

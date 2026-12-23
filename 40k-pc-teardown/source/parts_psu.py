@@ -168,7 +168,6 @@ def electronics(c):
         z = 4+i*4.; c.tube(G, f'Output wire {i+1}', [((X0, -44, z), (X0-1, -44, z), (X0+8, -44, z)), ((X0+13+i % 2, -61.5, z+.6), (X0+13+i % 2, -51, z+.6), (X0+13, -63, z))], 1.3, m, 'Yellow is 12 volts, red is 5 volts and black is ground. '+ill)
 
 def build_psu():
-    materials()
     c = Comp('PSU', 'ATX power supply'); X, Y, Z = 43., 70., 75.
     c.group('Fan side', (120, 0, 0), .0, .5); f = c.groups['Fan side']; c.group('Fan', (72, 0, 0), .1, .6); c.groups['Fan'].rotation_euler = (0, 0, radians(90)); c.group('Housing', (-110, 0, 0), .2, .8); c.group('Rear face', (0, 80, 0), .15, .75); c.group('Mains inlet', (-34, 150, 0), .0, .6); c.group('Power switch', (52, 150, 0), .0, .6); c.group('Modular sockets', (0, -90, 0), .1, .7); c.group('Electronics', (0, 0, 0))
     # housing: a folded steel tray, open on the fan side

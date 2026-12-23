@@ -5,7 +5,7 @@ from lib import *
 def build_gpu():
     c = Comp('GPU', 'Triple-fan graphics card'); S = 320/902
     T = lambda p: tr(p, 529, 516.5, S); K = lambda p: tr(p, 497, 516.5, 320/905, -1)     # front view, back view (mirrored)
-    c.group('Fans', (0, -105, 0), .0, .5); c.group('Shroud', (0, -62, 0), .1, .65); c.group('Heatsink', (0, -8, 0), .3, .8); c.group('Circuit board', (0, 42, 0), .4, .9); c.group('Backplate', (0, 92, 0), .45, 1.); c.group('IO bracket', (-62, 42, 0), .2, .7)
+    c.group('Fans', (0, -160, -50), .0, .5); c.group('Shroud', (0, -80, -25), .1, .65); c.group('Heatsink', (0, 0, 0), .3, .8); c.group('Circuit board', (0, 80, 78), .4, .9); c.group('Backplate', (0, 160, 150), .45, 1.); c.group('IO bracket', (-75, 80, 60), .2, .7)
     out = poly(T([(78, 372), (115, 343), (945, 343), (980, 377), (980, 657), (945, 690), (115, 690), (78, 661)])); FC = T([(238, 518), (528, 518), (820, 518)]); R = 48.6
     H = unary_union([circ(x, z, R, 72) for x, z in FC])
     slats, vents = [], []
@@ -39,7 +39,7 @@ def build_gpu():
     c.part('Shroud', 'Fan rings', b, 0, 'Metal trim rings.')
     # fans
     bl = blades(9, 15, 46, -34, 36, 38, -23.5, -11, 1.6, 'white2'); hb = B()
-    hb.lathe([(.01, -25.6), (13.6, -25.6), (14.2, -25.2), (14.2, -24.6)], 'white2', n=64); hb.lathe([(14.2, -25), (15.6, -25.3), (16.9, -24.4), (17, -11)], 'nickel', n=64); hb.cyl((0, -11, 0), 15, 5, 'dark', n=32)
+    hb.lathe([(.01, -25.6), (13.6, -25.6), (14.2, -25.2), (14.2, -24.6)], 'white2', n=64); hb.lathe([(14.2, -25), (15.6, -25.3), (16.9, -24.4), (17, -11)], 'nickel', n=64)
     for i, (x, z) in enumerate(FC):
         for nm, m, nt in (('blades', bl, 'Pushes air straight down into the fins.'), ('hub', hb, 'Motor hub with a machined ring.')):
             if i == 0: ob = c.part('Fans', f'Fan 1 {nm}', m, 0, nt, origin=(0, 0, 0), recalc=nm == 'blades', smooth=60); ob['spin'] = -1
@@ -81,7 +81,7 @@ def build_gpu():
     random.seed(9); b = B(); area = pcb.buffer(-3).difference(unary_union([rect(DX-46, -42, DX+46, 54), rect(-56, -44, 60, 54)]))
     for _ in range(300):
         x, z = random.uniform(-155, 158), random.uniform(-60, 56)
-        if area.contains(Point(x, z)): w, h = random.choice([(1.6, .8), (.8, 1.6), (2.2, 1.2)]); b.box(x-w, x+w, 21, 21.8, z-h, z+h, random.choice(['ceramic', 'ceramic', 'chip', 'grey']))
+        if area.contains(Point(x, z)): w, h = random.choice([(1.6, .8), (.8, 1.6), (2.2, 1.2)]); smd(b, x, z, w, h, 21, 21.8, random.choice(['ceramic', 'ceramic', 'chip', 'grey']))
     c.part('Circuit board', 'Small components', b, 0)
     b = B(); x, z = 31, 55; b.box(x-9.5, x+9.5, 11.5, 21.8, z-9, z+3.5, 'black')
     for i in range(6):
@@ -144,8 +144,9 @@ def build_mobo():
     def P(x, y): return T([(x, y)])[0]
     def pbox(b, x0, y0, x1, y1, h, m, base=0): p, q = P(x0, y1), P(x1, y0); b.box(p[0], q[0], F-base-h, F-base, p[1], q[1], m)
     # ---- small parts
+    c.ctl = []
     b = B()
-    for x0, y0, x1, y1, h in ((222, 708, 266, 750, 1.6), (234, 618, 254, 640, 1.4), (410, 486, 426, 504, 1.2), (674, 150, 690, 166, 1.2), (706, 136, 720, 154, 1.2), (732, 150, 746, 164, 1.2), (761, 128, 775, 141, 1.2), (808, 154, 825, 172, 1.2), (822, 238, 840, 252, 1.6), (824, 256, 840, 272, 1.6), (783, 242, 800, 260, 1.6), (782, 262, 798, 278, 1.6), (787, 358, 797, 368, 1), (808, 456, 820, 466, 1), (820, 603, 830, 614, 1), (834, 603, 844, 614, 1), (228, 789, 242, 801, 1), (428, 907, 443, 922, 1.4), (458, 907, 472, 922, 1.4), (484, 912, 500, 924, 1.4), (663, 900, 678, 918, 1.4), (696, 900, 710, 918, 1.4), (725, 900, 739, 918, 1.4), (744, 868, 764, 884, 1.4), (682, 868, 700, 878, 1), (682, 574, 694, 588, 1)): pbox(b, x0, y0, x1, y1, h, 'chip')
+    for x0, y0, x1, y1, h in ((222, 708, 266, 750, 1.6), (234, 618, 254, 640, 1.4), (410, 486, 426, 504, 1.2), (674, 150, 690, 166, 1.2), (706, 136, 720, 154, 1.2), (732, 150, 746, 164, 1.2), (761, 128, 775, 141, 1.2), (808, 154, 825, 172, 1.2), (822, 238, 840, 252, 1.6), (824, 256, 840, 272, 1.6), (783, 242, 800, 260, 1.6), (782, 262, 798, 278, 1.6), (787, 358, 797, 368, 1), (808, 456, 820, 466, 1), (820, 603, 830, 614, 1), (834, 603, 844, 614, 1), (228, 789, 242, 801, 1), (428, 907, 443, 922, 1.4), (458, 907, 472, 922, 1.4), (484, 912, 500, 924, 1.4), (663, 900, 678, 918, 1.4), (696, 900, 710, 918, 1.4), (725, 900, 739, 918, 1.4), (744, 868, 764, 884, 1.4), (682, 868, 700, 878, 1), (682, 574, 694, 588, 1)): pbox(b, x0, y0, x1, y1, h, 'chip'); c.ctl.append((P(x0, y1), P(x1, y0), h))
     c.part('Printed circuit board', 'Controller chips', b, .1, 'Audio, network, USB and power controllers. Positions follow the reference photo.')
     b = B(); pbox(b, 203, 806, 257, 860, 2.6, 'nickel'); pbox(b, 781, 322, 805, 350, 2.2, 'grey'); pbox(b, 716, 573, 741, 599, 2.2, 'grey'); pbox(b, 262, 598, 272, 622, 2.6, 'nickel'); c.part('Printed circuit board', 'Audio shield and inductors', b, .3, 'A metal can shields the audio codec.')
     b = B()
@@ -158,10 +159,10 @@ def build_mobo():
     keep = unary_union([poly(T(p)) for p in ([(190, 85), (400, 85), (400, 545), (190, 545)], [(335, 100), (670, 100), (670, 212), (335, 212)], [(440, 225), (640, 225), (640, 520), (440, 520)], [(672, 160), (782, 160), (782, 572), (672, 572)], [(272, 535), (858, 535), (858, 940), (272, 940)][:0] or [(272, 535), (820, 535), (820, 885), (272, 885)], [(820, 285), (858, 285), (858, 440), (820, 440)])]+[circ(x, z, 6) for x, z in hp]); area = bd.buffer(-3).difference(keep); mn = 0
     while mn < 420:
         x, z = random.uniform(-119, 119), random.uniform(-149, 149)
-        if area.contains(Point(x, z)): w, h = random.choice([(.9, .5), (.5, .9), (1.3, .7), (.7, 1.3)]); b.box(x-w, x+w, F-.7, F, z-h, z+h, random.choice(['ceramic', 'chip', 'chip', 'grey', 'slot'])); mn += 1
+        if area.contains(Point(x, z)): w, h = random.choice([(.9, .5), (.5, .9), (1.3, .7), (.7, 1.3)]); smd(b, x, z, w, h, F-.7, F, random.choice(['ceramic', 'chip', 'chip', 'grey', 'slot'])); mn += 1
     c.part('Printed circuit board', 'Resistors and capacitors', b, 0, 'Scattered surface-mount parts. Exact positions are illustrative.')
     # ---- connectors
-    def header(b, x0, y0, x1, y1, nx, ny, h=9, open_=True, pin='steel'):
+    def header(b, x0, y0, x1, y1, nx, ny, h=9, open_=True, pin='gold'):
         p, q = P(x0, y1), P(x1, y0); g = rect(p[0], p[1], q[0], q[1]); b.prism(g, F, F-(2.4 if open_ else h-4), 'slot')
         if not open_: b.prism(outline(g, 1), F-(h-4), F-h, 'slot')
         for i in range(nx):
@@ -221,7 +222,7 @@ def build_mobo():
         for y0, y1 in ((186, 374), (380, 548)): p, q = P(x-8.5, y1), P(x+8.5, y0); xc = (p[0]+q[0])/2; g = rect(p[0], p[1], q[0], q[1]).difference(rect(xc-1, p[1]+1.5, xc+1, q[1]-1.5)); b.prism(g, F-2, F-8.4, 'slot'); b.box(p[0], q[0], F-2, F, p[1], q[1], 'slot'); 
         for y0, y1 in ((186, 374), (380, 548)):
             z1, z0 = P(0, y0+6)[1], P(0, y1-6)[1]; n = 60
-            for i in range(n): z = z0+(z1-z0)*i/n; b.box(P(x, 0)[0]-2.3, P(x, 0)[0]-1, F-8.46, F-8.4, z, z+.6, 'silk'); b.box(P(x, 0)[0]+1, P(x, 0)[0]+2.3, F-8.46, F-8.4, z, z+.6, 'silk')
+            for i in range(n): z = z0+(z1-z0)*i/n; b.box(P(x, 0)[0]-1.7, P(x, 0)[0]-1, F-8.46, F-8.4, z, z+.6, 'gold'); b.box(P(x, 0)[0]+1, P(x, 0)[0]+1.7, F-8.46, F-8.4, z, z+.6, 'gold')
         pbox(l, x-9.5, 546, x+9.5, 568, 13, 'slot'); pbox(l, x-6, 550, x+6, 560, 1.4, 'pad', 13); pbox(l, x-9.5, 166, x+9.5, 188, 11, 'slot')
     c.part('Memory and PCIe slots', 'DDR5 memory slots', b, 0, 'Four slots, two channels.'); c.part('Memory and PCIe slots', 'Memory latches', l, .5, 'One-sided latches, so the graphics card does not block them.')
     b, l = B(), B()
@@ -232,7 +233,7 @@ def build_mobo():
         n = 82
         for i in range(n):
             x = p[0]+1.8+(q[0]-p[0]-3.6)*i/n
-            if abs(x-xk) > 1.4: b.box(x, x+.5, F-11.06, F-11, zc+1.1, zc+2.6, 'silk'); b.box(x, x+.5, F-11.06, F-11, zc-2.6, zc-1.1, 'silk')
+            if abs(x-xk) > 1.4: b.box(x, x+.5, F-11.06, F-11, zc+1.05, zc+1.9, 'gold'); b.box(x, x+.5, F-11.06, F-11, zc-1.9, zc-1.05, 'gold')
         yc = (y0+y1)/2; pbox(l, 548, yc-5, 575, yc+5, 9, 'slot'); l.prism(poly(T([(560, yc-14), (574, yc-14), (580, yc-19), (597, yc-19), (597, yc+18), (560, yc+18), (560, yc+8), (574, yc+8), (574, yc-6), (560, yc-6)])), F-2, F-13, 'slot')
     c.part('Memory and PCIe slots', 'PCIe slots', b, 0, 'The top slot is steel-reinforced to carry a heavy graphics card.'); c.part('Memory and PCIe slots', 'PCIe latches', l, .4, 'Lock the card in place.')
     # ---- M.2 and chipset covers
@@ -250,7 +251,7 @@ def build_mobo():
     cover('M.2 heatsink C', [(275, 808), (817, 808), (817, 868), (275, 868)], 4, 11, [(2.2, 402, 'silver'), (2.2, 420, 'silver'), (12, 690, 'white'), (2.4, 724, 'silver')], 'Cools the lower SSD slots.', [(288, 837), (799, 837)], 'brush', [[(652, 810), (690, 810), (742, 850), (736, 850)]])
     b = B(); q0 = poly(T([(740, 570), (786, 570), (786, 600), (819, 600), (819, 640), (806, 640), (764, 606), (740, 606)])); b.prism(q0, F-2, F-9, 'white2'); c.part('M.2 and chipset covers', 'Chipset corner cover', b, .6)
     b = B()
-    for y in (551, 700, 838): pbox(b, 280, y-14, 292, y+14, 3.6, 'black'); pbox(b, 300, y-14, 420, y+14, .8, 'pad')
+    for y in (551, 700, 838): pbox(b, 280, y-14, 292, y+14, 3.6, 'black'); pbox(b, 300, y-14, 420, y+14, .8, 'tpad')
     c.part('Memory and PCIe slots', 'M.2 sockets', b, .1, 'SSD sockets hidden under the heatsinks. Illustrative.')
     # ---- VRM heatsinks
     b = B(); z = lambda y: P(0, y)[1]
@@ -330,6 +331,7 @@ def build_case():
     b = B(); b.prism(pane.difference(clear.union(rect(-D-1, z(41), -D+1, z(375)))), -W+3.65, -W+4.1, 'white', 'x'); c.part('Left glass', 'Side glass painted border', b, 0, 'Paint on the inside of the glass hides the frame.')
     pane = rect(-W+4.2, z(Z0+1), W, z(Z1-1)); clear = rect(-W+4.1, z(41), W-46, z(375)); b = B(); b.prism(pane, -D, -D+3.6, 'glass'); c.part('Front glass', 'Front glass', b, .3, 'Tempered glass front.')
     b = B(); b.prism(pane.difference(clear), -D+3.65, -D+4.1, 'white'); c.part('Front glass', 'Front glass painted border', b, 0)
+    for g, nm, pl, a, ax in (('Left glass', 'Side', rect(-D+.3, z(Z0+1.3), D-1.3, z(Z1-1.3)), -W, 'x'), ('Front glass', 'Front', rect(-W+4.5, z(Z0+1.3), W-.3, z(Z1-1.3)), -D, 'y')): b = B(); b.prism(outline(pl.buffer(.4, join_style=2), .8), a+.4, a+3.2, 'glassedge', ax); c.part(g, nm+' glass polished edge', b, 0, 'Ground and polished edge. Tempered glass looks faintly green from the side.')
     # top panel (XY). Front of the case is -Y; the controls sit front right
     mo = rrect(-113, -190, 30, 178, 5); io = rrect(105, -190, 128, -72, 4); b = B(); b.prism(rect(-W, -D, W, D).difference(mo), z(Z1-2), z(Z1), 'white', 'z'); b.prism(outline(rect(-W, -D+4.2, W, D), 1.4).difference(rect(-W-1, -300, -W+4.3, 300)), z(Z1-14), z(Z1-2), 'white', 'z'); c.part('Top panel', 'Top panel', b, .5, 'Lifts off to reach the radiator.')
     b = B(); b.prism(mo.buffer(-.1), z(Z1-1), z(Z1-1)+.01, 'mesh', 'z'); b.f = b.f[1:2] if False else b.f; c.part('Top panel', 'Top dust filter', b, 0, 'Fine mesh. The holes are drawn with a transparent texture.')
@@ -370,7 +372,7 @@ def build_case():
     p = R([(735, 723)])[0]; b.cyl((p[0], D+1, p[1]), 4.6, 5, 'white', n=24); b.box(-28, 32, D-.4, D+7, z(393), z(397), 'white') if False else None
     c.part('Rear panel', 'Slot screw cover', b, .4, 'Slides away to reach the slot screws.')
     b = B()
-    for p in R([(242, 73), (770, 73), (417, 211), (417, 555), (417, 861), (242, 929), (506, 929), (770, 929)]): screw(b, p[0], D-.4, p[1], 2.4, 'white', 'y', 1)
+    for p in R([(242, 73), (770, 73), (417, 211), (417, 555), (417, 861), (242, 929), (506, 929), (770, 929)]): screw(b, p[0], D-.4, p[1], 2.4, 'steel', 'y', 1)
     for p in R([(232, 591), (374, 590), (232, 868), (374, 868)]): screw(b, p[0], D-.4, p[1], 2.9, 'steel', 'y', 1)      # power supply screws
     for p in R([(197, 107), (197, 896)]): b.cyl((p[0], D-.4, p[1]), 4.6, 5, 'white', n=28); b.prism(unary_union([rect(p[0]-3, p[1]-.5, p[0]+3, p[1]+.5), rect(p[0]-.5, p[1]-3, p[0]+.5, p[1]+3)]), D+4.6, D+4.7, 'grey')
     a, e = R([(432, 84)])[0], R([(580, 68)])[0]; b.box(e[0], a[0], D-.4, D+5, a[1], e[1], 'white'); a, e = R([(190, 606)])[0], R([(208, 394)])[0]; b.box(e[0], a[0], D-.4, D+5, a[1], e[1], 'white'); c.part('Rear panel', 'Screws and pull tabs', b, .4, 'Thumbscrews and tabs for tool-free access.')

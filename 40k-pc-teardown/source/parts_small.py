@@ -2,8 +2,8 @@
 from lib import *
 
 def materials(ref):
-    mat('white', 'White powder coat', (240, 241, 243), 0, .34, coat=.25)
-    mat('white2', 'White moulded plastic', (236, 237, 240), 0, .3, coat=.3)
+    mat('white', 'White powder coat', (226, 228, 231), 0, .36, coat=.25)
+    mat('white2', 'White moulded plastic', (224, 225, 229), 0, .3, coat=.3)
     mat('pad', 'White pad', (222, 224, 228), 0, .55)
     mat('ridge', 'Silver edge line', (216, 218, 222), 1, .2); mat('cav', 'Connector cavity', (92, 95, 102), 0, .55)
     bw = img('brushed_white', brushed((232, 233, 236), .03)); bs = img('brushed_silver', brushed((212, 213, 216), .045, 5))
@@ -17,7 +17,7 @@ def materials(ref):
     mat('ceramic', 'Ceramic capacitor', (168, 140, 108), 0, .5); mat('grey', 'Satin silver', (186, 188, 192), 1, .26)
     mat('slot', 'White connector plastic', (228, 229, 231), 0, .5); mat('usb', 'USB blue', (30, 92, 206), 0, .4)
     mat('silk', 'Silkscreen grey', (150, 153, 158), 0, .6); mat('gloss', 'Black glass', (8, 8, 10), 0, .05, coat=1.)
-    mat('glass', 'Tempered glass', (150, 165, 175), 0, .02, alpha=.07); mat('glassedge', 'Glass edge', (150, 172, 176), 0, .1)
+    mat('glass', 'Tempered glass', (150, 165, 175), 0, .02, alpha=.07); mat('glassedge', 'Glass edge', (186, 203, 203), 0, .08)
     # RGB gradient, left cyan to right magenta, as in the reference shots
     g = img('rgb_gradient', grad(np.linspace(0, 1, 256)[None].repeat(8, 0)))
     pale = img('rgb_gradient_pale', grad(np.linspace(0, 1, 256)[None].repeat(8, 0))*.42+255*.58*np.array([.93, .95, 1.]))
@@ -40,7 +40,7 @@ def materials(ref):
     mat('infstep', 'Infinity mirror side, stepped', (20, 20, 24), 0, .08, coat=1, emit=1.0, tex=infinity('infinity_side_stepped', step, 1024, 176, layers=7, lw=11), etex=IMG['infinity_side_stepped'])
     mat('infrect', 'Infinity mirror side, plain', (20, 20, 24), 0, .08, coat=1, emit=1.0, tex=infinity('infinity_side_plain', box4, 1024, 176, layers=7, lw=11), etex=IMG['infinity_side_plain'])
     # braided sleeve
-    n = 256; y, x = np.mgrid[0:n, 0:n]/n*8*2*pi; w = 224+13*np.sin(x+y)*np.sin(x-y)+4*np.sin(2*x)
+    n = 256; y, x = np.mgrid[0:n, 0:n]/n*8*2*pi; w = 204+34*np.sin(x+y)*np.sin(x-y)+6*np.sin(2*x)
     mat('lettering', 'Pump lettering', (250, 235, 250), 0, .4, emit=.9)
     mat('sleeve', 'Braided sleeve', (226, 227, 230), 0, .62, tex=img('braid', np.dstack([w, w, w+3])))
     # filter mesh with alpha holes (4.2 mm pitch hex pattern)
@@ -51,22 +51,17 @@ def materials(ref):
     a = im.resize((q, q), Image.LANCZOS)
     mat('mesh', 'Filter mesh', (236, 237, 240), 0, .5, tex=img('filter_mesh', Image.merge('RGBA', [Image.new('L', (q, q), v) for v in (236, 237, 240)]+[a])), cut=True, uv=boxuv(8*3.3))
     # motherboard textures
-    random.seed(4); N = 2048; im = Image.new('RGB', (N, N), (226, 229, 232)); d = ImageDraw.Draw(im)
-    for _ in range(620):
-        x, y = random.randrange(N), random.randrange(N); L, L2 = random.randint(40, 300), random.randint(20, 120); a = random.choice([(1, 0), (0, 1)]); e = random.choice([(1, 1), (1, -1)])
-        for i in range(random.randint(2, 8)):
-            u = (x+a[1]*i*7, y+a[0]*i*7); v = (u[0]+a[0]*L, u[1]+a[1]*L); t = (v[0]+e[0]*L2, v[1]+e[1]*L2); d.line([u, v, t], fill=(217, 221, 225), width=2)
-            d.ellipse([t[0]-4, t[1]-4, t[0]+4, t[1]+4], fill=(205, 210, 214))
-    for _ in range(420):
-        x, y = random.randrange(N), random.randrange(N); d.text((x, y), random.choice(['R', 'C', 'U', 'Q', 'L', 'J'])+str(random.randint(1, 999)), fill=(140, 146, 152))
-        d.rectangle([x-4, y+12, x+random.choice([14, 26]), y+24], outline=(170, 176, 181), width=1)
+    from premium import art, WHITE
+    m = lambda x, y: ((x-524)*244/668, (528-y)*244/668); L = lambda *p: [m(*a) for a in p]
+    bus = [(L((612, 300+i*44), (650, 300+i*44), (676, 290+i*52)), 16, .75) for i in range(5)]+[(L((480+i*34, 470), (480+i*34, 520), (420+i*40, 560), (400+i*46, 604)), 14, .8) for i in range(4)]+[(L((640, 560), (610, 640), (600, 780), (560, 880)), 18, .8), (L((780, 380), (806, 420), (806, 560), (770, 640)), 12, .8), (L((840, 660), (800, 700), (760, 700)), 12, .8), (L((210, 640), (250, 690), (250, 780)), 8, .9)]
+    im = art(-122, -152.5, 122, 152.5, WHITE, 4, 8, bus, [L((330, 215), (440, 215), (440, 530), (330, 530)), L((196, 780), (290, 780), (290, 942), (196, 942)), L((660, 120), (852, 120), (852, 150), (660, 150)), L((620, 610), (820, 610), (820, 810), (620, 810))], [(*m(566, 480), 2.4, 'CPU SOCKET'), (*m(690, 576), 1.7, 'DDR5'), (*m(300, 640), 1.8, 'PCIE x16'), (*m(206, 944), 1.7, 'AUDIO')], 200, 170)
     mat('pcbw', 'White motherboard PCB', (226, 229, 232), 0, .38, tex=img('pcb_white', im), uv=planar(-122, 122, -152.5, 152.5)); mat('pcbedge', 'PCB edge', (196, 196, 172), 0, .5)
     back = Image.open(os.path.join(ref, '04_white_atx_motherboard', '03_back.png')).convert('RGBA'); bb = back.getchannel('A').point(lambda v: 255*(v > 128))
     back = back.crop((221, 109, 889, 948)).convert('RGB').resize((1024, 1280), Image.LANCZOS)
     mat('pcbback', 'Motherboard rear (from reference photo)', (226, 229, 232), 0, .42, tex=img('mobo_back_photo', back), uv=lambda p, n: ((122-p[0])/244, (p[2]+152.5)/305))
     # LGA contact field, GPU die decoupling field
-    n = 256; y, x = np.mgrid[0:n, 0:n]; g2 = 96+44*(((x+(y//4 % 2)*3) % 6 < 3)*(y % 4 < 3)); g2 = np.where(abs(y-128) < 3, 80, g2)
-    mat('lga', 'Socket contacts', (110, 106, 100), .6, .4, tex=img('lga_contacts', np.dstack([g2, g2*.97, g2*.92])), uv=planar(-15+4, 26, 20, 70))
+    n = 256; y, x = np.mgrid[0:n, 0:n]; g2 = 70+150*(((x+(y//4 % 2)*3) % 6 < 3)*(y % 4 < 3)); g2 = np.where(abs(y-128) < 3, 60, g2)
+    mat('lga', 'Socket contacts', (110, 106, 100), .6, .4, tex=img('lga_contacts', np.dstack([g2, g2*.84, g2*.56])), uv=planar(-15+4, 26, 20, 70))
     im = Image.new('RGB', (512, 512), (26, 24, 24)); d = ImageDraw.Draw(im)
     for j in range(40):
         for i in range(40):
@@ -128,7 +123,7 @@ def sidewin(stepped):
     return rect(-46, -7.4, 46, 7.4)
 def build_fan():
     c = Comp('FAN', '120 mm infinity fan')
-    c.group('Front frame', (0, -48, 0), .2, .7); c.group('Impeller', (0, -14, 0), .45, .95); c.group('Hub mirror', (0, -88, 0), .0, .5); c.group('Rear frame', (0, 34, 0), .3, .8); c.group('Side mirrors', (0, 0, 0))
+    c.group('Front frame', (0, -78, 0), .2, .7); c.group('Impeller', (0, -30, 0), .45, .95); c.group('Hub mirror', (0, -128, 0), .0, .5); c.group('Rear frame', (0, 48, 0), .3, .8); c.group('Side mirrors', (0, 0, 0))
     bore = circ(0, 0, 51.4, 96); body = squircle(60).difference(bore); padc = poly([(36, 60), (55, 60), (60, 55), (60, 36), (46, 30), (30, 46)])
     pads = [affinity.scale(padc, sx, sz, origin=(0, 0)) for sx in (1, -1) for sz in (1, -1)]; holes = unary_union([circ(sx*52.5, sz*52.5, 2.3, 20) for sx in (1, -1) for sz in (1, -1)])
     for g, y0, y1, sg in (('Front frame', -12.5, -.05, -1), ('Rear frame', .05, 12.5, 1)):
@@ -183,7 +178,7 @@ def build_aio():
     c = Comp('AIO', '360 mm AIO cooler')
     c.group('Radiator', (0, 40, 0), .3, .9); c.group('Radiator fans', (0, -64, 0), .1, .7); c.group('Hoses', (0, 0, 0))
     mount = empty('AIO | PUMP_MOUNT', c.col); mount.parent = c.root; mount.location = PUMP_REF*U; mount['mount'] = 1; mount['label'] = 'Pump'
-    c.group('Pump glass', (0, -62, 0), .0, .5, mount); c.group('Pump shell', (0, -30, 0), .2, .7, mount); c.group('Pump base', (0, 0, 0), 0, 1, mount); c.group('Cold plate', (0, 34, 0), .3, .85, mount)
+    c.group('Pump glass', (0, -150, 0), .0, .5, mount); c.group('Pump shell', (0, -105, 0), .1, .6, mount); c.group('Pump motor', (0, -52, 0), .2, .7, mount); c.group('Pump base', (0, 0, 0), 0, 1, mount); c.group('Impeller', (0, 46, 0), .25, .8, mount); c.group('Cold plate', (0, 82, 0), .3, .85, mount)
     X0, X1 = -183.5, 173.5; b = B()
     b.box(-198.5, X0, -13.5, 13.5, -60, 60, 'white'); b.box(X1, 198.5, -13.5, 13.5, -60, 60, 'white'); c.part('Radiator', 'End tanks', b, 1.2, 'Coolant enters one tank, crosses the flat tubes, turns around in the far tank and comes back.')
     side = rect(X0, 54.6, X1, 60); tabs = []
