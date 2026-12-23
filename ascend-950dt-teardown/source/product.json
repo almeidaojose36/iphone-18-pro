@@ -1,0 +1,11 @@
+{
+  "title": "Atlas 950 and Ascend 950DT teardown",
+  "slug": "ascend_950dt",
+  "description": "Interactive 3D teardown of the Huawei Atlas 950 compute cabinet, its compute drawer and the Ascend 950DT module. Rotate each one, pull it apart with a slider, or open a single part.",
+  "tabs": [["ALL", "Cabinet"], ["DRAWER", "Compute drawer"], ["CHIP", "Ascend 950DT"], ["CABINET", "Frame and cooling"]],
+  "notes": {"DRAWER": "Eight Ascend 950DT modules and two CPUs under copper cold plates. The board, memory and pipe layout inside are illustrative.", "CHIP": "One accelerator module, 165 mm wide. The cold plate appears when you take it apart.", "CABINET": "The empty cabinet: frame, doors, coolant pipes and copper power bar. The rear doors appear when you take it apart."},
+  "views": {"ALL": [-0.55, 0.32, 1], "CABINET": [-0.55, 0.32, 1], "DRAWER": [-0.55, 0.55, 1], "CHIP": [-0.45, 0.6, 1]},
+  "explodedViews": {"ALL": [-0.8, 0.5, 1], "CABINET": [-0.8, 0.5, 1], "DRAWER": [-0.62, 0.42, 1], "CHIP": [-0.95, 0.5, 0.8]},
+  "metalLight": 1.25,
+  "shellLabel": "See-through covers"
+}

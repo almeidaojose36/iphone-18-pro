@@ -45,10 +45,11 @@ def board_mat(key, name, x0, z0, x1, z1, front, back, base):
 
 # ---------------------------------------------------------------- laser markings: one atlas, one quad per chip. Edit CELLS per product, max 16; labels starting with R are drawn as inductors
 CELLS = [('8D16', 'GDDR6X', '16Gb'), ('5B32', 'DDR5', '32Gb'), ('PWM', '8+2', 'CTRL'), ('SPS', '90A', ''), ('AUDIO', 'CODEC', ''), ('LAN', '2.5G', ''), ('USB', 'HUB', ''), ('I/O', 'CTRL', ''), ('PMIC', '5V', ''), ('GPU', '', ''), ('R15', '', ''), ('R22', '', ''), ('560', '2.5V', ''), ('BIOS', '256Mb', ''), ('CLK', 'GEN', ''), ('MCU', 'RGB', '')]
+CHOKE = ((124, 127, 133), (38, 40, 44))                    # inductor label: background and lettering
 def atlas():
     im = Image.new('RGB', (1024, 1024), (31, 33, 37)); d = ImageDraw.Draw(im); R = random.Random(3); F = ImageFont.load_default
     for i, t in enumerate(CELLS):
-        x, y = i % 4*256, i//4*256; ck = t[0][0] == 'R'; bg, fg = ((124, 127, 133), (38, 40, 44)) if ck else ((31, 33, 37), (168, 172, 178)); d.rectangle((x, y, x+255, y+255), fill=bg)
+        x, y = i % 4*256, i//4*256; ck = t[0][0] == 'R'; bg, fg = CHOKE if ck else ((31, 33, 37), (168, 172, 178)); d.rectangle((x, y, x+255, y+255), fill=bg)
         if ck: d.text((x+128, y+128), t[0], fill=fg, font=F(104), anchor='mm'); continue
         d.ellipse((x+20, y+206, x+44, y+230), outline=fg, width=4)
         for j, s_ in enumerate([a for a in t if a]): d.text((x+128, y+56+j*56), s_, fill=fg, font=F(58 if j == 0 else 48), anchor='mm')

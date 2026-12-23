@@ -16,6 +16,7 @@ for S in bpy.data.scenes:
     for o in drop: bpy.data.objects.remove(o)
     for o in todo:
         o.animation_data_clear(); o.location = loc[o]
+        if 'ghost' in o: o.scale = (1, 1, 1)
         if o.type == 'EMPTY': continue
         me = bpy.data.meshes[o['_m']]; del o['_m']
         if o.type == 'MESH': o.modifiers.clear(); o.data = me

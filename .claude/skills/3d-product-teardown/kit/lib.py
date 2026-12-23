@@ -204,8 +204,10 @@ class Comp:
         s.key, s.title = key, title; s.scene = bpy.data.scenes.new(title); setup_scene(s.scene)
         s.col = bpy.data.collections.new(title); s.scene.collection.children.link(s.col); s.groups, s.objs = {}, []
         s.ctrl = control(s.col, 'EXPLODE_CONTROL '+title, ['explode']); s.root = empty('ROOT '+title, s.col); s.root['solo'] = key; s.root['label'] = title
-    def group(s, name, off=(0, 0, 0), t0=0., t1=1., parent=None):
+    def group(s, name, off=(0, 0, 0), t0=0., t1=1., parent=None, ghost=False, rot=None):
         e = empty(f'{s.key} | {name}', s.col, 1.2); e.parent = parent or s.root; e['mm'] = [float(v) for v in off]; e['win'] = [t0, t1]; e['label'] = name; e['grp'] = 1
+        if ghost: e['ghost'] = 1                            # only shown once the explosion starts, for parts the assembled photos leave out
+        if rot: e.rotation_euler = rot
         drive(e, off, t0, t1, s.ctrl, 'explode'); s.groups[name] = e; return e
     def part(s, g, name, b, bevel=0, note='', origin=None, seg=2, ang=30, smooth=38, arr=None, recalc=False):
         me = bpy.data.meshes.new(f'{s.key} {name}'); v = np.array(b.v, float)
@@ -250,6 +252,8 @@ def control(col, name, props):
 def drive(e, off, t0, t1, ctrl, prop, base=(0, 0, 0)):
     """location = base + off * smoothstep(t0, t1, control)"""
     e.location = [q*U for q in base]
+    if e.get('ghost'):
+        for i in range(3): d = e.driver_add('scale', i).driver; d.type = 'SCRIPTED'; w = d.variables.new(); w.name = 'e'; w.targets[0].id = ctrl; w.targets[0].data_path = f'["{prop}"]'; d.expression = '1 if e > .01 else .0001'
     for i, v in enumerate(off):
         if not v: continue
         d = e.driver_add('location', i).driver; d.type = 'SCRIPTED'; w = d.variables.new(); w.name = 'e'; w.targets[0].id = ctrl; w.targets[0].data_path = f'["{prop}"]'
