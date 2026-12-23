@@ -75,6 +75,10 @@ def lights(st):
         c0 = Vector(views['_c'])*U; base(S, size, name, views, refs); k = size*U; col = bpy.data.collections[name+' studio']
         for nm, d, dist, w, h, r, p in (('Front', (-.25, -1, .32), 4.2, 2.8, 2.8, 0, 30), ('Rear', (.25, 1, .32), 4.2, 2.8, 2.8, 0, 30), ('Above', (-.2, -.25, 1), 4.2, 2.6, 2.6, 0, 4), ('Strip front', (-.32, -1, .3), 2.6, .5, 2.4, -.5, 9), ('Strip rear', (.32, 1, .3), 2.6, .5, 2.4, .5, 9), ('Strip above', (.3, -.35, 1), 2.6, .5, 2.4, .5, 3)):
             l = bpy.data.lights.new(name+' '+nm, 'AREA'); l.shape = 'RECTANGLE'; l.energy = p*k*k; l.size = k*w; l.size_y = k*h; o = bpy.data.objects.new(name+' '+nm, l); col.objects.link(o); v = Vector(d).normalized(); o.location = c0+v*k*dist; o.rotation_euler = ((-v).to_track_quat('-Z', 'Y') @ Matrix.Rotation(r, 3, 'Z').to_quaternion()).to_euler(); o.visible_camera = False
+        if size > 300:                                      # big flat lids mirror the lights behind them into the camera: keep those as edge light only
+            for o in col.objects:
+                if o.type == 'LIGHT' and o.name.split(' ')[-1] in ('Rim', 'Rear', 'rear'): o.visible_glossy = False
+                if o.type == 'LIGHT' and o.name.endswith(' Rim'): o.data.energy *= .45
         for o in col.objects:
             if o.get('view') == 'Top': o.rotation_euler = (0, 0, 0)
     st.studio = studio
