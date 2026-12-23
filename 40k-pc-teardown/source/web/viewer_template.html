@@ -76,7 +76,7 @@ const TABS=[['PC','Assembled PC'],['CASE','Case'],['RAM','Memory'],['GPU','Graph
 const BGS=[['Default',''],['White','#ffffff'],['Black','#000000'],['Green screen','#00b140']];
 const VIEWS={'3D':[-.75,.5,1],Front:[0,0,1],Back:[0,0,-1],Left:[-1,0,0],Right:[1,0,0],Top:[0,1,.00001],Bottom:[0,-1,.00001]};
 const D3={PC:[-1,.42,1.05],MOBO:[-.8,.35,1],FAN:[-.6,.35,1],AIO:[-.5,.3,1],GPU:[-.55,.45,1],RAM:[-.5,.4,1]};
-const HELP='Drag to rotate, scroll or pinch to zoom, right-drag to move. Click a part to see what it does.';
+const X3={MOBO:[.85,.4,1]};const HELP='Drag to rotate, scroll or pinch to zoom, right-drag to move. Click a part to see what it does.';
 
 const ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.toneMapping=T.NeutralToneMapping;ren.toneMappingExposure=.98;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
 stage.prepend(ren.domElement);
@@ -105,7 +105,7 @@ function readout(){$('explode').value=e;const mv=M.items.filter(a=>e>a.win[0]+.0
  $('step').textContent=e<.003?'Assembled':e>.99?'Fully exploded':mv.length?'Moving: '+[...new Set(mv)].slice(0,3).join(', '):Math.round(e*100)+'%';
  $('play').textContent=playing?'Pause':e>.99?'Put it back':'Take it apart'}
 const mark=(q,n)=>document.querySelectorAll(q+' button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k||b.textContent)===n));
-function view(n,now){const d=new T.Vector3(...(n==='3D'&&D3[M.key]||VIEWS[n])).normalize();setOrtho(n!=='3D');const D=need(d,e),to=new T.Spherical().setFromVector3(d),from=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target));
+function view(n,now){const d=new T.Vector3(...(n==='3D'&&(e>.5&&X3[M.key]||D3[M.key])||VIEWS[n])).normalize();setOrtho(n!=='3D');const D=need(d,e),to=new T.Spherical().setFromVector3(d),from=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target));
  to.radius=D;let dt=to.theta-from.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));mark('#views',n);tween={t:performance.now(),ms:now||still.matches?1:650,from,to,dt,a:ctl.target.clone(),b:c.clone()};dirty=true}
 function setOrtho(o){ortho=o;$('o-flat').setAttribute('aria-pressed',o);dirty=true}
 

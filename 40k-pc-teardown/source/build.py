@@ -110,11 +110,12 @@ def views(w, h, d, tq=(-.62, -1, .55), ex=None, exc=(0, 0, 0)):
 dims = {'CASE': (285, 400, 420), 'RAM': (133, 44, 8), 'GPU': (330, 155, 58), 'MOBO': (255, 315, 48), 'FAN': (120, 120, 25), 'AIO': (400, 300, 90)}
 fold = {'CASE': '01_panoramic_white_case', 'RAM': '02_rgb_ddr5_ram', 'GPU': '03_white_triple_fan_gpu', 'MOBO': '04_white_atx_motherboard', 'FAN': '05_infinity_rgb_fan_120mm', 'AIO': '06_white_360mm_aio_cooler'}
 for i, (k, c) in enumerate(C.items()):
-    w_, h_, d_ = dims[k]; V = views(w_, h_, d_, ex={'GPU': (-.75, -1, .5), 'MOBO': (-1, -.95, .5), 'FAN': (-1.2, -1, .45), 'RAM': (-.7, -1, .5), 'AIO': (-.8, -1, .35)}.get(k)); 
+    w_, h_, d_ = dims[k]; V = views(w_, h_, d_, ex={'GPU': (-.75, -1, .5), 'MOBO': (.85, -1, .4), 'FAN': (-1.2, -1, .45), 'RAM': (-.7, -1, .5), 'AIO': (-.8, -1, .35)}.get(k)); 
     if k == 'AIO': V = {a: (b[0], b[1], b[2], (0, 0, -70)) for a, b in V.items()}
     if k == 'AIO': V['Exploded'] = (V['Exploded'][0], 720, 0, (0, 0, -60))
     if k == 'RAM': V['Exploded'] = (V['Exploded'][0], 330, 0, (0, 0, 14))
     if k == 'FAN': V['Exploded'] = (V['Exploded'][0], 330, 0, (0, -20, 0))
+    if k == 'MOBO': V['Exploded'] = (V['Exploded'][0], 620, 0, (0, -30, 0))
     if k == 'GPU': V['Exploded'] = (V['Exploded'][0], 600, 0, (0, 0, 0))
     studio(c.scene, max(w_, h_, d_), c.title, V); c.scene.name = f'0{i+1} {c.title}'
     rc = bpy.data.collections.new(c.title+' reference images'); c.scene.collection.children.link(rc)

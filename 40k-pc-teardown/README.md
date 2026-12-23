@@ -27,6 +27,7 @@ Saved from Blender 5.3. Textures are packed inside the files.
 ## What follows the references and what is assumed
 - Outside shapes are traced from the straight-on views and scaled to the dimensions in the pack.
 - The assembled photos and the component pack differ. The component models follow the pack. The PC layout, the infinity fans on the radiator (10 in total, where the pack's README says 7), the pump lettering and the white GPU cable follow the assembled photos. The graphics card in those photos is a plainer design than the one in the pack; the pack's card is used.
+- The graphics card's port row sits 8 mm lower than in its photo, so all four ports line up with the case opening.
 - **Not modelled, because no reference shows them:** CPU, power supply, SSDs, motherboard and fan cables, and the monitor from the bundle photo.
 - **Illustrative:** chips under the RAM heat spreaders, the inside of the graphics card (GPU, memory, power stages), fan motor, pump interior, and small motherboard parts. Check these with the sponsor before describing them as fact on camera.
 - Fine filter mesh on the top and right side is a transparent texture. The larger round holes are real geometry.

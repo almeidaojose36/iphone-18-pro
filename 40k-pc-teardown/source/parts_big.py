@@ -103,7 +103,7 @@ def build_gpu():
     BX = -164.5; YZ = lambda p: [((x-253)*.285-16, (1025-y)*.285) for x, y in p]
     pl = poly(YZ([(253, 868), (398, 868), (398, 1250), (392, 1290), (387, 1332), (345, 1332), (345, 1305), (324, 1288), (302, 1305), (302, 1332), (267, 1332), (253, 1290)])); pl = affinity.scale(pl, -1, 1, origin=(6, 0)); ys = lambda x: 12-((x-253)*.285-16)
     hexs = unary_union([Polygon([(ys(306+i*18.5)+2.35*cos(pi/6+k*pi/3), (1025-(906+j*16+(8 if i % 2 else 0)))*.285+2.35*sin(pi/6+k*pi/3)) for k in range(6)]) for i in range(5) for j in range(20) if 306+i*18.5 < 386])
-    ports = [(938, 0), (1021, 0), (1104, 0), (1188, 1)]; ph = unary_union([rect(ys(275)-3, (1025-z)*.285-9, ys(275)+3, (1025-z)*.285+9) for z, _ in ports])
+    ports = [(966, 0), (1049, 0), (1132, 0), (1216, 1)]   # 8 mm lower than the photo, so all four clear the case slot; ph = unary_union([rect(ys(275)-3, (1025-z)*.285-9, ys(275)+3, (1025-z)*.285+9) for z, _ in ports])
     b = B(); b.prism(pl.difference(hexs).difference(ph), BX-1, BX, 'steel', 'x'); q = pl.bounds; b.box(BX-12, BX, q[0]+1, q[2]-1, q[3]-1, q[3], 'steel'); c.part('IO bracket', 'Bracket plate', b, .15, 'Two-slot bracket that screws to the case. The hexagon holes let air out.')
     b = B()
     for z, hd in ports:
@@ -245,7 +245,8 @@ def build_mobo():
     c.part('VRM heatsinks', 'VRM accent lines', b, 0)
     b = B(); b.box(P(400, 0)[0], P(655, 0)[0], F-3.6, F, z(212), z(150), 'grey'); b.box(P(330, 0)[0], P(392, 0)[0], F-3.6, F, z(525), z(225), 'grey'); c.part('Printed circuit board', 'Power stages and chokes', b, .3, 'Converts 12 volts to the low voltage the CPU uses. Shown as one block because the heatsink hides the real layout.')
     # ---- IO cover and rear IO
-    b = B(); cv = poly(T([(173, 90), (224, 90), (299, 178), (299, 530), (173, 530)])); b.prism(cv, F-6, F-46, 'white'); c.part('IO cover', 'IO cover', b, 1.4, 'Hides the port housings and carries the light strip.', seg=3)
+    b = B(); cv = poly(T([(173, 90), (224, 90), (299, 178), (299, 530), (173, 530)])); b.prism(cv, F-42, F-46, 'white'); c.part('IO cover', 'IO cover', b, 1.4, 'Hides the port housings and carries the light strip.', seg=3)
+    b = B(); x0 = P(173, 0)[0]; b.prism(outline(cv, 2).difference(rect(x0-3, z(530)+2, x0+4, z(90)-2)), F-6, F-43, 'white'); c.part('IO cover', 'IO cover walls', b, .3)
     b = B(); f = F-46; b.prism(poly(T([(176, 396), (196, 410), (290, 510), (290, 526), (176, 526)])), f, f-.12, 'brush'); b.prism(poly(T([(222, 280), (296, 200), (296, 340), (290, 430)])).intersection(cv.buffer(-1.5)), f, f-.1, 'pad'); b.prism(line(T([(178, 392), (294, 500)]), .7), f, f-.2, 'ridge'); c.part('IO cover', 'IO cover trim', b, 0)
     b = B(); st = line(T([(179, 146), (287, 492)]), 4, 1); b.prism(st, F-45.9, F-46.5, 'rgbstrip'); c.part('IO cover', 'RGB light strip', b, .15, 'Diffused RGB strip.'); UVF['rgbstrip'] = None
     me = c.objs[-1].data; o = c.objs[-1].location
@@ -304,7 +305,7 @@ def build_case():
     for y, m in ((-114, 'black'), (-101, 'black'), (-84, 'usb')): b.prism(outline(rect(x-6.6, y-2.9, x+6.6, y+2.9), .5), t, t+.35, 'steel', 'z'); b.prism(rect(x-6.1, y-2.4, x+6.1, y+2.4), t, t+.05, 'black', 'z'); b.prism(rect(x-5, y-.4, x+5, y+1.6), t, t+.2, m, 'z')
     c.part('Top panel', 'Front IO: power, audio, USB', b, .1, 'Power, reset, two audio jacks, two USB-A ports and one faster blue USB port.')
     # right panel, YZ
-    pn = rect(-D, z(Z0+1), D, z(Z1-1)); ms = [rect(-176, z(51), -52, z(369)), rect(52, z(51), 177, z(369))]; b = B(); b.prism(pn.difference(unary_union(ms)), W-1.6, W, 'white', 'x'); b.prism(outline(pn, 1.4), W-9, W-1.6, 'white', 'x'); c.part('Right panel', 'Right panel', b, .5, 'Steel panel over the cable chamber.')
+    pn = rect(-D+.6, z(Z0+1), D-.6, z(Z1-2.4)); ms = [rect(-176, z(51), -52, z(369)), rect(52, z(51), 177, z(369))]; b = B(); b.prism(pn.difference(unary_union(ms)), W-1.6, W, 'white', 'x'); b.prism(outline(pn, 1.4), W-9, W-1.6, 'white', 'x'); c.part('Right panel', 'Right panel', b, .5, 'Steel panel over the cable chamber.')
     b = B(); [b.prism(q, W-1, W-.99, 'mesh', 'x') for q in ms]; c.part('Right panel', 'Side mesh', b, 0, 'Lets the hidden chamber breathe.')
     # rear panel, traced from the back view
     s = 285/658; R = lambda p: [(142.5-(x-177)*s, z(400-(y-57)*.4325)) for x, y in p]
