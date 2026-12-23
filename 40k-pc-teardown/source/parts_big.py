@@ -278,25 +278,37 @@ def build_mobo():
     def YZ(x0, y0, x1, y1): a, q = IO(x0, y0), IO(x1, y1); return rect(min(a[0], q[0]), min(a[1], q[1]), max(a[0], q[0]), max(a[1], q[1]))
     usb = [(100, 481, 144, 500, 'black'), (100, 507, 144, 526, 'black'), (100, 533, 144, 552, 'black'), (100, 559, 144, 578, 'black'), (169, 530, 214, 551, 'black'), (239, 530, 283, 551, 'black'), (309, 533, 353, 552, 'black'), (309, 559, 353, 578, 'black')]
     tc = [(173, 562, 212, 580), (242, 562, 280, 580)]; lan = (307, 489, 356, 527); cyl = [(440, 494), (476, 494), (440, 528), (476, 528), (476, 562)]; ant = [(394, 493), (394, 561)]; opt = (424, 548, 455, 578)
-    hol = unary_union([YZ(*u[:4]) for u in usb]+[YZ(*t) for t in tc]+[YZ(*lan), YZ(*opt)]+[circ(*IO(*q), 3.6, 24) for q in cyl+ant]); plate = YZ(56, 458, 512, 598)
+    for k_, n_, c_, r_ in (('goldb', 'Gold plated thread', (255, 206, 116), .22),): mat(k_, n_, c_, 1, r_)
+    mat('port', 'Bright port metal', (232, 232, 234), .45, .3); mat('leda', 'LAN lamp amber', (255, 176, 60), 0, .4, emit=.9); mat('ledg', 'LAN lamp green', (90, 230, 110), 0, .4, emit=.7); mat('ptfe', 'Antenna insulator', (240, 232, 214), 0, .45)
+    hol = unary_union([YZ(*u[:4]) for u in usb]+[YZ(*t) for t in tc]+[YZ(*lan), YZ(*opt)]+[circ(*IO(*q), 4.3, 32) for q in cyl]+[circ(*IO(*q), 3.4, 32) for q in ant]); plate = YZ(56, 458, 512, 598)
     b = B(); b.prism(plate.difference(hol), PX-.8, PX, 'white', 'x'); b.prism(outline(plate.buffer(.8, join_style=2), 1), PX-1.1, PX+2, 'steel', 'x'); c.part('IO cover', 'Rear IO shield', b, 0, 'Pre-fitted shield around the rear ports.')
+    def shell(b, g, t, x1): b.prism(outline(g, t), PX-1.3, x1, 'port', 'x')
     b = B()
-    for u in usb:
-        g = YZ(*u[:4]); b.prism(outline(g, .45), PX-1, PX+14, 'steel', 'x'); b.prism(g.buffer(-.4), PX+10, PX+14, 'black', 'x'); q = g.bounds; b.box(PX-.4, PX+10, q[0]+1.1, q[0]+2.9, q[1]+1.2, q[3]-1.2, 'black')
+    for u in usb:                                   # steel shell, dark lining, white tongue with four spring contacts under it
+        g = YZ(*u[:4]); q = g.bounds; shell(b, g, .75, PX+14); b.prism(outline(g.buffer(-.75, join_style=2), .3), PX-.4, PX+12, 'black', 'x'); b.prism(g.buffer(-.7, join_style=2), PX+11, PX+14, 'black', 'x'); w = q[2]-q[0]
+        b.box(PX-.5, PX+11, q[0]+w*.24, q[0]+w*.5, q[1]+2, q[3]-2, 'white2'); b.box(PX, PX+11, q[0]+w*.5, q[0]+w*.62, q[1]+2, q[3]-2, 'dark')
+        for i in range(4): zc = q[1]+(q[3]-q[1])*(.2+.2*i); b.box(PX-.2, PX+10, q[0]+w*.6, q[0]+w*.7, zc-.55, zc+.55, 'nickel')
     c.part('Printed circuit board', 'USB-A ports', b, 0, 'Eight full-size USB ports.')
     b = B()
     for t in tc:
-        g = YZ(*t); y0, z0, y1, z1 = g.bounds; o_ = rrect(y0+1, z0+1.8, y1-1, z1-1.8, 2); b.prism(g.difference(o_), PX-.6, PX, 'steel', 'x'); b.prism(outline(o_, .4), PX-.8, PX+9, 'steel', 'x'); b.prism(o_, PX+6, PX+9, 'black', 'x'); b.box(PX, PX+6, (y0+y1)/2-.4, (y0+y1)/2+.4, z0+4, z1-4, 'black')
-    c.part('Printed circuit board', 'USB-C ports', b, 0)
-    b = B(); g = YZ(*lan); b.prism(outline(g, .7), PX-.9, PX+18, 'steel', 'x'); b.prism(g, PX+13, PX+18, 'black', 'x'); q = g.bounds; b.prism(rect(q[0]+1, q[3]-3.4, q[0]+3, q[3]-1), PX-1, PX+1, 'pad', 'x'); b.prism(rect(q[0]+1, q[1]+1, q[0]+3, q[1]+3.4), PX-1, PX+1, 'pad', 'x')
-    for i in range(8): b.box(PX+2, PX+12, q[0]+2.2, q[0]+2.6, q[1]+4.4+i*1.1, q[1]+4.9+i*1.1, 'gold')
-    c.part('Printed circuit board', 'Network port', b, 0)
+        g = YZ(*t); y0, z0, y1, z1 = g.bounds; o_ = rrect(y0+1.3, z0+2, y1-1.3, z1-2, 1.7); b.prism(g.difference(o_), PX-.9, PX, 'port', 'x'); b.prism(outline(o_, .5), PX-1.3, PX+9, 'port', 'x'); b.prism(o_, PX+6.5, PX+9, 'black', 'x'); b.box(PX-.2, PX+7, (y0+y1)/2-.4, (y0+y1)/2+.4, z0+3.6, z1-3.6, 'dark')
+        for s_ in (-1, 1):
+            for i in range(8): zc = (z0+z1)/2+(i-3.5)*.85; b.box(PX+.2, PX+6, (y0+y1)/2+s_*.45-.06, (y0+y1)/2+s_*.45+.06, zc-.2, zc+.2, 'goldb')
+    c.part('Printed circuit board', 'USB-C ports', b, 0, 'Two small reversible ports for fast drives and phones.')
+    b = B(); g = YZ(*lan); q = g.bounds; h_ = q[2]-q[0]; w = q[3]-q[1]; shell(b, g, .9, PX+18); zc = (q[1]+q[3])/2
+    mouth = unary_union([rect(q[0]+h_*.3, q[1]+1.7, q[2]-1.1, q[3]-1.7), rect(q[0]+h_*.13, zc-w*.19, q[0]+h_*.32, zc+w*.19)]); b.prism(g.buffer(-.8, join_style=2).difference(mouth), PX-.7, PX+13, 'port', 'x'); b.prism(outline(mouth, .35), PX-.75, PX+13, 'black', 'x'); b.prism(mouth, PX+12, PX+18, 'black', 'x')
+    for s_, m_ in ((-1, 'leda'), (1, 'ledg')): b.prism(rect(q[0]+1.3, zc+s_*w*.34-1.6, q[0]+3.3, zc+s_*w*.34+1.6), PX-.95, PX-.6, m_, 'x')
+    for i in range(8): zz = zc+(i-3.5)*1.05; b.box(PX+1, PX+12, q[2]-h_*.42, q[2]-h_*.38, zz-.28, zz+.28, 'goldb'); b.box(PX+.6, PX+1, q[2]-h_*.42, q[2]-h_*.16, zz-.28, zz+.28, 'goldb')
+    c.part('Printed circuit board', 'Network port', b, 0, 'Wired network. The two small lamps show the link and its activity.')
     b = B()
-    for p in ant: y, zz = IO(*p); b.cyl((PX+4, y, zz), 4.6, -5, 'gold', 'x', 6); b.cyl((PX, y, zz), 3.1, -8, 'gold', 'x', 28); b.cyl((PX-8, y, zz), 1.6, -.1, 'dark', 'x', 16)
-    c.part('Printed circuit board', 'Wi-Fi antenna posts', b, .1, 'Gold posts for the Wi-Fi antennas.')
+    for p in ant:
+        y, zz = IO(*p); b.cyl((PX-.8, y, zz), 4.6, -1.6, 'goldb', 'x', 6)
+        for i in range(8): b.cyl((PX-2.4-i*.8, y, zz), 3.25, -.4, 'goldb', 'x', 36, 3.0); b.cyl((PX-2.8-i*.8, y, zz), 3.0, -.4, 'goldb', 'x', 36, 3.25)
+        b.cyl((PX+4, y, zz), 3., -12.6, 'goldb', 'x', 36); b.cyl((PX-8.6, y, zz), 2.3, -.35, 'ptfe', 'x', 28); b.cyl((PX-8.9, y, zz), .6, -.5, 'goldb', 'x', 16)
+    c.part('Printed circuit board', 'Wi-Fi antenna posts', b, 0, 'Threaded gold posts for the Wi-Fi antennas.')
     b = B()
-    for p in cyl: y, zz = IO(*p); b.prism(circ(y, zz, 3.5, 32).difference(circ(y, zz, 1.8, 24)), PX-1.2, PX+12, 'nickel', 'x'); b.prism(circ(y, zz, 2.6, 32).difference(circ(y, zz, 1.7, 24)), PX-1.25, PX-1, 'black', 'x')
-    g = YZ(*opt); b.prism(g, PX-.8, PX+10, 'black', 'x'); q = g.bounds; b.prism(rect(q[0]+2.2, q[1]+2.4, q[2]-2.2, q[3]-2.4), PX-1, PX-.8, 'grey', 'x'); c.part('Printed circuit board', 'Audio jacks and optical out', b, 0)
+    for p in cyl: y, zz = IO(*p); b.prism(circ(y, zz, 4.25, 40).difference(circ(y, zz, 3.95, 40)), PX-.7, PX+2, 'black', 'x'); b.prism(circ(y, zz, 3.95, 40).difference(circ(y, zz, 2.1, 32)), PX-1.6, PX+12, 'port', 'x'); b.prism(circ(y, zz, 2.2, 32), PX+9, PX+12, 'black', 'x'); b.prism(circ(y, zz, 2.15, 32).difference(circ(y, zz, 1.8, 32)), PX-1.2, PX+9, 'black', 'x')
+    g = YZ(*opt); q = g.bounds; b.prism(outline(g, 1.7), PX-1.2, PX+10, 'black', 'x'); b.prism(g.buffer(-1.6), PX+1, PX+10, 'black', 'x'); b.prism(cham(q[0]+2.6, q[1]+2.6, q[2]-2., q[3]-2.6, .9), PX-.4, PX+1, 'fin', 'x'); c.part('Printed circuit board', 'Audio jacks and optical out', b, 0, 'Five 3.5 mm jacks and an optical digital output behind a small flap.')
     b = B(); b.prism(poly(T([(192, 548), (272, 548), (200, 620), (192, 620)])).difference(circ(*P(217, 568), 3, 20)), F-6, F-9, 'white2'); c.part('IO cover', 'Corner brace', b, .5)
     # ---- rear
     K = lambda p: tr(p, 555, 528, S, -1); b = B()   # rear view pixels at 1024
@@ -359,6 +371,7 @@ def build_case():
     c.part('Rear panel', 'Slot screw cover', b, .4, 'Slides away to reach the slot screws.')
     b = B()
     for p in R([(242, 73), (770, 73), (417, 211), (417, 555), (417, 861), (242, 929), (506, 929), (770, 929)]): screw(b, p[0], D-.4, p[1], 2.4, 'white', 'y', 1)
+    for p in R([(232, 591), (374, 590), (232, 868), (374, 868)]): screw(b, p[0], D-.4, p[1], 2.9, 'steel', 'y', 1)      # power supply screws
     for p in R([(197, 107), (197, 896)]): b.cyl((p[0], D-.4, p[1]), 4.6, 5, 'white', n=28); b.prism(unary_union([rect(p[0]-3, p[1]-.5, p[0]+3, p[1]+.5), rect(p[0]-.5, p[1]-3, p[0]+.5, p[1]+3)]), D+4.6, D+4.7, 'grey')
     a, e = R([(432, 84)])[0], R([(580, 68)])[0]; b.box(e[0], a[0], D-.4, D+5, a[1], e[1], 'white'); a, e = R([(190, 606)])[0], R([(208, 394)])[0]; b.box(e[0], a[0], D-.4, D+5, a[1], e[1], 'white'); c.part('Rear panel', 'Screws and pull tabs', b, .4, 'Thumbscrews and tabs for tool-free access.')
     # tray, traced from the left view: image x -> Y, image y -> Z

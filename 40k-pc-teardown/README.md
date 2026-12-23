@@ -5,8 +5,8 @@ White panoramic gaming PC, 420 x 285 x 400 mm, modelled at real size from the 36
 | File | Use |
 |---|---|
 | `40k_pc_preview.html` | Interactive preview. Download it and open it in a browser; it works offline |
-| `40k_pc.blend` | Everything: scene `00 Assembled PC`, one scene per component, and `07 Gaming desk setup` |
-| `components/*.blend` | The six components as separate files |
+| `40k_pc.blend` | Everything: scene `00 Assembled PC`, one scene per component, and `08 Gaming desk setup` |
+| `components/*.blend` | The seven components as separate files |
 | `40k_pc.glb` | Flattened copy for other 3D tools |
 | `renders/` | Cycles stills |
 | `source/` | Scripts that build the models, the preview and the renders |
@@ -22,7 +22,7 @@ Saved from Blender 5.3. Textures are packed inside the files.
 - **Editable parts:** edge rounding is a live Bevel modifier, fins are Array modifiers, hoses, heat pipes and cables are curves.
 - **Fan blades** have their origin on the axle, so they rotate on local Y.
 - **Cameras:** `CAM Front`, `Back`, `Left`, `Right`, `Top`, `Three-quarter`, `Exploded` in every scene.
-- **Desk scene:** `07 Gaming desk setup` shows the PC (linked instance) on a 3D stand in front of the lifestyle photo, with the photographed PC removed. `CAM Photo match` reproduces the photo's framing.
+- **Desk scene:** `08 Gaming desk setup` shows the PC (linked instance) on a 3D stand in front of the lifestyle photo, with the photographed PC removed. `CAM Photo match` reproduces the photo's framing.
 - Reference images sit at model scale in a hidden collection in each component scene.
 
 ## What follows the references and what is assumed
@@ -31,7 +31,8 @@ Saved from Blender 5.3. Textures are packed inside the files.
 - The graphics card, the memory sticks, and the infinity fan in its own scene follow the pack. The card's long side is closed a little further than in the pack, leaving two narrow slots. The photos show a different pattern on the memory's side.
 - The room is the supplied lifestyle photo, cleaned and widened by `source/plate.py`. The far left and right, the desk area behind the PC and the full chair are reconstructed. Check that you have the right to use the photo and the artwork on its screens.
 - The graphics card's port row sits 8 mm lower than in its photo, so all four ports line up with the case opening.
-- **Not modelled, because no reference shows them:** CPU, power supply, SSDs, motherboard and fan cables.
+- **Power supply:** the pack shows only the empty bay, so this is a standard ATX unit (86 x 150 x 140 mm) sized to fit it, with an illustrative inside. Confirm the real model with the sponsor.
+- **Not modelled, because no reference shows them:** CPU, SSDs, motherboard and fan cables.
 - **Illustrative:** chips under the RAM heat spreaders, the inside of the graphics card (GPU, memory, power stages), fan motor, pump interior, and small motherboard parts. Check these with the sponsor before describing them as fact on camera.
 - Fine filter mesh on the top and right side is a transparent texture. The larger round holes are real geometry.
 

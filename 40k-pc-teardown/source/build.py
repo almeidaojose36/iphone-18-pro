@@ -2,11 +2,11 @@
 Writes 40k_pc.blend (assembled PC + one scene per component)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-import lib, parts_small as ps, parts_big as pb
+import lib, parts_small as ps, parts_big as pb, parts_psu as pp
 REF, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); os.makedirs(OUT, exist_ok=True)
 reset(); base = bpy.context.scene; ps.materials(REF)
 C = {}
-for f in (pb.build_case, ps.build_ram, pb.build_gpu, pb.build_mobo, ps.build_fan, ps.build_aio): c = f(); C[c.key] = c; print('built', c.key, len(c.objs), 'parts')
+for f in (pb.build_case, ps.build_ram, pb.build_gpu, pb.build_mobo, ps.build_fan, ps.build_aio, pp.build_psu): c = f(); C[c.key] = c; print('built', c.key, len(c.objs), 'parts')
 # hose clip sits half way along the hoses
 def place_clip(ob, p, d): ob.location = Vector(p)*U; ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = Vector((0, 1, 0)).rotation_difference(Vector(d).normalized())
 place_clip(bpy.data.objects['AIO Hose clip'], (163, -108, -105), (-.35, .06, -.75)); bpy.data.objects['AIO Hose clip'].rotation_quaternion = Vector((0, 1, 0)).rotation_difference(Vector((-.42, .1, -.72)).normalized())
@@ -34,7 +34,7 @@ F_X = 31.4                                                # front face of the mo
 MB = at(R_MB, F_X+.8, 84, 183.5)                          # board spans Y -38..206, Z 31..336
 CASE = at(Matrix.Identity(4), 0, 0, 200)
 # case: split into its own panels so each one explodes separately in the full PC
-cm = {'Left glass': ((-560, 0, 0), .0, .30), 'Front glass': ((0, -430, 0), .04, .34), 'Top panel': ((0, 0, 420), .10, .42), 'Right panel': ((210, 0, 0), .14, .44), 'Rear panel': ((0, 230, 0), .5, .85), 'Base and feet': ((0, 0, -210), .55, .9)}
+cm = {'Left glass': ((-560, 0, 0), .0, .30), 'Front glass': ((0, -430, 0), .04, .34), 'Top panel': ((0, 0, 420), .10, .42), 'Right panel': ((700, 0, 0), .14, .52), 'Rear panel': ((0, 230, 0), .5, .85), 'Base and feet': ((0, 0, -210), .55, .9)}
 _, new, _ = instance(C['CASE'], 'Case', CASE, (0, 0, 0), 0, 1, 'White steel case with glass on two sides.')
 for g, (off, t0, t1) in cm.items():
     e = new[C['CASE'].groups[g]]; e.animation_data_clear(); e['mm'] = [float(v) for v in off]; e['win'] = [t0, t1]; e['pcmove'] = 1; drive(e, off, t0, t1, CTRL, 'explode')
@@ -79,6 +79,7 @@ n = next(v for k, v in new.items() if k.name == 'AIO Hose clip'); bpy.data.objec
 # lettering on the pump face (assembled photos only)
 t = bpy.data.curves.new('Pump lettering', 'FONT'); t.body = 'WATER COOLED'; t.size = .62; t.align_x = 'CENTER'; t.align_y = 'CENTER'; t.extrude = .004; t.materials.append(M['lettering']); t.offset = .008
 n = bpy.data.objects.new('Liquid cooler | Pump lettering', t); col.objects.link(n); n.parent = next(v for k, v in new.items() if k.get('label') == 'Pump glass'); n.location = (0, -5.83, 0); n.rotation_euler = (radians(90), 0, 0); n['label'] = 'Pump lettering'; n['part'] = 1; n['note'] = 'As printed in the assembled product photos.'
+PSU = (88.6, 208.4-70, 109.2); instance(C['PSU'], 'Power supply', at(Matrix.Identity(4), *PSU), (500, 0, 215), .34, .74, 'Standard ATX unit in the hidden chamber, behind the motherboard tray.')
 # white braided power cable, seen in the assembled photos only
 G = at(R_GPU, F_X-3.4-76.1, 206-160-2.5+.5, gz-22.6); col = bpy.data.collections.new('GPU power cable'); root.children.link(col); a = empty('ASM GPU power cable', col, 2); a.parent = PCR
 for k_, v_ in (('asm', 1), ('label', 'GPU power cable'), ('mm', [-440., 0., -45.]), ('win', [.18, .5]), ('note', 'White braided cable from the assembled photos.'), ('comp', 'GPU')): a[k_] = v_
@@ -87,8 +88,8 @@ def cobj(name, data, note=''):
     o = bpy.data.objects.new('GPU power cable | '+name, data); col.objects.link(o); o.parent = a; o['label'] = name; o['part'] = 1; o['note'] = note; return o
 for i in range(12):
     y = p0.y-16.5+i*3; top = 1.6 if i % 2 else -1.6; z0 = p0.z+top; x0 = p0.x-8; yy = p0.y+(y-p0.y)
-    pts = [((x0, y, z0), (x0+8, y, z0), (x0-9, y, z0)), ((-129+top*.5, y, z0-26), (-129+top*.5, y, z0-10), (-129+top*.5, y, z0-46)), ((-84, yy-10, bz-14+top), (-112, yy-4, bz-13+top), (-50, yy-18, bz-15+top)), ((12, yy-52, bz-3+top), (-8, yy-40, bz-9+top), (30, yy-62, bz+2+top)), ((60, yy-62, bz+4+top), (44, yy-62, bz+4+top), (70, yy-62, bz+4+top))]
-    cobj(f'Strand {i+1}', tube_data(f'PC cable strand {i+1}', pts, 1.45, 'sleeve', 12), 'One sleeved wire. The far end stops in the hidden chamber because no power supply is shown.')
+    pts = [((x0, y, z0), (x0+8, y, z0), (x0-9, y, z0)), ((-129+top*.5, y, z0-26), (-129+top*.5, y, z0-10), (-129+top*.5, y, z0-46)), ((-84, yy-10, bz-14+top), (-112, yy-4, bz-13+top), (-50, yy-18, bz-15+top)), ((12, yy-52, bz-3+top), (-8, yy-40, bz-9+top), (30, yy-62, bz+2+top)), ((58, yy-56, bz+8+top), (46, yy-62, bz+6+top), (72, yy-48, bz+11+top)), ((PSU[0]-24+(i//2)*4.2, PSU[1]-73, PSU[2]+(2 if i % 2 else -3)), (PSU[0]-24+(i//2)*4.2, PSU[1]-108, PSU[2]+(2 if i % 2 else -3)), (PSU[0]-24+(i//2)*4.2, PSU[1]-66, PSU[2]+(2 if i % 2 else -3)))]
+    cobj(f'Strand {i+1}', tube_data(f'PC cable strand {i+1}', pts, 1.45, 'sleeve', 12), 'One sleeved wire. It runs through the tray to the power supply.')
 def block(name, x0, x1, y0, y1, z0, z1, m, note=''):
     b = B(); b.box(x0, x1, y0, y1, z0, z1, m); me = bpy.data.meshes.new('PC '+name); v = np.array(b.v)*U; o0 = (v.min(0)+v.max(0))/2; me.from_pydata([tuple(q) for q in v-o0], [], b.f); me.materials.append(M[m]); o = cobj(name, me, note); o.location = o0; mo = o.modifiers.new('Bevel', 'BEVEL'); mo.width = .08; mo.segments = 2; mo.harden_normals = True
     me.polygons.foreach_set('use_smooth', [True]*len(me.polygons)); me.set_sharp_from_angle(angle=.6)
@@ -122,30 +123,32 @@ def views(w, h, d, tq=(-.62, -1, .55), ex=None, exc=(0, 0, 0)):
     m = 1.12; r = 4/3; s = lambda a, b: max(a, b*r)*m; diag = (w*w+h*h+d*d)**.5
     V = {'Three-quarter': (tq, diag*1.32, 0, (0, 0, 0)), 'Front': ((0, -1, 0), s(w, h), 1, (0, 0, 0)), 'Back': ((0, 1, 0), s(w, h), 1, (0, 0, 0)), 'Left': ((-1, 0, 0), s(d, h), 1, (0, 0, 0)), 'Right': ((1, 0, 0), s(d, h), 1, (0, 0, 0)), 'Top': ((0, -.0001, 1), s(w, d), 1, (0, 0, 0))}
     V['Exploded'] = (ex or tq, diag*(2.1), 0, exc); return V
-dims = {'CASE': (285, 400, 420), 'RAM': (133, 44, 8), 'GPU': (330, 155, 58), 'MOBO': (255, 315, 48), 'FAN': (120, 120, 25), 'AIO': (400, 300, 90)}
+dims = {'CASE': (285, 400, 420), 'RAM': (133, 44, 8), 'GPU': (330, 155, 58), 'MOBO': (255, 315, 48), 'FAN': (120, 120, 25), 'AIO': (400, 300, 90), 'PSU': (86, 150, 140)}
 fold = {'CASE': '01_panoramic_white_case', 'RAM': '02_rgb_ddr5_ram', 'GPU': '03_white_triple_fan_gpu', 'MOBO': '04_white_atx_motherboard', 'FAN': '05_infinity_rgb_fan_120mm', 'AIO': '06_white_360mm_aio_cooler'}
 for i, (k, c) in enumerate(C.items()):
-    w_, h_, d_ = dims[k]; V = views(w_, h_, d_, ex={'GPU': (-.75, -1, .5), 'MOBO': (.85, -1, .4), 'FAN': (-1.2, -1, .45), 'RAM': (-.7, -1, .5), 'AIO': (-.8, -1, .35)}.get(k)); 
+    w_, h_, d_ = dims[k]; V = views(w_, h_, d_, ex={'GPU': (-.75, -1, .5), 'MOBO': (.85, -1, .4), 'FAN': (-1.2, -1, .45), 'RAM': (-.7, -1, .5), 'AIO': (-.8, -1, .35), 'PSU': (1, 1.1, .45)}.get(k), **({'tq': (1, 1.1, .45)} if k == 'PSU' else {})); 
     if k == 'AIO': V = {a: (b[0], b[1], b[2], (0, 0, -70)) for a, b in V.items()}
     if k == 'AIO': V['Exploded'] = (V['Exploded'][0], 720, 0, (0, 0, -60))
     if k == 'RAM': V['Exploded'] = (V['Exploded'][0], 330, 0, (0, 0, 14))
     if k == 'FAN': V['Exploded'] = (V['Exploded'][0], 330, 0, (0, -20, 0))
     if k == 'MOBO': V['Exploded'] = (V['Exploded'][0], 620, 0, (0, -30, 0))
+    if k == 'PSU': V['Exploded'] = (V['Exploded'][0], 700, 0, (10, 0, 0))
     if k == 'GPU': V['Exploded'] = (V['Exploded'][0], 600, 0, (0, 0, 0))
     studio(c.scene, max(w_, h_, d_), c.title, V); c.scene.name = f'0{i+1} {c.title}'
+    c.ctrl.location = Vector((-w_/2-20, 0, h_/2))*U
+    if k not in fold: continue
     rc = bpy.data.collections.new(c.title+' reference images'); c.scene.collection.children.link(rc)
     for fn in sorted(os.listdir(os.path.join(REF, fold[k])))[:5]:
         im = Image.open(os.path.join(REF, fold[k], fn)).convert('RGBA'); a = im.getchannel('A').point(lambda v: 255*(v > 128)); bx = a.getbbox(); pt = os.path.join(TMP, f'{k}_{fn[:-4]}.webp'); im.resize((640, 640), Image.LANCZOS).save(pt, quality=82)
         I = bpy.data.images.load(pt); I.name = f'REF {k} {fn[3:-4]}'; I.pack(); e = bpy.data.objects.new(I.name, None); e.empty_display_type = 'IMAGE'; e.data = I
         ang = {'01': 0, '02': 90, '03': 180, '04': -90}.get(fn[:2]); real = {'01': w_, '03': w_, '02': d_, '04': d_, '05': w_}[fn[:2]]; e.empty_display_size = real*U*1024/(bx[2]-bx[0]); e.rotation_euler = (radians(90), 0, radians(ang)) if ang is not None else (0, 0, 0); e.location = Vector({'01': (0, 1, 0), '02': (-1, 0, 0), '03': (0, -1, 0), '04': (1, 0, 0), '05': (0, 0, -1)}[fn[:2]])*max(w_, d_)*U*1.2; rc.objects.link(e)
     rc.hide_viewport = rc.hide_render = True
-    c.ctrl.location = Vector((-w_/2-20, 0, h_/2))*U
 def keys(ctrl, prop='explode'):
     for f, v in ((1, 0), (20, 0), (120, 1), (140, 1), (230, 0), (240, 0)): ctrl[prop] = float(v); ctrl.keyframe_insert(f'["{prop}"]', frame=f)
     ctrl[prop] = 0.
 for c in C.values(): keys(c.ctrl)
 keys(CTRL); CTRL.location = Vector((-190, -210, 420))*U
-V = views(285, 400, 420, (-1, -1.05, .42)); V = {k: (a, b, o, (0, 0, 200)) for k, (a, b, o, q) in V.items()}; V['Exploded'] = ((-1, -1.05, .42), 1850, 0, (-90, -60, 300)); V['_c'] = (0, 0, 200); V['Front'] = ((0, -1, .045), 760, 0, (0, 0, 196)); V['Three-quarter'] = (V['Three-quarter'][0], 900, 0, (0, 0, 196)); studio(PC, 420, 'PC', V)
+V = views(285, 400, 420, (-1, -1.05, .42)); V = {k: (a, b, o, (0, 0, 200)) for k, (a, b, o, q) in V.items()}; V['Exploded'] = ((-1, -1.05, .42), 1980, 0, (-10, -60, 300)); V['_c'] = (0, 0, 200); V['Front'] = ((0, -1, .045), 760, 0, (0, 0, 196)); V['Three-quarter'] = (V['Three-quarter'][0], 900, 0, (0, 0, 196)); studio(PC, 420, 'PC', V)
 # box UVs so the braided sleeve texture tiles along the curves
 for cu in bpy.data.curves:
     if cu.materials and cu.materials[0].name.startswith('Braided'):
@@ -157,7 +160,7 @@ bpy.ops.wm.save_as_mainfile(filepath=p, compress=True); print('saved', p, os.pat
 
 # ----------------------------------------------------------------- one standalone file per component
 os.makedirs(os.path.join(OUT, 'components'), exist_ok=True)
-names = {'CASE': '01_case', 'RAM': '02_ram', 'GPU': '03_gpu', 'MOBO': '04_motherboard', 'FAN': '05_infinity_fan', 'AIO': '06_aio_cooler'}
+names = {'CASE': '01_case', 'RAM': '02_ram', 'GPU': '03_gpu', 'MOBO': '04_motherboard', 'FAN': '05_infinity_fan', 'AIO': '06_aio_cooler', 'PSU': '07_power_supply'}
 for i, k in enumerate(names):
     bpy.ops.wm.open_mainfile(filepath=p); keep = next(s for s in bpy.data.scenes if s.name.startswith(f'0{i+1}')); bpy.context.window.scene = keep
     for s in list(bpy.data.scenes):

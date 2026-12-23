@@ -1,11 +1,11 @@
-"""Scene 07: the PC standing in the lifestyle photo. The photo (cleaned by plate.py) hangs behind a real 3D stand.
+"""Scene 08: the PC standing in the lifestyle photo. The photo (cleaned by plate.py) hangs behind a real 3D stand.
 The PC stands at the origin (Z = 0). The camera looks along +Y from 234 cm away; its position was solved from the photo."""
 
 from lib import *
 
 CAM_D, CAM_Z = 234.0, 55.0
 def build(PC, pc_root):
-    S = bpy.data.scenes.new('07 Gaming desk setup'); setup_scene(S); col = bpy.data.collections.new('Gaming room'); S.collection.children.link(col)
+    S = bpy.data.scenes.new('08 Gaming desk setup'); setup_scene(S); col = bpy.data.collections.new('Gaming room'); S.collection.children.link(col)
     A = lambda n: np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web', 'backdrops', n+'.webp')).convert('RGB'), float)
     p, st = img('rm_photo', A('plate')), img('rm_stand', A('stand'))
     mat('rm_photo', 'Room photo', (0, 0, 0), 0, 1, emit=1., tex=p, etex=p); mat('rm_stand', 'Stand top', (84, 80, 112), 0, .2, emit=.34, tex=st, etex=st); mat('rm_side', 'Stand side', (52, 52, 66), 0, .4)

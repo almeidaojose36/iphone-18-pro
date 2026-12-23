@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>40K PC teardown</title>
-<meta name="claude:search" content="Interactive 3D teardown viewer of a white panoramic gaming PC. Rotate the assembled computer, jump to front, back, side and top views, drag a slider to pull it apart, or open the case, memory, graphics card, motherboard, fan or liquid cooler on its own and explode that too. Place it in a neon gaming desk room or on a plain studio, white, black or green-screen background. A product stage with a parts list, like a Sketchfab or CAD model viewer.">
+<meta name="claude:search" content="Interactive 3D teardown viewer of a white panoramic gaming PC. Rotate the assembled computer, jump to front, back, side and top views, drag a slider to pull it apart, or open the case, memory, graphics card, motherboard, fan or liquid cooler or power supply on its own and explode that too. Place it in a neon gaming desk room or on a plain studio, white, black or green-screen background. A product stage with a parts list, like a Sketchfab or CAD model viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <style>
@@ -77,10 +77,10 @@ body.clean{display:block}body.clean nav,body.clean #lights,body.clean #bar,body.
 const $=i=>document.getElementById(i),stage=$('stage'),still=matchMedia('(prefers-reduced-motion:reduce)');
 try{
 const T=THREE3D;
-const TABS=[['PC','Assembled PC'],['CASE','Case'],['RAM','Memory'],['GPU','Graphics card'],['MOBO','Motherboard'],['FAN','Infinity fan'],['AIO','Liquid cooler']];
+const TABS=[['PC','Assembled PC'],['CASE','Case'],['RAM','Memory'],['GPU','Graphics card'],['MOBO','Motherboard'],['FAN','Infinity fan'],['AIO','Liquid cooler'],['PSU','Power supply']];
 const BGS=[['Studio',''],['White','#ffffff'],['Black','#000000'],['Green screen','#00b140']];
 const VIEWS={'3D':[-.75,.5,1],Front:[0,.06,1],Back:[0,0,-1],Left:[-1,0,0],Right:[1,0,0],Top:[0,1,.00001],Bottom:[0,-1,.00001]};
-const D3={PC:[-1,.42,1.05],MOBO:[-.8,.35,1],FAN:[-.6,.35,1],AIO:[-.5,.3,1],GPU:[-.55,.45,1],RAM:[-.5,.4,1]};
+const D3={PSU:[1,.45,-1.1],PC:[-1,.42,1.05],MOBO:[-.8,.35,1],FAN:[-.6,.35,1],AIO:[-.5,.3,1],GPU:[-.55,.45,1],RAM:[-.5,.4,1]};
 const X3={MOBO:[.85,.4,1]};const HELP='Drag to rotate, scroll or pinch to zoom, right-drag to move. Click a part to see what it does.';
 
 const ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setClearColor(0,0);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
@@ -234,7 +234,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/10
  if(ortho){const D=persp.position.distanceTo(ctl.target),h=D*Math.tan(persp.fov*Math.PI/360),w=h*persp.aspect;flat.left=-w;flat.right=w;flat.top=h;flat.bottom=-h;flat.near=D-400;flat.far=D+400;flat.position.copy(persp.position);flat.quaternion.copy(persp.quaternion);flat.updateProjectionMatrix();flat.updateMatrixWorld()}
  draw(ortho?flat:persp);tags()}
 
-const NOTES={CASE:'White steel and tempered glass, 420 × 285 × 400 mm.',RAM:'DDR5 module, 133 × 44 × 8 mm. The PC uses four.',GPU:'Three fans, five heat pipes and a flow-through tail, about 320 mm long.',MOBO:'Full ATX board, 305 × 244 mm.',FAN:'120 × 120 × 25 mm. The PC uses ten.',AIO:'Radiator 397 × 120 × 27 mm, shown in the pose from the reference photos.'};
+const NOTES={PSU:'Standard ATX unit, 86 × 150 × 140 mm. The reference photos show only its empty bay, so ask the sponsor which model they fit.',CASE:'White steel and tempered glass, 420 × 285 × 400 mm.',RAM:'DDR5 module, 133 × 44 × 8 mm. The PC uses four.',GPU:'Three fans, five heat pipes and a flow-through tail, about 320 mm long.',MOBO:'Full ATX board, 305 × 244 mm.',FAN:'120 × 120 × 25 mm. The PC uses ten.',AIO:'Radiator 397 × 120 × 27 mm, shown in the pose from the reference photos.'};
 const short=n=>n.replace(/ \d+$/,'');
 function build(root){const key=root.userData.solo,m={key,root,title:root.userData.label,note:NOTES[key]||'',items:[],fans:[]};root.updateMatrixWorld(true);
  const own=(n,it)=>{for(const k of n.children){const u=k.userData;if(it.stop&&u.grp)continue;if(u.part){const p={node:k,name:u.label,note:u.note,on:true,item:it,mesh:[]};k.traverse(q=>{if(q.isMesh)p.mesh.push(q)});for(const q of p.mesh){q.userData.mat=q.material;q.userData.part=p;q.receiveShadow=true}if(u.spin)m.fans.push(k);it.parts.push(p)}else own(k,it)}};
