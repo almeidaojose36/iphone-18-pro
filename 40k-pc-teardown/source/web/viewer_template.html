@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>40K PC teardown</title>
+<meta name="claude:search" content="Interactive 3D teardown viewer of a white panoramic gaming PC. Rotate the assembled computer, jump to front, back, side and top views, drag a slider to pull it apart, or open the case, memory, graphics card, motherboard, fan or liquid cooler on its own and explode that too. A product stage with a parts list, like a Sketchfab or CAD model viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#b4b8bd,#2b2c30);--on:light-dark(#141416,#fff);--panel:light-dark(#fff,#18181b);--ink:light-dark(#17171a,#f5f5f7);--soft:light-dark(#5a5b62,#b3b4bc);--line:light-dark(#dcdde0,#38393f);--hot:light-dark(#c4006f,#ff6abb);--hotink:light-dark(#fff,#1a0010)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 320px;grid-template-areas:"nav nav" "stage side" "bar side";overflow:hidden}
+button{font:500 15px/1 Outfit,system-ui,sans-serif;color:inherit;background:none;border:0;border-radius:8px;min-height:44px;padding:0 13px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+button:disabled{opacity:.45;cursor:default;background:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+nav{grid-area:nav;display:flex;gap:4px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+h1{flex:none;font-size:22px;font-weight:600;line-height:1;margin:0 18px 0 0;white-space:nowrap}
+nav button{flex:none}
+#stage{grid-area:stage;position:relative;overflow:hidden;background:var(--stage);color:var(--on)}
+canvas{display:block;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#load{position:absolute;inset:0;display:grid;place-content:center;padding:20px;text-align:center;font-size:18px}
+#tags span{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;font-weight:500;pointer-events:none}
+#tags svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#tags path{stroke:currentColor;stroke-width:1.2;fill:none;opacity:.7}
+#exit{position:absolute;right:12px;top:12px;display:none;background:var(--panel);color:var(--ink)}
+#bar{grid-area:bar;border-top:1px solid var(--line);padding:8px 16px 10px}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#ex{display:grid;grid-template-columns:auto auto minmax(80px,1fr) 210px;gap:14px;align-items:center;margin-bottom:4px}
+#play{background:var(--hot);color:var(--hotink);min-width:146px}#play:hover{filter:brightness(1.12)}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
+#step{color:var(--soft);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{display:flex;gap:2px;align-items:center;margin-left:auto;color:var(--soft);font-size:15px}
+.sw button{width:44px;padding:0;display:grid;place-items:center}.sw button::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--c);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent)}
+.sw button[aria-pressed=true]{background:none}.sw button[aria-pressed=true]::before{outline:2px solid var(--ink);outline-offset:2px}
+aside{grid-area:side;border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+#info{padding:16px 16px 12px;border-bottom:1px solid var(--line);min-height:196px}
+#info h2{font-size:20px;line-height:1.15;margin:0 0 4px;font-weight:600}
+#info p{margin:0 0 10px;color:var(--soft);font-size:15px}
+#info .row button{padding:0 11px;font-size:14px;border:1px solid var(--line)}
+#open{border-color:var(--hot)!important;color:var(--hot)}
+#list{overflow:auto;padding:4px 10px 24px}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:9px;cursor:pointer;min-height:46px;padding:0 6px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{flex:1;font-weight:500}summary small{color:var(--soft);font-size:14px}
+summary input{width:20px;height:20px;accent-color:var(--hot);margin:0}
+#list button{display:block;width:100%;text-align:left;min-height:40px;padding:0 8px 0 35px;font-weight:400;line-height:1.2}
+#list button.off{opacity:.5;text-decoration:line-through}
+body.clean{display:block}body.clean nav,body.clean #bar,body.clean aside{display:none}body.clean #stage{height:100%}body.clean.peek #exit{display:block}
+@media(max-width:900px){
+ body:not(.clean){display:block;overflow:auto;height:auto}html{height:auto}
+ #stage{height:min(58svh,600px)}body.clean #stage{height:100svh}
+ nav{gap:2px;padding:6px 12px}h1{margin-right:10px;font-size:19px}
+ aside{display:block;border:0;border-top:1px solid var(--line)}#list{overflow:visible}#info{min-height:0}
+ #bar{padding:8px 12px}#ex{grid-template-columns:auto minmax(0,1fr);gap:4px 12px}#ex label{display:none}#step{grid-column:1/-1}
+ #views{flex-wrap:nowrap;overflow-x:auto}#views button{flex:none}.sw{margin-left:0}
+}
+</style></head><body>
+<nav><h1>40K PC teardown</h1><span class="row" id="tabs" style="flex-wrap:nowrap"></span></nav>
+<div id="stage"><div id="load">Loading the 3D model…</div><div id="tags" aria-hidden="true"></div><button id="exit">Show controls</button></div>
+<div id="bar">
+ <div id="ex"><button id="play">Take it apart</button><label for="explode">Exploded view</label><input id="explode" type="range" min="0" max="1" step="0.002" value="0" aria-label="Exploded view"><span id="step" aria-live="polite">Assembled</span></div>
+ <div class="row" id="views"></div>
+ <div class="row"><span class="row" id="opts"></span><span class="sw" id="bgs">Background</span></div>
+</div>
+<aside><div id="info"><h2 id="iname"></h2><p id="inote"></p>
+ <div class="row"><button id="open" hidden>Open on its own</button><button id="solo" disabled>Show only this</button><button id="hide" disabled>Hide</button><button id="all">Show all</button></div></div>
+ <div id="list"></div></aside>
+<script type="text/plain" id="glb">__GLB__</script>
+<script>__THREE__</script>
+<script type="module">
+const $=i=>document.getElementById(i),stage=$('stage'),still=matchMedia('(prefers-reduced-motion:reduce)');
+try{
+const T=THREE3D;
+const TABS=[['PC','Assembled PC'],['CASE','Case'],['RAM','Memory'],['GPU','Graphics card'],['MOBO','Motherboard'],['FAN','Infinity fan'],['AIO','Liquid cooler']];
+const BGS=[['Default',''],['White','#ffffff'],['Black','#000000'],['Green screen','#00b140']];
+const VIEWS={'3D':[-.75,.5,1],Front:[0,0,1],Back:[0,0,-1],Left:[-1,0,0],Right:[1,0,0],Top:[0,1,.00001],Bottom:[0,-1,.00001]};
+const D3={PC:[-1,.42,1.05],MOBO:[-.8,.35,1],FAN:[-.6,.35,1],AIO:[-.5,.3,1],GPU:[-.55,.45,1],RAM:[-.5,.4,1]};
+const HELP='Drag to rotate, scroll or pinch to zoom, right-drag to move. Click a part to see what it does.';
+
+const ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.toneMapping=T.NeutralToneMapping;ren.toneMappingExposure=.98;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
+stage.prepend(ren.domElement);
+const scene=new T.Scene(),persp=new T.PerspectiveCamera(28,1,.5,3000),flat=new T.OrthographicCamera(-1,1,1,-1,-900,3000);
+scene.environment=new T.PMREMGenerator(ren).fromScene(new T.RoomEnvironment(),.03).texture;scene.environmentIntensity=.42;
+const key=new T.DirectionalLight(0xffffff,1.55);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.06;key.shadow.radius=3;scene.add(key,key.target);
+for(const [x,y,z,i] of [[9,6,-14,.9],[-3,-12,6,.35],[14,3,10,.3],[-14,2,4,.35]]){const l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l)}
+const ctl=new T.OrbitControls(persp,ren.domElement);ctl.enableDamping=!still.matches;ctl.dampingFactor=.09;
+
+let turn=0;const glow=new Set();let M=null,e=0,ortho=false,dirty=true,shade=true,tween=null,playing=0,sel=null,xray=false,labels=innerWidth>640,spin=!still.matches,lit=true;const models={};
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const box=new T.Box3(),tmp=new T.Box3(),v=new T.Vector3(),c=new T.Vector3();
+// offsets were authored in Blender millimetres (Z up); the page uses centimetres (Y up)
+const off=(a,x)=>{const k=ss(a.win[0],a.win[1],x)*.1;return v.set(a.mm[0]*k,a.mm[2]*k,-a.mm[1]*k)};
+function each(x,fn){let n=0;for(const a of M.items){if(!a.parts.some(p=>p.on))continue;n++;tmp.copy(a.box).translate(off(a,x));fn(tmp)}if(!n)fn(tmp.copy(M.items[0].box))}
+function bounds(x){box.makeEmpty();each(x,b=>box.union(b));return box}
+// centres c on the model as seen along direction d, and returns the distance at which it all fits the frame
+function need(d,x){bounds(x).getCenter(c);const f=d.clone().negate().normalize(),r=new T.Vector3().crossVectors(f,Math.abs(f.y)>.999?new T.Vector3(0,0,-1):new T.Vector3(0,1,0)).normalize(),u=new T.Vector3().crossVectors(r,f),P=[];
+ each(x,b=>{for(let i=0;i<8;i++){const p=new T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).sub(c);P.push([p.dot(r),p.dot(u),ortho?0:-p.dot(f)])}});
+ const mid=k=>(Math.min(...P.map(p=>p[k]))+Math.max(...P.map(p=>p[k])))/2,mx=mid(0),my=mid(1),ty=Math.tan(persp.fov*Math.PI/360),side=labels&&x>.45&&stage.clientWidth>640?.78:.93,tx=ty*persp.aspect*side;let m=0;c.addScaledVector(r,mx).addScaledVector(u,my);
+ for(const p of P)m=Math.max(m,Math.abs(p[0]-mx)/tx+p[2],Math.abs(p[1]-my)/(ty*.92)+p[2]);return m}
+function setE(x){const d=persp.position.clone().sub(ctl.target),old=need(d,e),oc=c.clone(),k=d.length()/old;
+ e=Math.min(1,Math.max(0,x));for(const a of M.items)a.node.position.copy(a.base).add(off(a,e));
+ const n=need(d,e);ctl.target.add(c).sub(oc);persp.position.copy(ctl.target).addScaledVector(d.normalize(),n*k);readout();shade=dirty=true}
+function readout(){$('explode').value=e;const mv=M.items.filter(a=>e>a.win[0]+.01&&e<a.win[1]-.01&&a.mm.some(q=>q)).map(a=>a.short);
+ $('step').textContent=e<.003?'Assembled':e>.99?'Fully exploded':mv.length?'Moving: '+[...new Set(mv)].slice(0,3).join(', '):Math.round(e*100)+'%';
+ $('play').textContent=playing?'Pause':e>.99?'Put it back':'Take it apart'}
+const mark=(q,n)=>document.querySelectorAll(q+' button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k||b.textContent)===n));
+function view(n,now){const d=new T.Vector3(...(n==='3D'&&D3[M.key]||VIEWS[n])).normalize();setOrtho(n!=='3D');const D=need(d,e),to=new T.Spherical().setFromVector3(d),from=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target));
+ to.radius=D;let dt=to.theta-from.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));mark('#views',n);tween={t:performance.now(),ms:now||still.matches?1:650,from,to,dt,a:ctl.target.clone(),b:c.clone()};dirty=true}
+function setOrtho(o){ortho=o;$('o-flat').setAttribute('aria-pressed',o);dirty=true}
+
+const cache=new Map();
+function variant(m,k){const id=m.uuid+k;if(!cache.has(id)){const n=m.clone();if(k==='sel'){n.emissive=new T.Color(0xe0007a);n.emissiveIntensity=.6;n.emissiveMap=null}else if(k==='off'){n.emissiveIntensity=0}else{n.transparent=true;n.opacity=.13;n.depthWrite=false}cache.set(id,n)}return cache.get(id)}
+function paint(){for(const a of M.items)for(const p of a.parts)for(const m of p.mesh){const x=xray&&a.shell,b=m.userData.mat;m.material=p===sel?variant(b,'sel'):x?variant(b,'x'):!lit&&b.userData.glow?variant(b,'off'):b;m.castShadow=!x&&!b.transparent;m.renderOrder=x||b.transparent?2:0}shade=dirty=true}
+function pick(p){sel=p;$('iname').textContent=p?p.name:M.title;$('inote').textContent=p?(p.note||'Part of: '+p.item.name+'.'):M.key==='PC'?HELP:(M.note+' '+HELP);
+ const k=p&&M.key==='PC'?p.item.comp:null;$('open').hidden=!k;if(k)$('open').textContent='Open '+TABS.find(t=>t[0]===k)[1].toLowerCase();$('solo').disabled=$('hide').disabled=!p;sync();paint()}
+function sync(){for(const a of M.items){for(const p of a.parts){p.node.visible=p.on;p.btn.className=p.on?'':'off';p.btn.setAttribute('aria-pressed',p===sel)}
+  const n=a.parts.filter(p=>p.on).length;a.chk.checked=n>0;a.chk.indeterminate=n>0&&n<a.parts.length}$('hide').textContent=sel&&!sel.on?'Show':'Hide';shade=dirty=true}
+$('solo').onclick=()=>{for(const a of M.items)for(const p of a.parts)p.on=p===sel;sync();fit()};
+$('hide').onclick=()=>{sel.on=!sel.on;sync()};
+$('all').onclick=()=>{for(const a of M.items)for(const p of a.parts)p.on=true;pick(null);fit()};
+$('open').onclick=()=>show(sel.item.comp);
+function fit(){const d=persp.position.clone().sub(ctl.target).normalize(),D=need(d,e);const s=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target)),to=s.clone();to.radius=D;tween={t:performance.now(),ms:still.matches?1:450,from:s,to,dt:0,a:ctl.target.clone(),b:c.clone()}}
+
+$('tabs').innerHTML=TABS.map(([k,n])=>`<button data-k="${k}" aria-pressed="false">${n}</button>`).join('');$('tabs').onclick=ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.k)};
+$('views').innerHTML=Object.keys(VIEWS).map(n=>`<button aria-pressed="${n==='3D'}">${n}</button>`).join('')+'<button id="exv">Exploded</button>';
+$('views').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='exv'){playing=0;setE(1);view('3D');mark('#views','Exploded')}else view(b.textContent)};
+const OPT={flat:['No perspective',()=>{setOrtho(!ortho);return ortho}],xray:['See-through case',()=>{xray=!xray;paint();return xray}],tags:['Labels',()=>labels=!labels],turn:['Auto-rotate',()=>ctl.autoRotate=!ctl.autoRotate],fan:['Fans spin',()=>spin=!spin],rgb:['RGB lights',()=>{lit=!lit;paint();return lit}],clean:['Clean view (H)',()=>{clean(true);return false}]};
+const on0={tags:labels,fan:spin,rgb:true};$('opts').innerHTML=Object.entries(OPT).map(([k,o])=>`<button id="o-${k}" aria-pressed="${!!on0[k]}">${o[0]}</button>`).join('');
+$('opts').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',!!OPT[b.id.slice(2)][1]());dirty=true};
+$('bgs').insertAdjacentHTML('beforeend',BGS.map(([n,h],i)=>`<button data-k="${n}" aria-label="${n} background" title="${n}" aria-pressed="${!i}" style="--c:${h||'var(--stage)'}"></button>`).join(''));
+$('bgs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const h=BGS.find(q=>q[0]===b.dataset.k)[1];stage.style.background=h;stage.style.color=h?(h==='#000000'?'#fff':'#141416'):'';mark('#bgs',b.dataset.k)};
+let peek;function clean(on){document.body.classList.toggle('clean',on);if(on)poke()}function poke(){document.body.classList.add('peek');clearTimeout(peek);peek=setTimeout(()=>document.body.classList.remove('peek'),1800)}
+$('exit').onclick=()=>clean(false);stage.addEventListener('pointermove',()=>document.body.classList.contains('clean')&&poke());
+addEventListener('keydown',ev=>{if(ev.target.type==='range'||ev.ctrlKey||ev.metaKey)return;if(ev.key==='h'||ev.key==='H')clean(!document.body.classList.contains('clean'));if(ev.key==='Escape')clean(false)});
+$('explode').oninput=ev=>{playing=0;setE(+ev.target.value)};
+$('play').onclick=()=>{if(playing)playing=0;else if(still.matches){setE(e>.99?0:1);return}else playing=e>.99?-1:1;readout()};
+
+let down;const ray=new T.Raycaster();
+ren.domElement.addEventListener('pointerdown',ev=>{down=[ev.clientX,ev.clientY];tween=null});
+ren.domElement.addEventListener('pointerup',ev=>{if(!down||Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>5)return;const r=stage.getBoundingClientRect();ray.setFromCamera(new T.Vector2((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2),ortho?flat:persp);
+ // glass and filter mesh never block a click on what is behind them
+ const hits=ray.intersectObjects(M.items.flatMap(a=>xray&&a.shell?[]:a.parts.filter(p=>p.on).flatMap(p=>p.mesh)),false),hit=hits.find(h=>!h.object.userData.mat.transparent)||hits[0];pick(hit?hit.object.userData.part:null);if(sel){sel.btn.closest('details').open=true;if(innerWidth>900)sel.btn.scrollIntoView({block:'nearest'})}});
+ctl.addEventListener('start',()=>mark('#views',''));ctl.addEventListener('change',()=>dirty=true);
+
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.append(path);
+function tags(){const G=$('tags'),show=labels&&e>=.45;G.hidden=!show;if(!show)return;const cam=ortho?flat:persp,W=stage.clientWidth,H=stage.clientHeight,L=[],R=[];
+ for(const a of M.items){if(!a.tag)continue;if(!a.parts.some(p=>p.on)){a.tag.style.display='none';continue}a.tag.style.display='';a.box.getCenter(v);const o=v.clone().add(off(a,e)).project(cam),x=(o.x+1)/2*W,y=(1-o.y)/2*H;(x<W/2?L:R).push({a,x,y})}
+ // two tidy columns, joined to their parts by leader lines
+ let d='';for(const [S,left] of [[L,true],[R,false]]){S.sort((p,q)=>p.y-q.y);const g=26,n=S.length;if(!n)continue;let y=-1e9;for(const l of S)y=l.ty=Math.max(l.y,y+g,20);let over=S[n-1].ty-(H-20);if(over>0){let lim=H-20;for(let i=n-1;i>=0;i--){S[i].ty=Math.min(S[i].ty,lim);lim=S[i].ty-g}}
+  for(const l of S){const w=l.a.w||=l.a.tag.offsetWidth,tx=left?12:W-12-w;l.a.tag.style.transform=`translate(${tx|0}px,${l.ty-11|0}px)`;const s=left?tx+w+6:tx-6;d+=`M${s|0} ${l.ty|0}L${(s+(left?14:-14))|0} ${l.ty|0}L${l.x|0} ${l.y|0}`}}
+ path.setAttribute('d',d)}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const k=M?persp.position.distanceTo(ctl.target)/need(persp.position.clone().sub(ctl.target),e):0;ren.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();
+ if(k){const d=persp.position.clone().sub(ctl.target);persp.position.copy(ctl.target).addScaledVector(d.clone().normalize(),need(d,e)*k)}dirty=true}
+const ro=new ResizeObserver(size);ro.observe(stage);
+function sun(){const b=bounds(e),r=b.getSize(v).length()/2;b.getCenter(c);key.target.position.copy(c);key.position.copy(c).add(new T.Vector3(-.62,1.05,.95).normalize().multiplyScalar(r*2.2));const s=key.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=r*.5;s.far=r*4;s.updateProjectionMatrix();key.target.updateMatrixWorld();ren.shadowMap.needsUpdate=true}
+let prev=performance.now();
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1000);prev=t;
+ if(tween){const k=Math.min(1,Math.max(0,(t-tween.t)/tween.ms)),s=k*k*(3-2*k),q=tween;ctl.target.lerpVectors(q.a,q.b,s);persp.position.setFromSpherical(new T.Spherical(q.from.radius+(q.to.radius-q.from.radius)*s,q.from.phi+(q.to.phi-q.from.phi)*s,q.from.theta+q.dt*s)).add(ctl.target);if(k===1)tween=null;dirty=true}
+ if(playing&&!tween){const n=e+playing*dt/8;if(n>=1||n<=0)playing=0;setE(n)}
+ if(spin&&M.fans.length){for(const f of M.fans)f.rotateZ(-dt*7*f.userData.spin);turn-=dt*7;for(const t of glow)t.rotation=turn;dirty=true}
+ ctl.update(dt);if(!dirty)return;dirty=false;if(shade){sun();shade=false}
+ if(ortho){const D=persp.position.distanceTo(ctl.target),h=D*Math.tan(persp.fov*Math.PI/360),w=h*persp.aspect;flat.left=-w;flat.right=w;flat.top=h;flat.bottom=-h;flat.near=D-400;flat.far=D+400;flat.position.copy(persp.position);flat.quaternion.copy(persp.quaternion);flat.updateProjectionMatrix();flat.updateMatrixWorld()}
+ ren.render(scene,ortho?flat:persp);tags()}
+
+const NOTES={CASE:'White steel and tempered glass, 420 × 285 × 400 mm.',RAM:'DDR5 module, 133 × 44 × 8 mm. The PC uses four.',GPU:'Three fans, five heat pipes and a flow-through tail, about 320 mm long.',MOBO:'Full ATX board, 305 × 244 mm.',FAN:'120 × 120 × 25 mm. The PC uses ten.',AIO:'Radiator 397 × 120 × 27 mm, shown in the pose from the reference photos.'};
+const short=n=>n.replace(/ \d+$/,'');
+function build(root){const key=root.userData.solo,m={key,root,title:root.userData.label,note:NOTES[key]||'',items:[],fans:[]};root.updateMatrixWorld(true);
+ const own=(n,it)=>{for(const k of n.children){const u=k.userData;if(it.stop&&u.grp)continue;if(u.part){const p={node:k,name:u.label,note:u.note,on:true,item:it,mesh:[]};k.traverse(q=>{if(q.isMesh)p.mesh.push(q)});for(const q of p.mesh){q.userData.mat=q.material;q.userData.part=p;q.receiveShadow=true}if(u.spin)m.fans.push(k);it.parts.push(p)}else own(k,it)}};
+ const add=(n,o)=>{const it={node:n,parts:[],base:n.position.clone(),...o};own(n,it);if(!it.parts.length)return;it.box=new T.Box3();for(const p of it.parts)for(const q of p.mesh)it.box.expandByObject(q);it.short=short(it.name);m.items.push(it)};
+ if(key==='PC'){for(const a of root.children){const u=a.userData;if(!u.asm)continue;if(u.comp==='CASE')a.traverse(g=>{const w=g.userData;if(w.grp)add(g,{name:w.label,mm:w.pcmove?w.mm:[0,0,0],win:w.win,comp:'CASE',shell:!/tray/i.test(w.label)})});else add(a,{name:u.label,mm:u.mm,win:u.win,comp:u.comp})}
+  m.items.sort((a,b)=>(a.comp==='CASE')-(b.comp==='CASE')||a.name.localeCompare(b.name,undefined,{numeric:true}))}
+ else root.traverse(g=>{const u=g.userData;if(u.grp)add(g,{name:u.label,mm:u.mm,win:u.win,shell:key==='CASE'&&/glass|panel/i.test(u.label)})});
+ const seen={};for(const it of m.items){(seen[it.short]||=[]).push(it)}for(const s in seen){const q=seen[s];q[q.length>>1].label=q.length>1?`${s} × ${q.length}`:s}
+ return m}
+function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=models[k];scene.add(M.root);e=0;playing=0;$('tags').replaceChildren(svg);$('list').replaceChildren();mark('#tabs',k);$('o-xray').hidden=k!=='PC'&&k!=='CASE';$('o-fan').hidden=!M.fans.length;
+ for(const a of M.items){a.w=0;const d=document.createElement('details'),s=document.createElement('summary'),q=a.chk=document.createElement('input'),b=document.createElement('b'),n=document.createElement('small');q.type='checkbox';q.checked=true;q.id='c-'+a.name.replace(/\W/g,'');q.setAttribute('aria-label','Show '+a.name);q.onclick=ev=>ev.stopPropagation();q.onchange=()=>{for(const p of a.parts)p.on=q.checked;sync()};b.textContent=a.name;n.textContent=a.parts.length;s.append(q,b,n);d.append(s);
+  for(const p of a.parts){const t=p.btn=document.createElement('button');t.textContent=p.name;t.onclick=()=>pick(p===sel?null:p);d.append(t)}$('list').append(d);if(a.label){a.tag=document.createElement('span');a.tag.textContent=a.label;$('tags').append(a.tag)}}
+ $('list').scrollTop=0;pick(null);ctl.target.set(0,0,0);persp.position.set(-10,8,20);const b=bounds(1).getSize(v).length();ctl.minDistance=b*.06;ctl.maxDistance=b*8;size();setE(0);view('3D',true);
+ try{history.replaceState(null,'','#'+k.toLowerCase())}catch{}}
+
+ const bin=Uint8Array.from(atob($('glb').textContent.trim()),ch=>ch.charCodeAt(0));$('glb').remove();
+ const g=await new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder).parseAsync(bin.buffer,''),mats=new Set();
+ for(const s of g.scenes)s.traverse(n=>{if(n.isMesh)mats.add(n.material);const u=n.userData;if(u.solo&&!models[u.solo])models[u.solo]=n});
+ for(const m of mats){const n=m.name;m.userData.glow=/light|blade|mirror (hub|pump|side)|lettering/i.test(n);if(m.map)m.map.anisotropy=8;
+  if(/blade/i.test(n)){m.transparent=false;m.opacity=1;m.depthWrite=true;m.emissiveIntensity=.5;for(const t of [m.map,m.emissiveMap])if(t){t.center.set(.5,.5);glow.add(t)}}   // the light stays put while the blades turn
+  if(/filter mesh/i.test(n)){m.transparent=true;m.alphaTest=0;m.depthWrite=false;m.side=T.DoubleSide}
+  if(/^Tempered glass/i.test(n)){m.transparent=true;m.opacity=.1;m.color.set(0x9fb2bd);m.depthWrite=false;m.side=T.FrontSide;m.envMapIntensity=.8}}
+ for(const k in models){const r=models[k];models[k]=build(r);r.removeFromParent()}
+ $('load').remove();const h=location.hash.slice(1).toUpperCase();show(models[h]?h:'PC');addEventListener('hashchange',()=>{const q=location.hash.slice(1).toUpperCase();if(models[q])show(q)});requestAnimationFrame(frame);window.viewer={setE,view,show,get model(){return M}};
+}catch(err){const l=$('load');if(l)l.textContent='The 3D model could not load. This page needs a browser with WebGL turned on.';console.error(err)}
+</script></body></html>
