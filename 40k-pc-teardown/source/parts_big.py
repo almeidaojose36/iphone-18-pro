@@ -15,16 +15,15 @@ def build_gpu():
     V = unary_union(vents)
     b = B(); b.prism(out.difference(H).difference(V), -26.5, -17, 'white'); c.part('Shroud', 'Front shroud', b, 2.2, 'Guides air from the three fans down through the fin stack.', seg=3)
     b = B(); b.prism(unary_union(slats), -26, -22, 'white'); b.prism(V, -18, -17.6, 'dark'); c.part('Shroud', 'Vent slats', b, .3)
-    # shell as in the assembled photos: open finned tail, a tall corner block, and a cut-away side that shows the heat pipes
-    rim = outline(out, 3.6); b = B(); b.prism(rim, -17, -5, 'white')
-    tail = rim.intersection(rect(146, -70, 165, 70)); b.prism(unary_union([tail, rim.intersection(rect(56, 30, 165, 70))]).buffer(0).difference(rect(150, -37, 170, 37)), -5, 19, 'white'); b.prism(rim.intersection(rect(-165, -70, -140, 70)), -5, 19, 'white')
-    for s_ in (-1, 1): b.prism(poly([(-5, s_*37.2), (19, s_*37.2), (-5, s_*30)]), 156.6, 160, 'white', 'x')
-    c.part('Shroud', 'Side walls', b, .8, 'Cut away along the side and open at the tail, so warm air can leave.', seg=3)
-    b = B(); b.prism(poly([(-134, -14), (-70, -14), (-62, 2), (-72, 11), (-134, 11)]), 61.2, 63.2, 'brush', 'z'); c.part('Shroud', 'Side accent plate', b, .4, 'Brushed metal plate on the glass side.')
-    b = B(); b.prism(rect(-7, -37, 19, 37), 147.4, 148, 'black', 'x'); c.part('Heatsink', 'Tail shadow plate', b, 0, 'Dark backing behind the tail fins.')
-    b = B(); b.box(148, 158.6, -5, 20.5, -36.4, -35.7, 'fin'); c.part('Heatsink', 'Tail fins', b, 0, 'The end of the fin stack, visible through the open tail. Array modifier.', smooth=5, arr=(31, (0, 0, 2.4)))
-    c.tube('Heatsink', 'Side heat pipe A', [((-74, 15, 57.4), (-90, 16, 57.4), (-60, 14, 57.4)), ((-38, 2, 57.6), (-50, 9, 57.6), (-30, -3, 57.6)), ((-12, -4, 57.4), (-22, -5, 57.4), (0, -3, 57.4))], 2.7, 'nickel', 'Pipes loop out of the fin stack here.')
-    c.tube('Heatsink', 'Side heat pipe B', [((-74, 9, 56.8), (-90, 10, 56.8), (-62, 8, 56.8)), ((-46, -2, 57), (-56, 4, 57), (-38, -7, 57)), ((-24, -9, 57), (-32, -10, 57), (-10, -8, 57))], 2.7, 'nickel', 'Pipes loop out of the fin stack here.')
+    # long sides: a tall wall with narrow framed slots, as in the pack's side view. The backplate flange closes most of what is left
+    rim = outline(out, 3.2); b = B(); b.prism(rim, -17, -8, 'white'); TZ = out.bounds[3]; cut = lambda *r: rim.intersection(unary_union([rect(*q) for q in r])).difference(rect(150, -44, 170, 44))
+    ends = ((-165, -70, -148, 70), (140, -70, 165, 70)); top = (-165, 30, 165, 70)      # one merged outline per height, so no walls overlap
+    b.prism(cut(*ends, top, (-165, -70, 165, -30)), -8, 4, 'white'); b.prism(cut(*ends, top), 4, 7, 'white'); b.prism(cut(*ends, (-34, 30, -22, 70)), 7, 19, 'white')
+    c.part('Shroud', 'Side walls', b, .6, 'Nearly closed along the long side. The narrow slots let warm air leave.')
+    b = B(); q = TZ+.12
+    for pts in ([(-150, -15), (-104, -15), (-92, -9), (-52, -9), (-45, -5), (-138, -5)], [(150, -15), (96, -15), (84, -9), (34, -9), (27, -5), (138, -5)]): b.prism(Polygon(pts), TZ-.3, q, 'silver', 'z')
+    for i in range(7): b.prism(Polygon([(-33+i*6, -13), (-30.6+i*6, -13), (-26.6+i*6, -7), (-29+i*6, -7)]), TZ-.3, q, 'dark', 'z')
+    c.part('Shroud', 'Side inlays', b, 0, 'Brushed metal accents on the side you see through the glass.')
     b = B(); br = []
     fr = lambda i, p: poly(T(p)).difference(circ(*FC[i], R+4.2, 72))
     L = [[(84, 445), (84, 428), (176, 360), (290, 360), (402, 450), (402, 470), (346, 480), (130, 480)], [(84, 578), (84, 604), (176, 676), (290, 676), (420, 590), (420, 604), (300, 688), (330, 688), (440, 604), (398, 566), (130, 560)]]
@@ -60,7 +59,7 @@ def build_gpu():
     win = poly(K([(740, 392), (866, 392), (906, 432), (906, 602), (866, 641), (740, 641), (697, 598), (697, 435)]))
     fing = [poly(T([(228, 688), (490, 688), (490, 731), (270, 731), (270, 712), (264, 712), (264, 731), (228, 731)])), poly(T([(497, 688), (540, 688), (540, 706), (530, 721), (497, 721)]))]
     # the photo shows the key notch near the bracket end
-    pcb = unary_union([out.buffer(-2.5, join_style=2).intersection(rect(-300, -53, 300, 70)), poly(T([(120, 356), (940, 356), (940, 682), (560, 682), (520, 700), (190, 700), (190, 715), (88, 715), (88, 640), (120, 640)]))]+fing).buffer(0); pcb = pcb.difference(poly(T([(204, 700), (228, 700), (228, 740), (204, 740)])))
+    pcb = unary_union([out.buffer(-2.5, join_style=2).intersection(rect(-300, -53, 300, 70)), poly(T([(120, 356), (940, 356), (940, 682), (560, 682), (520, 700), (190, 700), (190, 715), (88, 715), (88, 640), (120, 640)]))]+fing).buffer(0); pcb = pcb.difference(win.buffer(1)).difference(poly(T([(204, 700), (228, 700), (228, 740), (204, 740)])))
     b = B(); b.prism(pcb, 21.8, 23.4, 'pcbk'); c.part('Circuit board', 'Board', b, 0, 'Carries the GPU, its memory and the power stages. The parts on its hidden face are illustrative.')
     b = B()
     for y0, y1 in ((21.7, 21.8), (23.4, 23.5)):
@@ -89,19 +88,26 @@ def build_gpu():
         for j in range(2): b.box(x-8+i*2.9, x-6+i*2.9, 13+j*3.6, 15+j*3.6, z+3.4, z+3.7, 'nickel')
     c.part('Circuit board', 'Power connector', b, .3, 'High-current 12-volt input for the card.')
     b = B(); b.box(DX-15, DX+15, 23.4, 23.9, DZ-15, DZ+15, 'caps'); UVF['caps'] = lambda p, n: ((p[0]-DX)/30+.5, (p[2]-DZ)/30+.5); c.part('Circuit board', 'Rear capacitor field', b, 0, 'Decoupling capacitors directly behind the GPU smooth out sudden current swings.')
-    # backplate: plain, as in the assembled photos
-    bo = poly([(-160, -49), (-148, -61.5), (118, -61.5), (124, -58), (147.6, -58), (160, -46), (160, 44), (143, 61.5), (62, 61.5), (57, 58), (6, 58), (1, 61.5), (-148, 61.5), (-160, 49)])
-    PS = [(-57, 43), (30, 43), (-57, -38), (30, -38)]
-    b = B(); b.prism(bo.difference(unary_union([circ(x, z, 4.4, 32) for x, z in PS])), 27, 29.4, 'white'); c.part('Backplate', 'Backplate', b, .7, 'Stiffens the card and helps cool the rear of the board.', seg=3)
-    b = B(); b.prism(outline(bo, 2.4).intersection(rect(146, -70, 170, 70)), 19.2, 27.2, 'white'); c.part('Backplate', 'Tail lip', b, .6, 'The backplate folds down over the end of the card.')
-    b = B(); b.prism(line([(66, 61), (100, 40), (159, 22)], .9).intersection(bo.buffer(-1)), 29.3, 29.55, 'ridge'); b.prism(line([(72, 61), (104, 43), (159, 26)], .5).intersection(bo.buffer(-1)), 29.3, 29.5, 'ridge'); c.part('Backplate', 'Backplate crease', b, 0)
+    # backplate
+    bo = poly(K([(45, 372), (78, 343), (430, 343), (524, 350), (524, 362), (704, 362), (704, 346), (948, 346), (948, 690), (530, 690), (520, 680), (445, 680), (438, 690), (80, 690), (45, 660)]))
+    X = unary_union([line(K([(258, 432), (418, 600)]), 15, 1), line(K([(418, 432), (258, 600)]), 15, 1), poly(K([(284, 462), (392, 462), (404, 476), (404, 562), (392, 574), (284, 574), (272, 562), (272, 476)]))])
+    scr = K([(90, 393), (90, 641), (308, 669), (580, 674), (676, 457), (676, 576), (511, 364), (930, 366)])
+    b = B(); b.prism(bo.difference(win).difference(X), 27.6, 29, 'white'); fl = bo.difference(bo.buffer(-1.6, join_style=2))
+    for x0, x1 in ((-160, 17), (45, 160)): b.prism(fl.intersection(rect(x0, 45, x1, 75)), 13, 27.7, 'white')
+    b.prism(fl.intersection(rect(-160, -75, 160, -45)).difference(rect(-140, -75, 20, -45)), 20, 27.7, 'white')
+    c.part('Backplate', 'Backplate', b, .35, 'Stiffens the card and helps cool the rear of the board.')
+    ib = [[(62, 420), (92, 380), (220, 380), (232, 388), (322, 388), (322, 379), (432, 379), (722, 672), (870, 672), (938, 602), (938, 428), (872, 362), (742, 362), (612, 458), (640, 488), (692, 532), (692, 520), (634, 458), (748, 372), (866, 372), (926, 432), (926, 598), (864, 660), (726, 660), (440, 390)]]
+    lines = [line(K(p), w*S, 2) for p, w in (([(72, 420), (96, 384), (436, 384), (722, 664), (868, 664), (934, 600), (934, 432), (870, 368), (745, 368), (622, 458), (693, 524)], 14), ([(72, 420), (72, 604), (152, 646), (640, 646), (680, 684)], 11), ([(90, 540), (188, 634)], 9))]
+    b = B(); b.prism(unary_union(lines+[poly(K([(518, 500), (606, 580), (590, 586), (560, 586), (518, 520)])), poly(K([(545, 458), (582, 458), (690, 566), (690, 606)]))]).difference(win.buffer(1.5)).difference(X.buffer(1)).intersection(bo.buffer(-1)), 29, 29.12, 'silver'); c.part('Backplate', 'Backplate inlays', b, 0)
+    b = B(); b.prism(outline(win.buffer(2), 1.6), 28.9, 29.4, 'nickel'); 
+    for i in range(6): p = K([(224+i*15, 390), (230+i*15, 378)]); b.prism(line(p, 2), 29.1, 29.25, 'white')
+    p = K([(690, 517), (890, 517)]); b.prism(line(p, 4), 27.8, 28.8, 'grey'); c.part('Backplate', 'Flow-through window trim', b, 0, 'Behind this opening there is no circuit board, so air blows straight through the fins and out.')
+    br = X.buffer(-1.6).difference(unary_union([poly(K([(300, 472), (378, 472), (384, 480), (384, 556), (378, 564), (300, 564), (294, 556), (294, 480)]))])); b = B(); b.prism(br, 25, 28.4, 'nickel')
+    for p in K([(258, 432), (418, 432), (258, 600), (418, 600)]): screw(b, p[0], 28.4, p[1], 3.2, 'steel', 'y', 1)
+    c.part('Backplate', 'GPU retention bracket', b, .5, 'Four spring screws pull the cooler evenly against the GPU.')
     b = B()
-    for x, z in PS: b.prism(circ(x, z, 4.4, 32).difference(circ(x, z, 3.5, 32)), 26.4, 29.1, 'nickel'); screw(b, x, 26.8, z, 3.4, 'steel', 'y', 1)
-    c.part('Backplate', 'Backplate screws', b, 0, 'Four recessed screws.')
-    X = unary_union([line([(DX-28, -28), (DX+28, 28)], 13, 1), line([(DX+28, -28), (DX-28, 28)], 13, 1)]).difference(rect(DX-13, -13, DX+13, 13)); b = B(); b.prism(X, 24, 26.2, 'nickel')
-    for sx in (-1, 1):
-        for sz in (-1, 1): screw(b, DX+sx*28, 26.2, sz*28, 3, 'steel', 'y', 1)
-    c.part('Circuit board', 'GPU retention bracket', b, .4, 'Four spring screws pull the cooler evenly against the GPU.')
+    for p in scr: screw(b, p[0], 29, p[1], 2.3, 'steel', 'y', 1)
+    c.part('Backplate', 'Backplate screws', b, 0)
     # IO bracket: plate in the YZ plane at the left end. Ports sit 8 mm lower than the photo so all four clear the case slot
     BX = -164.5; YZ = lambda p: [((x-253)*.285-16, (1025-y)*.285) for x, y in p]
     pl = poly(YZ([(253, 868), (398, 868), (398, 1250), (392, 1290), (387, 1332), (345, 1332), (345, 1305), (324, 1288), (302, 1305), (302, 1332), (267, 1332), (253, 1290)])); pl = affinity.scale(pl, -1, 1, origin=(6, 0)); ys = lambda x: 12-((x-253)*.285-16)

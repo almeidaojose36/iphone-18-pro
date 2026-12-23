@@ -68,7 +68,6 @@ body.clean{display:block}body.clean nav,body.clean #bar,body.clean aside{display
  <div class="row"><button id="open" hidden>Open on its own</button><button id="solo" disabled>Show only this</button><button id="hide" disabled>Hide</button><button id="all">Show all</button></div></div>
  <div id="list"></div></aside>
 <script type="text/plain" id="glb">__GLB__</script>
-<script type="text/plain" id="roomglb">__ROOM__</script>
 <script type="application/json" id="bd">__BD__</script>
 <script>__THREE__</script>
 <script type="module">
@@ -89,7 +88,7 @@ const pm=new T.PMREMGenerator(ren);
 function softboxes(base,list){const q=new T.Scene(),bm=new T.Mesh(new T.SphereGeometry(30,24,16),new T.ShaderMaterial({side:T.BackSide,uniforms:{a:{value:new T.Color(...base[0])},b:{value:new T.Color(...base[1])}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;uniform vec3 a,b;void main(){gl_FragColor=vec4(mix(a,b,smoothstep(-.6,.9,normalize(p).y)),1.);}'}));q.add(bm);
  for(const [w,h,x,y,z,c,i] of list){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);q.add(m)}return pm.fromScene(q,.012).texture}
 const ENV={studio:softboxes([[.42,.43,.46],[1.05,1.07,1.12]],[[13,8,-9,9,13,'#fff',5],[3.2,16,15,3,8,'#fff',6],[3,15,-15,2,-4,'#fff',5],[12,3,2,17,-3,'#fff',5],[9,12,7,6,-16,'#eef3ff',3],[1.2,14,5,1,18,'#fff',4],[22,11,-3,4,20,'#fff',1.15],[20,3,0,-13,9,'#fff',.8]]),
- room:softboxes([[.2,.17,.32],[.72,.64,1.]],[[17,12,-3,9,15,'#fff6fb',7],[12,8,9,2,16,'#f4f2ff',3.4],[2.4,16,17,3,1,'#6aa0ff',7],[2.4,16,-17,2,0,'#ff62d0',6],[26,2,0,9,-17,'#b070ff',7],[14,8,3,1,-17,'#5a6cff',2.2],[1,12,6,2,18,'#fff',4],[22,11,-3,4,20,'#efe6ff',1.25],[20,3,0,-13,9,'#8a70d0',.6]])};
+ room:softboxes([[.21,.19,.28],[.8,.77,.98]],[[17,12,-3,9,15,'#fff6fb',7],[12,8,9,2,16,'#f4f2ff',3.4],[2.4,16,17,3,1,'#6aa0ff',7],[2.4,16,-17,2,0,'#ff62d0',6],[26,2,0,9,-17,'#b070ff',7],[14,8,3,1,-17,'#5a6cff',2.2],[1,12,6,2,18,'#fff',4],[22,11,-3,4,20,'#efe6ff',1.25],[20,3,0,-13,9,'#8a70d0',.6]])};
 const rig=new T.Group();scene.add(rig);
 const key=new T.DirectionalLight(0xffffff,1.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.05;key.shadow.radius=4;scene.add(key,key.target);
 const rims=[[9,6,-14,.9,.9,'#ffffff','#7aa8ff'],[-14,3,-9,.4,.8,'#ffffff','#ff70d8'],[14,3,8,.4,.8,'#ffffff','#e4e2ff'],[-3,-12,6,.25,.1,'#ffffff','#ffffff']].map(([x,y,z,i,j,a,b])=>{const l=new T.DirectionalLight(a,i);l.position.set(x,y,z);l.v=[[a,i],[b,j]];rig.add(l);return l});
@@ -124,18 +123,21 @@ function draw(cam){targets();ren.setRenderTarget(RT);ren.render(scene,cam);
  brM.uniforms.t.value=RT.texture;pass(brM,BL[0]);for(let i=1;i<6;i++){dnM.uniforms.t.value=BL[i-1].texture;dnM.uniforms.px.value.set(1/BL[i-1].width,1/BL[i-1].height);pass(dnM,BL[i])}for(let i=5;i>0;i--){upM.uniforms.t.value=BL[i].texture;upM.uniforms.px.value.set(1/BL[i].width,1/BL[i].height);pass(upM,BL[i-1],false)}
  q=fiM.uniforms;q.t.value=RT.texture;q.a.value=AO[1].texture;q.b.value=BL[0].texture;pass(fiM,null)}
 
-// ------- the gaming room: real geometry coloured by four ray-traced pictures taken at different heights.
-// It turns with the camera, so the product spins on the plinth and the desk is always behind it
-const room=new T.Group();room.visible=false;scene.add(room);let inRoom=false,roomReady=null,az=0,azs=9;const RD=236.6,ELS=[1,9,32,86],PCD=Math.hypot(28.5,42,40);
-const roomU={t0:{value:null},t1:{value:null},t2:{value:null},t3:{value:null},w:{value:new T.Vector4(0,1,0,0)}};
-function loadRoom(){return roomReady||=(async()=>{const bd=JSON.parse($('bd').textContent),tl=new T.TextureLoader(),tx=await Promise.all(bd.map(q=>tl.loadAsync(q)));tx.forEach((t,i)=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;roomU['t'+i].value=t});
- const g=await new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder).parseAsync(b64('roomglb'),'');let geo;g.scene.traverse(o=>{if(o.isMesh)geo=o});geo.material=new T.ShaderMaterial({side:T.DoubleSide,uniforms:roomU,vertexShader:'varying vec3 q;void main(){q=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying vec3 q;uniform sampler2D t0,t1,t2,t3;uniform vec4 w;vec3 s(sampler2D t,float e){vec3 v=q-vec3(0.,20.+236.6*sin(e),236.6*cos(e));float f=-v.y*sin(e)-v.z*cos(e);return texture2D(t,.5+.5*vec2(v.x/.75,(v.y*cos(e)-v.z*sin(e))/.45)/max(f,1.)).rgb;}void main(){vec3 c=vec3(0.);if(w.x>0.)c+=w.x*s(t0,.0174533);if(w.y>0.)c+=w.y*s(t1,.1570796);if(w.z>0.)c+=w.z*s(t2,.5585054);if(w.w>0.)c+=w.w*s(t3,1.5009832);float m=max(c.r,max(c.g,c.b));c=(c+.012)*(1.+1.6*smoothstep(.75,1.,m));gl_FragColor=vec4(c,1.);}'});geo.frustumCulled=false;
- const sh=new T.Mesh(new T.PlaneGeometry(71,56.5),new T.ShadowMaterial({opacity:.5,color:0x120a24}));sh.rotation.x=-Math.PI/2;sh.position.set(1.5,.05,2.75);sh.receiveShadow=true;sh.renderOrder=1;room.add(g.scene,sh)})()}
+// ------- the gaming room: the lifestyle photo behind a real 3D stand.
+// It turns with the camera, so the product spins on the stand and the desk is always behind it. Seen from above, the photo drops out of focus
+const room=new T.Group();room.visible=false;scene.add(room);let inRoom=false,roomReady=null,az=0,azs=9;const RD=236.6,PCD=Math.hypot(28.5,42,40),card=new T.Group();card.position.y=20;room.add(card);
+const roomU={t:{value:null},f:{value:0}};
+function loadRoom(){return roomReady||=(async()=>{const bd=JSON.parse($('bd').textContent),tl=new T.TextureLoader(),[pl,st]=await Promise.all(bd.map(q=>tl.loadAsync(q)));for(const t of [pl,st]){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}roomU.t.value=pl;
+ const D=150,k=(234+D)/3206,g=new T.PlaneGeometry(2880*k*1.7,1600*k*1.9),m=new T.Mesh(g,new T.ShaderMaterial({uniforms:roomU,vertexShader:'varying vec2 u;void main(){u=(uv-.5)*vec2(1.7,1.9)+.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 u;uniform sampler2D t;uniform float f;void main(){vec2 q=clamp(u,.002,.998);vec3 c=vec3(0.);if(f<.01)c=texture2D(t,q).rgb;else{for(int i=0;i<24;i++){float r=sqrt((float(i)+.5)/24.),a=float(i)*2.39996;c+=texture2D(t,clamp(q+vec2(cos(a),sin(a)*1.8)*r*f*.035,.002,.998),f*3.5).rgb;}c/=24.;}vec2 o=max(vec2(0.),abs(u-.5)-.5);c*=exp(-dot(o,vec2(5.,7.)))*(1.-.35*f);float m=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*(1.+.5*smoothstep(.8,1.,m)),1.);}'}));
+ m.position.set((800-617)*k,55-70*k-20,-D);card.add(m);
+ const top=new T.Mesh(new T.PlaneGeometry(71,56.5),new T.MeshBasicMaterial({map:st,color:0xd8d8e4}));top.rotation.x=-Math.PI/2;top.position.set(1.5,0,2.75);
+ const bx=(w,h,d,y,c)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));q.position.set(1.5,y,2.75);room.add(q)};bx(71,4.2,56.5,-2.12,0x34343f);bx(61,34,47,-21,0x14131f);
+ const sh=new T.Mesh(new T.PlaneGeometry(71,56.5),new T.ShadowMaterial({opacity:.32,color:0x120a24}));sh.rotation.x=-Math.PI/2;sh.position.set(1.5,.05,2.75);sh.receiveShadow=true;sh.renderOrder=1;room.add(top,sh)})()}
 const scaleOf=x=>{const k=bounds(x).getSize(v).length()/PCD;return k>1?k**.68:k};
 async function setRoom(on){if(on){$('roomb').textContent='Loading room…';await loadRoom();$('roomb').textContent='Gaming room'}inRoom=on;room.visible=on;persp.zoom=on?1.25:1;scene.environment=ENV[on?'room':'studio'];scene.environmentIntensity=on?.47:.5;key.color.set(on?'#fff3fb':'#ffffff');for(const l of rims){l.color.set(l.v[+on][0]);l.intensity=l.v[+on][1]}ctl.maxPolarAngle=on?Math.PI/2-.02:Math.PI;$('o-flat').disabled=on;for(const b of $('views').children)if(b.textContent==='Bottom')b.hidden=on;if(on)setOrtho(false);fiM.uniforms.halo.value=stage.dataset.bg==='Green screen'?0:1;view('3D',true);shade=dirty=true}
 function placeRoom(){const d=v.copy(persp.position).sub(ctl.target);az=Math.atan2(d.x,d.z);rig.rotation.y=az;scene.environmentRotation.set(0,az,0);const el=Math.atan2(d.y,Math.hypot(d.x,d.z)),dist=d.length();
- if(inRoom){const s=scaleOf(e),b=bounds(e);b.getCenter(v);room.position.set(v.x,b.min.y,v.z);room.scale.setScalar(s);room.rotation.y=az;const g=el*180/Math.PI,w=[0,0,0,0];let i=0;while(i<2&&g>ELS[i+1])i++;const gap=(ELS[i+1]-ELS[i])*.36,k=ss(ELS[i]+gap,ELS[i+1]-gap,g);w[i]=1-k;w[i+1]=k;roomU.w.value.set(...w);
+ if(inRoom){const s=scaleOf(e),b=bounds(e);b.getCenter(v);room.position.set(v.x,b.min.y,v.z);room.scale.setScalar(s);room.rotation.y=az;const up=el-.1584;card.rotation.x=-up*(up>0?.8:.5);roomU.f.value=ss(.42,1.1,el);
   const W=stage.clientWidth,H=stage.clientHeight,q=Math.min(1,Math.max(0,(dist/(RD*s)-.3)/.45))*Math.cos(el)*Math.max(0,1-(Math.max(1,b.getSize(v).length()/PCD/s)-1)*2.2);persp.setViewOffset(W,H,W>640?H*.1*q:0,-H*.2*q,W,H)}else if(persp.view&&persp.view.enabled)persp.clearViewOffset();
  persp.near=Math.max(.3,dist*.06);persp.far=dist*14+400;persp.updateProjectionMatrix();
  const f=(M&&M.key==='PC'&&lit)?Math.max(0,1-e*4):0;for(const l of spill)l.intensity=l.full*f;if(Math.abs(az-azs)>.05){azs=az;shade=true}}
@@ -160,7 +162,7 @@ function readout(){$('explode').value=e;const mv=M.items.filter(a=>e>a.win[0]+.0
  $('step').textContent=e<.003?'Assembled':e>.99?'Fully exploded':mv.length?'Moving: '+[...new Set(mv)].slice(0,3).join(', '):Math.round(e*100)+'%';
  $('play').textContent=playing?'Pause':e>.99?'Put it back':'Take it apart'}
 const mark=(q,n)=>document.querySelectorAll(q+' button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k||b.textContent)===n));
-function view(n,now){const d=new T.Vector3(...(n==='3D'&&(e>.5&&X3[M.key]||D3[M.key])||VIEWS[n])).normalize();if(inRoom){if(n==='3D')d.set(-1.43,.2764,1).normalize();else if(Math.abs(d.y)<.1){d.y=.1584;d.normalize()}else d.set(0,1,.0699).normalize()}   /* stand exactly where the backdrop pictures were taken */const D=need(d,e),to=new T.Spherical().setFromVector3(d),from=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target));
+function view(n,now){const d=new T.Vector3(...(n==='3D'&&(e>.5&&X3[M.key]||D3[M.key])||VIEWS[n])).normalize();if(inRoom){if(n==='3D')d.set(-1.43,.2764,1).normalize();else if(Math.abs(d.y)<.1){d.y=.1584;d.normalize()}else d.set(0,1,.0699).normalize()}   /* the photo's own camera height */const D=need(d,e),to=new T.Spherical().setFromVector3(d),from=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target));
  to.radius=D;let dt=to.theta-from.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));mark('#views',n);tween={t:performance.now(),ms:now||still.matches?1:650,from,to,dt,a:ctl.target.clone(),b:c.clone()};dirty=true}
 function setOrtho(o){ortho=o;$('o-flat').setAttribute('aria-pressed',o);dirty=true}
 
