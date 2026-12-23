@@ -1,0 +1,9 @@
+// node test.mjs page.html : loads every tab, explodes it, and checks parts, labels, fans, animation, clean view and phone width
+import {createRequire} from 'module';const {chromium}=createRequire('/')('playwright');let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x)};
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:1000,height:680}});p.on('pageerror',e=>ok('page error',false,e.message));
+await p.goto('file://'+process.argv[2],{waitUntil:'domcontentloaded'});await p.waitForFunction('window.viewer',null,{timeout:50000});const ev=s=>p.evaluate(s);
+for(const k of await ev(`[...document.querySelectorAll('#tabs button')].map(q=>q.dataset.k)`)){await ev(`viewer.show('${k}');viewer.setE(1)`);await p.waitForTimeout(1200);const r=await ev(`({n:viewer.model.items.reduce((a,i)=>a+i.parts.length,0),empty:viewer.model.items.filter(i=>i.box.isEmpty()).length,pins:viewer.model.items.filter(i=>i.spot).length,groups:viewer.model.items.length,fans:viewer.model.fans.length})`);ok('tab '+k,r.n>0&&!r.empty&&r.pins>0,JSON.stringify(r));
+ if(r.fans){const f=`viewer.model.fans[0].quaternion.toArray().join()`,a=await ev(f);await p.waitForTimeout(600);ok('  moving parts turn',a!==await ev(f))}}
+await ev('viewer.setE(0)');await p.click('#play');await p.waitForTimeout(2500);const e=+await ev(`document.getElementById('explode').value`);ok('take-apart animation runs',e>0,e);await p.click('#play');
+await p.keyboard.press('h');ok('clean view hides controls',await ev(`getComputedStyle(document.querySelector('nav')).display`)==='none');await p.keyboard.press('h');
+await p.setViewportSize({width:390,height:844});await p.waitForTimeout(500);ok('fits a phone',await ev('document.documentElement.scrollWidth-innerWidth')<=0);await b.close();console.log(bad?'PAGE TEST FAILED':'PAGE TEST ok');process.exit(bad?1:0);

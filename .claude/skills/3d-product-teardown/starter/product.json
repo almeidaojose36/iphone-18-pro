@@ -1,0 +1,9 @@
+{
+  "title": "Desk fan teardown",
+  "slug": "desk_fan",
+  "description": "Interactive 3D teardown of a small USB desk fan. Rotate it, pull it apart with a slider, or open each part on its own.",
+  "tabs": [["ALL", "Assembled"], ["BODY", "Body"], ["BOARD", "Control board"]],
+  "notes": {"BODY": "Moulded shell with a chrome guard, 100 mm across.", "BOARD": "Charging and motor control. Illustrative."},
+  "views": {"ALL": [-0.75, 0.45, 1], "BODY": [-0.75, 0.45, 1], "BOARD": [-0.4, 0.45, 1]},
+  "shellLabel": "See-through shell"
+}

@@ -1,0 +1,1 @@
+{"private":true,"type":"module","dependencies":{"three":"0.170.0","esbuild":"*","meshoptimizer":"*","@gltf-transform/core":"*","@gltf-transform/extensions":"*","@gltf-transform/functions":"*"}}
