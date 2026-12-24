@@ -6,6 +6,13 @@ def frame(x, y, z):
     """rotation whose columns say where the part's own X, Y and Z axes point in the assembly"""
     return Matrix((x, y, z)).transposed().to_4x4()
 def at(R, x, y, z): return Matrix.Translation((x, y, z)) @ (R or Matrix.Identity(4))
+def hinge(P, a, axis, deg, prop, win=(2, 3)):
+    """swing a placed part about its own origin: adds a `prop` slider (0-1) to EXPLODE_CONTROL and data for the page's open button.
+    a = P.place(...)[0]. win: part of the explosion that also opens it, e.g. (.3, .85); the default never does"""
+    if prop not in P.ctrl: P.ctrl[prop] = 0.; P.ctrl.id_properties_ui(prop).update(min=0., max=1., soft_min=0., soft_max=1., description='0 = closed, 1 = open')
+    ax = Vector(axis).normalized(); a.rotation_mode = 'AXIS_ANGLE'; a.rotation_axis_angle = (0, *ax); d = a.driver_add('rotation_axis_angle', 0).driver; d.type = 'SCRIPTED'
+    for n, p in (('e', 'explode'), ('o', prop)): v = d.variables.new(); v.name = n; v.targets[0].id = P.ctrl; v.targets[0].data_path = f'["{p}"]'
+    d.expression = f'{radians(deg):.5f}*max(o,smoothstep({win[0]},{win[1]},e))'; a['hinge'] = [*ax, radians(deg)]; a['hwin'] = [float(q) for q in win]; a['open'] = prop
 def keys(ctrl):
     for f, v in ((1, 0), (20, 0), (120, 1), (140, 1), (230, 0), (240, 0)): ctrl['explode'] = float(v); ctrl.keyframe_insert('["explode"]', frame=f)
     ctrl['explode'] = 0.

@@ -54,6 +54,14 @@ For a part the assembled photos leave out but the exploded photo shows (a cold p
 
 In Blender: set `group['shell'] = 1` for covers the see-through button should fade, `ob['spin'] = 1` (or `-1`) for parts that turn, and put "light" in a material's name to make it glow and follow the RGB switch.
 
+**Parts that open, and preset views** (worked example: `tesla-cybercab-teardown/source` on the `tesla_cybercab` branch):
+- Doors, hoods, lids, flaps: build the part as its own component with its origin on the hinge line, place it unrotated, then `hinge(P, P.place(...)[0], axis, degrees, 'hood')`. Add `"open": {"hood": "Open hood"}` to `product.json` for the button.
+- A panel that comes off: set `a['open']`, `a['hwin'] = [2., 3.]` and `a['slide'] = [x, y, z]` in mm on the placed part. The page slides it out and hides it. Gas struts use `a['strut']`: copy `strut_drive` from the example's `extras.py`.
+- `"shots": {"Engine bay": {"d": [.5, .62, 1], "at": [0, 88, 112], "zoom": .52, "open": ["hood"]}}` adds a view button that opens the right parts and frames them. `d` is the camera direction and `at` the centre, both with x right, y up, z towards the viewer; `at` is in page units (cm). Leave out `at` to show the whole product.
+- Vehicles: `"vehicle": true` names left and right from the driver's seat. Wheels turn with `ob['spin'] = 1; ob['axis'] = 'x'`. `"spinOff": true` starts them still. `"spinLabel"` and `"lightLabel"` rename those buttons.
+- Large products: `"snap": 256` with `"normalBits": 10` makes the page file much smaller. `"ao"` is the contact-shadow reach and `"glass"` the opacity of clear glass. Keep the page under 32 MB, the limit for updating the artifact.
+- Curved bodies: `surf.py` in the example builds panels with exact smooth reflections from feature lines read off the photos.
+
 **Photographic look** (worked example: `ascend-950dt-teardown/source/common.py` on the `Huawei-Ascend-950DT` branch). Flat colours, chrome-white metal and even light are what make a model look like CG:
 - Give metals and moulded parts grain: `mat(..., ntex=normal_img(name, grain('brush'), .05), rtex=rough_img(...), uv=boxuv(mm))`. Kinds: `brush`, `powder`, `cast`, `smudge`. Keep it faint.
 - Mute the colours: steel near 195 with roughness .23, anodised blue near (32, 78, 122), dark green boards with tracks barely lighter than the base.
