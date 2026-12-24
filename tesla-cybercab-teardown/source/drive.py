@@ -1,5 +1,5 @@
 """Front drive unit, suspension, steering, brakes, high-voltage cables and coolant pipes, arranged as in the exploded photo. Internals are illustrative."""
-from common import *
+from common import *; import extras as X_
 YF, ZF, YR_, ZR = AXF, RF, AXR, RR; MY, MZ = -1262, 446           # wheel centres; motor shaft position
 def gear(r, n, h, m, x, y, z, bore=16, web=True, helix=0.):
     """spur gear on the X axis with real teeth"""
@@ -31,9 +31,11 @@ def drive():
     G('Front subframe', (0, 0, -330), 0, .7); G('Motor housing', (-430, 0, 160), .1, .7); G('Stator', (-200, 0, 160), .2, .8); G('Rotor', (60, 0, 330), .25, .85); G('Reduction gears', (330, 0, 330), .2, .8); G('Gear housing', (520, 0, 130), .1, .7); G('Inverter cover', (0, -60, 820), .1, .7); G('Inverter', (0, -40, 560), .2, .8)
     G('Half shafts', (0, 0, -160), .2, .8); G('Front suspension', (0, -420, 60), .1, .8); G('Steering rack', (0, 330, 120), .2, .8); G('Rear subframe', (0, 300, 0), .1, .7); G('Rear suspension', (0, 620, 110), .1, .8); G('High-voltage cables', (0, 0, 260), .3, .9); G('Coolant pipes', (0, 0, 420), .3, .9)
     # ---- subframe
-    b = B()
-    for s_ in (-1, 1): sweep(b, spline([(s_*420, -1690, 268), (s_*372, -1560, 236), (s_*350, -1325, 222), (s_*372, -1090, 236), (s_*440, -960, 268)], 40), [(-34, -26), (34, -26), (34, 26), (-34, 26)], 'body2'); [b.cyl((s_*x, y, 232+z), 30, 64, 'body2', 'z', 36) or b.cyl((s_*x, y, 230+z), 19, 70, 'rubber', 'z', 28) or b.cyl((s_*x, y, 224+z), 9, 84, 'steel', 'z', 20) for x, y, z in ((424, -1700, 14), (444, -950, 14))]
-    beam(b, (-380, -1560, 236), (380, -1560, 236), 76, 46, 'body2', 8); beam(b, (-380, -1085, 236), (380, -1085, 236), 90, 46, 'body2', 8); b.prism(rrect(-250, -1530, 250, -1120, 40, 6).difference(unary_union([rrect(x-46, y-60, x+46, y+60, 22, 5) for x in (-150, 0, 150) for y in (-1420, -1230)])), 208, 216, 'body2', 'z'); c.part('Front subframe', 'Subframe', b, 3, 'Aluminium cradle that carries motor, steering rack and lower arms.')
+    b = B(); oc = Polygon([(-250, -1625), (250, -1625), (395, -1500), (395, -1190), (250, -1060), (-250, -1060), (-395, -1190), (-395, -1500)]); legs = [LineString([(k*318, -1130), (k*452, -968), (k*596, -826)]).buffer(50) for k in (-1, 1)]; tri = [Polygon([(k*376, -1096), (k*336, -1050), (k*418, -996)]).buffer(-6).buffer(6) for k in (-1, 1)]+[circ(k*540, -884, 17) for k in (-1, 1)]+[Polygon([(k*352, -1566), (k*300, -1600), (k*376, -1604)]).buffer(5) for k in (-1, 1)]
+    fr = unary_union([oc.difference(oc.buffer(-66, join_style=2)), rrect(-476, -1650, 476, -1586, 16, 4)]+legs+[Polygon([(k*250, -1625), (k*420, -1625), (k*395, -1480)]) for k in (-1, 1)]).buffer(10).buffer(-20).buffer(10).difference(unary_union(tri)); b.prism(fr, 200, 230, 'alu', 'z'); b.prism(outline(fr.buffer(-9), 7), 194, 200, 'alu', 'z')
+    ln = oc.buffer(-33, join_style=2).exterior; [b.cyl((*ln.interpolate(t, True).coords[0], 190), 9, 10, 'steel', 'z', 6) for t in np.arange(12)/12]
+    for s_ in (-1, 1): [b.cyl((s_*x, y, z), 32, 64, 'alu', 'z', 36) or b.cyl((s_*x, y, z-3), 20, 70, 'rubber', 'z', 28) or b.cyl((s_*x, y, z-8), 9, 80, 'steel', 'z', 20) for x, y, z in ((452, -1618, 200), (452, -968, 200), (592, -830, 194))]
+    c.part('Front subframe', 'Subframe', b, 2.5, 'Aluminium cradle round the drive unit. Its legs reach back to the battery case.')
     # ---- motor: stator, rotor, housings
     XM = -245; b = B(); shell = [(124, 0), (140, 0), (140, 14), (134, 18), (134, 236), (140, 240), (140, 254), (124, 254), (124, 0)]; b.join(_lathex(shell, 'alu', 96), Matrix.Translation((XM, MY, MZ)))
     for a in np.arange(24)*pi/12: e = B(); e.box(22, 232, -3, 3, 132, 146, 'alu'); b.join(e, Matrix.Translation((XM, MY, MZ)) @ Matrix.Rotation(a, 4, 'X'))
@@ -78,7 +80,7 @@ def drive():
         kn = Polygon([(-52, -150), (52, -150), (74, -60), (74, 60), (50, 150), (24, 236), (-24, 236), (-50, 150), (-74, 60), (-74, -60)]).buffer(-14).buffer(14).difference(circ(0, 0, 44, 40)); b.prism(affinity.translate(kn, y, z), 642, 672, 'alu', 'x'); b.join(_lathex([(44, -30), (66, -30), (66, 34), (44, 34), (44, -30)], 'alu', 56), Matrix.Translation((660, y, z)))
         brake(d, k, y, z, 690, 164 if front else 158, 1 if front else -1)
         inner = 372; yy = (-120, 120) if front else (-60, 150)
-        for q in yy: sweep(b, spline([(inner, y+q, 236 if front else 262), (470, y+q*.86, z-128), (580, y+q*.4, z-142), (664, y, z-146)], 26), [(-20, -13), (20, -13), (20, 13), (-20, 13)], 'arm'); b.cyl((inner, y+q-32, 236 if front else 262), 25, 64, 'arm', 'y', 32); b.cyl((inner, y+q-36, 236 if front else 262), 15, 72, 'rubber', 'y', 28)
+        for q in yy: sweep(b, spline([(inner, y+q, 236 if front else 262), (470, y+q*.86, z-128), (580, y+q*.4, z-142), (664, y, z-146)], 26), [(-24, -13), (24, -13), (24, 13), (-24, 13)], 'alu'); b.cyl((inner, y+q-32, 236 if front else 262), 25, 64, 'arm', 'y', 32); b.cyl((inner, y+q-36, 236 if front else 262), 15, 72, 'rubber', 'y', 28)
         b.cyl((664, y, z-164), 27, 40, 'grey', 'z', 32)
         if front:
             lo, hi = (640, y, z+120), (585, y, 800); lo, hi = Vector(lo), Vector(hi); u = (hi-lo).normalized(); rod(b, lo-u*30, lo+u*180, 27, 'arm', 36); rod(b, lo+u*180, hi-u*20, 12, 'nickel', 28); rod(b, lo+u*92, lo+u*100, 78, 'arm', 48, 74); spring(sp_, lo+u*98, hi-u*46, 62, 7.5, 5.4, 'spring'); rod(b, hi-u*46, hi-u*30, 76, 'rubber', 48); rod(b, hi-u*30, hi-u*10, 66, 'arm', 48, 52); [rod(b, hi-u*14+Vector((46*cos(a), 46*sin(a), 0)), hi+u*14+Vector((46*cos(a), 46*sin(a), 0)), 5, 'steel', 12) for a in (.5, 2.6, 4.7)]
@@ -94,13 +96,13 @@ def drive():
     c.part('Steering rack', 'Electric steering rack', b, .8, 'Motor-driven rack. With no steering wheel, only wires connect it to the cabin. '+ILL, recalc=True)
     # ---- rear subframe
     b = B()
-    for s_ in (-1, 1): sweep(b, spline([(s_*470, 960, 420), (s_*400, 1090, 330), (s_*352, 1325, 312), (s_*400, 1560, 330), (s_*470, 1690, 420)], 40), [(-34, -30), (34, -30), (34, 30), (-34, 30)], 'arm'); [b.cyl((s_*474, y, 392), 34, 66, 'arm', 'z', 36) or b.cyl((s_*474, y, 386), 21, 78, 'rubber', 'z', 28) or b.cyl((s_*474, y, 380), 9, 92, 'steel', 'z', 20) for y in (950, 1700)]; beam(b, (s_*352, 1290, 320), (s_*300, 1355, 560), 60, 40, 'arm', 8)
-    for y in (1110, 1540): beam(b, (-392, y, 330), (392, y, 330), 80, 56, 'arm', 10)
+    for s_ in (-1, 1): sweep(b, spline([(s_*470, 960, 420), (s_*400, 1090, 330), (s_*352, 1325, 312), (s_*400, 1560, 330), (s_*470, 1690, 420)], 40), [(-34, -30), (34, -30), (34, 30), (-34, 30)], 'alu'); beam(b, (s_*592, 806, 200), (s_*474, 950, 380), 64, 40, 'alu', 8); [b.cyl((s_*474, y, 392), 34, 66, 'arm', 'z', 36) or b.cyl((s_*474, y, 386), 21, 78, 'rubber', 'z', 28) or b.cyl((s_*474, y, 380), 9, 92, 'steel', 'z', 20) for y in (950, 1700)]; beam(b, (s_*352, 1290, 320), (s_*300, 1355, 560), 60, 40, 'arm', 8)
+    for y, m_ in ((1090, 'arm'), (1580, 'alu')): beam(b, (-392, y, 330), (392, y, 330), 80 if y < 1200 else 54, 56, m_, 10)
     beam(b, (-300, 1355, 560), (300, 1355, 560), 54, 44, 'arm', 8); [beam(b, (s_*352, 1200, 318), (s_*372, 1230, 262), 60, 40, 'arm', 6) for s_ in (-1, 1)]; c.part('Rear subframe', 'Rear subframe', b, 2.5, 'Holds the rear arms. This car is modelled with one motor, at the front, as the exploded photo shows.')
     # ---- cables and pipes
     c.tube('High-voltage cables', 'Battery to inverter, plus', bent([(-90, -790, 300), (-90, -900, 330), (-300, -1000, 520), (-330, -1308, 628), (-292, -1308, 628)], 60), 12, 'hv', 'Orange marks every high-voltage cable.'); c.tube('High-voltage cables', 'Battery to inverter, minus', bent([(-50, -790, 300), (-50, -920, 340), (-300, -1040, 550), (-318, -1264, 628), (-292, -1264, 628)], 60), 12, 'hv', 'Orange marks every high-voltage cable.')
     c.tube('High-voltage cables', 'Charging cable to the rear', bent([(120, 980, 322), (180, 1060, 420), (260, 1180, 440), (250, 1290, 380), (170, 1325, 296)], 50), 10, 'hv', 'Links the wireless charging pad to the battery.')
     for k_, (x, zz) in enumerate(((-34, 0), (34, 0))): c.tube('Coolant pipes', f'Long coolant pipe {k_+1}', bent([(x*3, -1640, 300), (x*3, -1560, 280), (x*11.6, -1470, 300), (x*12.4, -1000, 400), (x*12, -900, 318), (x*12, 900, 318), (x*10.5, 1010, 420), (x*8, 1130, 424)], 60), 11, 'alum', 'Aluminium pipe between radiator, battery and rear.')
     c.tube('Coolant pipes', 'Radiator to motor hose', bent([(-422, -1790, 520), (-422, -1836, 520), (-300, -1800, 640), (-185, -1640, 560), (-185, -1450, 506)], 60), 17, 'hose', 'Rubber coolant hose.'); c.tube('Coolant pipes', 'Radiator return hose', bent([(422, -1790, 280), (422, -1830, 280), (320, -1800, 420), (120, -1660, 460), (-55, -1560, 466), (-55, -1450, 466)], 60), 17, 'hose', 'Rubber coolant hose.')
-    b = B(); ringlathe(b, [(.01, 0), (44, 0), (46, 4), (46, 60), (40, 66), (30, 66), (30, 96), (.01, 96)], 'trimdk', (330, -1560, 330), 1, 48, 'z'); rod(b, (330, -1560, 360), (330, -1620, 360), 14, 'trimdk'); b.prism(rrect(-440, -1560, -330, -1440, 20, 5), 560, 690, 'fabric', 'z'); b.cyl((-385, -1500, 690), 26, 18, 'hose', 'z', 32); c.part('Coolant pipes', 'Coolant pump and tank', b, 1.5, 'Pushes coolant round the loop. '+ILL, recalc=True)
-    return c
+    b = B(); ringlathe(b, [(.01, 0), (44, 0), (46, 4), (46, 60), (40, 66), (30, 66), (30, 96), (.01, 96)], 'trimdk', (330, -1560, 330), 1, 48, 'z'); rod(b, (330, -1560, 360), (330, -1620, 360), 14, 'trimdk'); c.part('Coolant pipes', 'Coolant pump', b, 1.5, 'Pushes coolant round the loop. '+ILL, recalc=True)
+    X_.bay_parts(c); return c

@@ -165,6 +165,7 @@ function placeRoom(){const d=v.copy(persp.position).sub(ctl.target);az=Math.atan
  if(inRoom){const s=scaleOf(e),b=bounds(e);b.getCenter(v);room.position.set(v.x,b.min.y,v.z);room.scale.setScalar(s);room.rotation.y=az;const up=el-.1584;card.rotation.x=-up*(up>0?.8:.5);roomU.f.value=ss(.42,1.1,el);
   const W=stage.clientWidth,H=stage.clientHeight,q=Math.min(1,Math.max(0,(dist/(RD*s)-.3)/.45))*Math.cos(el)*Math.max(0,1-(Math.max(1,b.getSize(v).length()/PCD/s)-1)*2.2);persp.setViewOffset(W,H,W>640?H*.1*q:0,-H*.2*q,W,H)}else if(persp.view&&persp.view.enabled)persp.clearViewOffset();
  persp.near=Math.max(.3,dist*.06);persp.far=dist*14+400;persp.updateProjectionMatrix();
+ if(CFG.floor&&!inRoom){const u=ss(.05,.6,-el),p=LT.prod**1.4;rims[3].intensity=(.25+2.6*u)*p;scene.environmentIntensity=.42*(CFG.metalLight||1)*p*(1+1.1*u)}   // seen from below, light the underside
  const f=(M&&M.key==='ALL'&&lit&&CFG.spill)?Math.max(0,1-e*4):0;for(const l of spill)l.intensity=l.full*f*LT.rgb;if(Math.abs(az-azs)>.05){azs=az;shade=true}}
 const b64=i=>{const q=Uint8Array.from(atob($(i).textContent.trim()),ch=>ch.charCodeAt(0));$(i).remove();return q.buffer};
 
@@ -175,8 +176,12 @@ const box=new T.Box3(),tmp=new T.Box3(),v=new T.Vector3(),c=new T.Vector3();
 const off=(a,x)=>{const k=ss(a.win[0],a.win[1],x)*.1;return v.set(a.mm[0]*k,a.mm[2]*k,-a.mm[1]*k)};
 const offW=(a,x)=>off(a,x).applyQuaternion(a.pq);      // the same offset seen from the world, for parts inside a turned copy
 // hinged parts: product.json "open" {key:label} adds one button per key; the explosion swings them too
-const OPEN={},swing=(a,x)=>a.hinge?Math.max(OPEN[a.open]?.v||0,ss(a.hwin[0],a.hwin[1],x)):0,hq4=new T.Quaternion(),hm=new T.Matrix4();
-function boxAt(a,x,b){b.copy(a.box);const k=ss(0,1,swing(a,x));if(k){hq4.setFromAxisAngle(a.hinge,a.hang*k);hm.makeRotationFromQuaternion(hq4);b.translate(v.copy(a.piv).negate()).applyMatrix4(hm).translate(a.piv)}return b.translate(offW(a,x))}
+const OPEN={},swing=(a,x)=>a.open?Math.max(OPEN[a.open]?.v||0,ss(a.hwin[0],a.hwin[1],x)):0,hq4=new T.Quaternion(),hm=new T.Matrix4();
+// product.json "open" also moves two other kinds of part: "slide" pulls a panel off and hides it, "strut" aims half a gas strut at a hinged panel
+function pose(a){a.node.position.copy(a.base).add(off(a,e));if(!a.open)return;const k=ss(0,1,swing(a,e));if(a.hinge)a.node.quaternion.setFromAxisAngle(a.hinge,a.hang*k);
+ if(a.slide){a.node.position.add(v.set(a.slide[0],a.slide[2],-a.slide[1]).multiplyScalar(.1*k));a.node.visible=k<.985}
+ if(a.strut){const [y,z,ly,lz,g,r]=a.strut,t=g*k,Y=y*Math.cos(t)-z*Math.sin(t),Z=y*Math.sin(t)+z*Math.cos(t);a.node.rotation.set(Math.atan2(lz-Z,ly-Y)-Math.atan2(lz-z,ly-y),0,0);if(r)a.node.position.add(v.set(0,(Z-z)*.1,-(Y-y)*.1))}}
+function boxAt(a,x,b){b.copy(a.box);const k=ss(0,1,swing(a,x));if(k&&a.hinge){hq4.setFromAxisAngle(a.hinge,a.hang*k);hm.makeRotationFromQuaternion(hq4);b.translate(v.copy(a.piv).negate()).applyMatrix4(hm).translate(a.piv)}return b.translate(offW(a,x))}
 const gone=(a,x)=>a.ghost&&x<=.01;
 function each(x,fn){let n=0;for(const a of M.items){if(gone(a,x)||!a.parts.some(p=>p.on))continue;n++;boxAt(a,x,tmp);fn(tmp)}if(!n)fn(tmp.copy(M.items[0].box))}
 function bounds(x){box.makeEmpty();each(x,b=>box.union(b));return box}
@@ -186,7 +191,7 @@ function need(d,x){if(inRoom){const s=scaleOf(x),b=bounds(x);b.getCenter(c);c.y=
  const mid=k=>(Math.min(...P.map(p=>p[k]))+Math.max(...P.map(p=>p[k])))/2,mx=mid(0),my=mid(1),ty=Math.tan(persp.fov*Math.PI/360),side=labels&&x>.45&&stage.clientWidth>640?.78:.93,tx=ty*persp.aspect*side;let m=0;c.addScaledVector(r,mx).addScaledVector(u,my);
  for(const p of P)m=Math.max(m,Math.abs(p[0]-mx)/tx+p[2],Math.abs(p[1]-my)/(ty*.92)+p[2]);return m}
 function setE(x){const d=persp.position.clone().sub(ctl.target),old=need(d,e),oc=c.clone(),k=d.length()/old;
- e=Math.min(1,Math.max(0,x));for(const a of M.items){a.node.position.copy(a.base).add(off(a,e));a.node.visible=!gone(a,e);if(a.hinge)a.node.quaternion.setFromAxisAngle(a.hinge,a.hang*ss(0,1,swing(a,e)))}
+ e=Math.min(1,Math.max(0,x));for(const a of M.items){a.node.visible=!gone(a,e);pose(a)}
  const n=need(d,e);ctl.target.add(c).sub(oc);persp.position.copy(ctl.target).addScaledVector(d.normalize(),n*k);readout();shade=dirty=true}
 function readout(){$('explode').value=e;const mv=M.items.filter(a=>e>a.win[0]+.01&&e<a.win[1]-.01&&a.mm.some(q=>q)).map(a=>a.short);
  $('step').textContent=e<.003?'Assembled':e>.99?'Fully exploded':mv.length?'Moving: '+[...new Set(mv)].slice(0,3).join(', '):Math.round(e*100)+'%';
@@ -210,10 +215,12 @@ $('open').onclick=()=>show(sel.item.comp);
 function fit(){const d=persp.position.clone().sub(ctl.target).normalize(),D=need(d,e);const s=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target)),to=s.clone();to.radius=D;tween={t:performance.now(),ms:still.matches?1:450,from:s,to,dt:0,a:ctl.target.clone(),b:c.clone()}}
 
 $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-k="${k}" aria-pressed="false">${n}</button>`).join('');$('tabs').onclick=ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.k)};
-$('views').innerHTML=Object.keys(VIEWS).map(n=>`<button aria-pressed="${n==='3D'}">${n}</button>`).join('')+'<button id="exv">Exploded</button>';
-$('views').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='exv'){playing=0;setE(1);view('3D');mark('#views','Exploded')}else view(b.textContent)};
+$('views').innerHTML=Object.keys(VIEWS).map(n=>`<button aria-pressed="${n==='3D'}">${n}</button>`).join('')+'<button id="exv">Exploded</button>'+Object.keys(CFG.shots||{}).map(n=>`<button data-shot="1">${n}</button>`).join('');
+// product.json "shots": {name:{d:direction, at:[x,y,z] centre in page cm (optional), zoom, open:[keys]}} adds a button that opens the right parts and frames them
+function shot(n){const q=CFG.shots[n];if(M.key!=='ALL')show('ALL');playing=0;setE(0);for(const k in CFG.open||{}){const on=(q.open||[]).includes(k);swingTo(k,on,1);$('o-open-'+k).setAttribute('aria-pressed',on)}const d=new T.Vector3(...q.d).normalize(),D=need(d,0)*(q.zoom||1),to=new T.Spherical().setFromVector3(d),from=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target));to.radius=D;let dt=to.theta-from.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));mark('#views',n);tween={t:performance.now(),ms:still.matches?1:900,from,to,dt,a:ctl.target.clone(),b:q.at?new T.Vector3(...q.at):c.clone()};dirty=true}
+$('views').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.shot){shot(b.textContent);return}if(b.id==='exv'){playing=0;setE(1);view('3D');mark('#views','Exploded')}else view(b.textContent)};
 const OPT={flat:['No perspective',()=>{setOrtho(!ortho);return ortho}],xray:[CFG.shellLabel||'See-through cover',()=>{xray=!xray;paint();return xray}],hq:['High quality',()=>{hq=!hq;auto=0;ren.setPixelRatio(hq?Math.min(devicePixelRatio,2):1);RT&&(RT.samples=-1,RT.width=0);size();return hq}],tags:['Labels',()=>labels=!labels],turn:['Auto-rotate',()=>ctl.autoRotate=!ctl.autoRotate],fan:[CFG.spinLabel||'Fans spin',()=>spin=!spin],rgb:[CFG.lightLabel||'RGB lights',()=>{lit=!lit;paint();return lit}],lamp:['Adjust light',()=>!($('lights').hidden=!$('lights').hidden)],...Object.fromEntries(Object.entries(CFG.open||{}).map(([k,n])=>['open-'+k,[n,()=>swingTo(k,!(OPEN[k]?.to))]])),clean:['Clean view (H)',()=>{clean(true);return false}]};
-function swingTo(k,on){const o=OPEN[k]||=({v:0,to:0});o.to=+on;const was=o.v;o.v=o.to;if(on)fit();o.v=still.matches?o.to:was;setE(e);return on}
+function swingTo(k,on,quiet){const o=OPEN[k]||=({v:0,to:0});o.to=+on;const was=o.v;o.v=o.to;if(on&&!quiet)fit();o.v=still.matches?o.to:was;setE(e);return on}
 let auto=1;const on0={hq:true,tags:labels,fan:spin,rgb:true};$('opts').innerHTML=Object.entries(OPT).map(([k,o])=>`<button id="o-${k}" aria-pressed="${!!on0[k]}">${o[0]}</button>`).join('');lightPanel();
 $('opts').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',!!OPT[b.id.slice(2)][1]());dirty=true};
 $('bgs').insertAdjacentHTML('beforeend','<button id="roomb" data-k="room" aria-pressed="false">'+(CFG.room||'Room')+'</button>'+BGS.map(([n,h],i)=>`<button data-k="${n}" aria-label="${n} background" title="${n}" aria-pressed="${!i}" style="--c:${h||'var(--stage)'}"></button>`).join(''));
@@ -261,7 +268,7 @@ function sun(){const b=bounds(e),r=b.getSize(v).length()/2;b.getCenter(c);
 let prev=performance.now(),slow=.02,cnt=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1000);prev=t;
  if(tween){const k=Math.min(1,Math.max(0,(t-tween.t)/tween.ms)),s=k*k*(3-2*k),q=tween;ctl.target.lerpVectors(q.a,q.b,s);persp.position.setFromSpherical(new T.Spherical(q.from.radius+(q.to.radius-q.from.radius)*s,q.from.phi+(q.to.phi-q.from.phi)*s,q.from.theta+q.dt*s)).add(ctl.target);if(k===1)tween=null;dirty=true}
- for(const k in OPEN){const o=OPEN[k];if(o.v!==o.to){const d=o.to-o.v,s=dt/1.6;o.v=Math.abs(d)<=s?o.to:o.v+Math.sign(d)*s;for(const a of M.items)if(a.hinge)a.node.quaternion.setFromAxisAngle(a.hinge,a.hang*ss(0,1,swing(a,e)));shade=dirty=true}}
+ for(const k in OPEN){const o=OPEN[k];if(o.v!==o.to){const d=o.to-o.v,s=dt/1.6;o.v=Math.abs(d)<=s?o.to:o.v+Math.sign(d)*s;for(const a of M.items)if(a.open)pose(a);shade=dirty=true}}
  if(playing&&!tween){const n=e+playing*dt/8;if(n>=1||n<=0)playing=0;setE(n)}
  if(spin&&M.fans.length){for(const f of M.fans)f.userData.axis==='x'?f.rotateX(dt*2.6*f.userData.dir):f.rotateZ(-dt*7*f.userData.spin);turn-=dt*7;for(const t of glow)t.rotation=turn;dirty=true}
  ctl.update(dt);pinCheck(t);if(!dirty)return;dirty=false;placeRoom();if(shade){sun();shade=false}
@@ -274,7 +281,7 @@ const NOTES=CFG.notes||{};
 const short=n=>n.replace(/ \d+$/,'');
 function build(root){const key=root.userData.solo,m={key,root,title:root.userData.label,note:NOTES[key]||'',items:[],fans:[]};root.updateMatrixWorld(true);
  const own=(n,it)=>{for(const k of n.children){const u=k.userData;if(it.stop&&u.grp)continue;if(u.part){const p={node:k,name:u.label,note:u.note,on:true,item:it,mesh:[]};k.traverse(q=>{if(q.isMesh)p.mesh.push(q)});for(const q of p.mesh){q.userData.mat=q.material;q.userData.part=p;q.receiveShadow=true}if(u.spin){u.dir=Math.sign(new T.Vector3(1,0,0).applyQuaternion(k.getWorldQuaternion(new T.Quaternion())).x)||1;m.fans.push(k)};it.parts.push(p)}else own(k,it)}};
- const add=(n,o)=>{const it={node:n,parts:[],base:n.position.clone(),pq:n.parent.getWorldQuaternion(new T.Quaternion()),...o};const h=n.userData.hinge;if(h){it.hinge=new T.Vector3(h[0],h[2],-h[1]);it.hang=h[3];it.hwin=n.userData.hwin;it.open=n.userData.open;it.piv=n.getWorldPosition(new T.Vector3())}own(n,it);if(!it.parts.length)return;it.box=new T.Box3();for(const p of it.parts)for(const q of p.mesh)it.box.expandByObject(q);it.short=short(it.name);m.items.push(it)};
+ const add=(n,o)=>{const it={node:n,parts:[],base:n.position.clone(),pq:n.parent.getWorldQuaternion(new T.Quaternion()),...o};const h=n.userData.hinge;if(h){it.hinge=new T.Vector3(h[0],h[2],-h[1]);it.hang=h[3];it.piv=n.getWorldPosition(new T.Vector3())}if(n.userData.open){it.open=n.userData.open;it.hwin=n.userData.hwin;it.slide=n.userData.slide;it.strut=n.userData.strut}own(n,it);if(!it.parts.length)return;it.box=new T.Box3();for(const p of it.parts)for(const q of p.mesh)it.box.expandByObject(q);it.short=short(it.name);m.items.push(it)};
  if(key==='ALL'){for(const a of root.children){const u=a.userData;if(!u.asm)continue;if(u.split)a.traverse(g=>{const w=g.userData;if(w.grp)add(g,{name:w.label,mm:w.pcmove?w.mm:[0,0,0],win:w.win,comp:u.comp,split:1,shell:!!w.shell,ghost:!!w.ghost})});else add(a,{name:u.label,mm:u.mm,win:u.win,comp:u.comp,shell:!!u.shell})}
   m.items.sort((a,b)=>(a.split||0)-(b.split||0)||a.name.localeCompare(b.name,undefined,{numeric:true}))}
  else root.traverse(g=>{const u=g.userData;if(u.grp)add(g,{name:u.label,mm:u.mm,win:u.win,shell:!!u.shell,ghost:!!u.ghost})});
@@ -297,6 +304,6 @@ function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=mo
  for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=1.5}
  for(const m of mats)if(m.userData.glow){m.userData.ei=m.emissiveIntensity;glowM.push(m)}
  for(const k in models){const r=models[k];models[k]=build(r);r.removeFromParent()}
- $('load').remove();const h=location.hash.slice(1).toUpperCase();show(models[h]?h:TABS[0][0]);if(TABS.length<2)$('tabs').hidden=true;if(!CFG.room)$('roomb').remove();addEventListener('hashchange',()=>{const q=location.hash.slice(1).toUpperCase();if(models[q])show(q)});requestAnimationFrame(frame);window.viewer={ren,LT,relight,key,fx:fiM.uniforms,redraw(){dirty=true},setE,view,show,setRoom,get model(){return M}};
+ $('load').remove();const h=location.hash.slice(1).toUpperCase();show(models[h]?h:TABS[0][0]);if(TABS.length<2)$('tabs').hidden=true;if(!CFG.room)$('roomb').remove();addEventListener('hashchange',()=>{const q=location.hash.slice(1).toUpperCase();if(models[q])show(q)});requestAnimationFrame(frame);window.viewer={camera:persp,shot,ren,LT,relight,key,fx:fiM.uniforms,redraw(){dirty=true},setE,view,show,setRoom,get model(){return M}};
 }catch(err){const l=$('load');if(l)l.textContent='The 3D model could not load. This page needs a browser with WebGL turned on.';console.error(err)}
 </script></body></html>

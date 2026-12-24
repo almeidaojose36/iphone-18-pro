@@ -1,13 +1,208 @@
 {
-  "title": "Tesla Cybercab teardown",
-  "slug": "tesla_cybercab",
-  "description": "Interactive 3D teardown of the Tesla Cybercab. Rotate it, open the butterfly doors and hatch, pull it apart with a slider, or open each part on its own.",
-  "tabs": [["ALL", "Assembled"], ["BODY", "Body"], ["DOOR", "Door"], ["HATCH", "Hatch"], ["CABIN", "Cabin and frame"], ["DRIVE", "Drive unit"], ["BATTERY", "Battery"], ["WHEEL", "Wheel"]],
-  "notes": {"BODY": "Painted panels, glass, light bar and bumpers, traced from the photos.", "DOOR": "The left butterfly door. The mechanism behind the lining is illustrative.", "HATCH": "One panel with no rear window. The tail light strip lifts with it.", "CABIN": "Two seats, one screen, no steering wheel and no pedals. The body structure is illustrative.", "DRIVE": "One motor at the front, as the exploded photo shows. The parts inside the motor and inverter are illustrative.", "BATTERY": "Floor battery with a wireless charging pad behind it. The cells and wiring are illustrative.", "WHEEL": "Rear wheel, 766 mm tall. The front wheels are smaller."},
-  "views": {"ALL": [0.72, 0.42, 1], "BODY": [0.72, 0.42, 1], "DOOR": [1, 0.18, 0.55], "HATCH": [0.5, 0.45, -1], "CABIN": [0.72, 0.55, 1], "DRIVE": [0.7, 0.6, 1], "BATTERY": [0.6, 0.7, 1], "WHEEL": [1, 0.25, 0.7]},
-  "explodedViews": {"ALL": [0.95, 0.34, 1], "BODY": [0.95, 0.4, 1], "DOOR": [0.55, 0.3, 1], "HATCH": [0.95, 0.35, -0.8], "CABIN": [0.95, 0.45, 1], "DRIVE": [0.75, 0.5, 1], "BATTERY": [0.75, 0.42, 1], "WHEEL": [0.6, 0.3, 1]},
-  "open": {"doors": "Open doors", "hatch": "Open hatch"},
-  "vehicle": true, "spinOff": true, "spinLabel": "Wheels turn", "lightLabel": "Lights",
-  "floor": true, "metalLight": 1.15, "normalBits": 10, "snap": 256, "ao": 9, "glass": 0.22,
-  "shellLabel": "See-through body"
+ "title": "Tesla Cybercab teardown",
+ "slug": "tesla_cybercab",
+ "description": "Interactive 3D teardown of the Tesla Cybercab. Rotate it, open the doors, hood, hatch and charge port, look underneath, pull it apart with a slider, or open each part on its own.",
+ "tabs": [
+  [
+   "ALL",
+   "Assembled"
+  ],
+  [
+   "BODY",
+   "Body"
+  ],
+  [
+   "DOOR",
+   "Door"
+  ],
+  [
+   "BONNET",
+   "Hood"
+  ],
+  [
+   "HATCH",
+   "Hatch"
+  ],
+  [
+   "CABIN",
+   "Cabin and frame"
+  ],
+  [
+   "DRIVE",
+   "Drive unit"
+  ],
+  [
+   "BATTERY",
+   "Battery"
+  ],
+  [
+   "WHEEL",
+   "Wheel"
+  ]
+ ],
+ "notes": {
+  "BODY": "Painted panels, glass, light bar and bumpers, traced from the photos. The charging socket sits behind the left rear wheel.",
+  "DOOR": "The left butterfly door. The mechanism behind the lining is illustrative.",
+  "HATCH": "One panel with no rear window. The tail light strip lifts with it.",
+  "CABIN": "Two seats, one screen, no steering wheel and no pedals. The body structure is illustrative.",
+  "DRIVE": "One motor at the front, as the exploded photo shows. The parts inside the motor and inverter are illustrative.",
+  "BATTERY": "Floor battery with a round wireless charging pad behind it. The underside follows the photo from below. The cells and wiring are illustrative.",
+  "WHEEL": "Rear wheel, 766 mm tall. The front wheels are smaller.",
+  "BONNET": "Opens from the nose on two gas struts. The ribbed frame follows the open-hood photo."
+ },
+ "views": {
+  "ALL": [
+   0.72,
+   0.42,
+   1
+  ],
+  "BODY": [
+   0.72,
+   0.42,
+   1
+  ],
+  "DOOR": [
+   1,
+   0.18,
+   0.55
+  ],
+  "HATCH": [
+   0.5,
+   0.45,
+   -1
+  ],
+  "CABIN": [
+   0.72,
+   0.55,
+   1
+  ],
+  "DRIVE": [
+   0.7,
+   0.6,
+   1
+  ],
+  "BATTERY": [
+   0.6,
+   0.7,
+   1
+  ],
+  "WHEEL": [
+   1,
+   0.25,
+   0.7
+  ],
+  "BONNET": [
+   0.55,
+   -0.35,
+   1
+  ]
+ },
+ "explodedViews": {
+  "ALL": [
+   0.95,
+   0.34,
+   1
+  ],
+  "BODY": [
+   0.95,
+   0.4,
+   1
+  ],
+  "DOOR": [
+   0.55,
+   0.3,
+   1
+  ],
+  "HATCH": [
+   0.95,
+   0.35,
+   -0.8
+  ],
+  "CABIN": [
+   0.95,
+   0.45,
+   1
+  ],
+  "DRIVE": [
+   0.75,
+   0.5,
+   1
+  ],
+  "BATTERY": [
+   0.75,
+   0.42,
+   1
+  ],
+  "WHEEL": [
+   0.6,
+   0.3,
+   1
+  ],
+  "BONNET": [
+   0.75,
+   0.4,
+   1
+  ]
+ },
+ "open": {
+  "doors": "Open doors",
+  "hatch": "Open hatch",
+  "hood": "Open hood",
+  "port": "Open charge port",
+  "cutaway": "Cut-away side"
+ },
+ "vehicle": true,
+ "spinOff": true,
+ "spinLabel": "Wheels turn",
+ "lightLabel": "Lights",
+ "floor": true,
+ "metalLight": 1.15,
+ "normalBits": 10,
+ "snap": 256,
+ "ao": 9,
+ "glass": 0.22,
+ "shellLabel": "See-through body",
+ "shots": {
+  "Engine bay": {
+   "d": [
+    0.5,
+    0.62,
+    1
+   ],
+   "at": [
+    0,
+    88,
+    112
+   ],
+   "zoom": 0.52,
+   "open": [
+    "hood"
+   ]
+  },
+  "Underside": {
+   "d": [
+    0.62,
+    -0.8,
+    0.42
+   ],
+   "zoom": 0.95
+  },
+  "Charge port": {
+   "d": [
+    0.95,
+    0.52,
+    -0.9
+   ],
+   "at": [
+    55,
+    68,
+    -120
+   ],
+   "zoom": 0.5,
+   "open": [
+    "port",
+    "cutaway"
+   ]
+  }
+ }
 }

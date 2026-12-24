@@ -43,12 +43,9 @@ def edge3(n=140):
     p = HOOD.top(barc); return HOOD.at(p[:, 0], p[:, 1])[0]
 def body():
     c = Comp('BODY', 'Exterior body'); G = c.group
-    G('Hood', (0, -260, 620), .0, .6); G('Front wings', (0, -200, 330), .1, .7); G('Light bar', (0, -900, 260), .0, .7); G('Front bumper', (0, -700, 0), .0, .7); G('Front lip and grille', (0, -780, -330), .05, .75)
+    G('Front wings', (0, -200, 330), .1, .7); G('Light bar', (0, -900, 260), .0, .7); G('Front bumper', (0, -700, 0), .0, .7); G('Front lip and grille', (0, -780, -330), .05, .75)
     G('Windscreen', (0, -330, 1050), .1, .8); G('Roof panel', (0, 80, 1120), .15, .85); G('Side rails', (0, 40, 780), .1, .8); G('Quarter panels', (0, 420, 220), .15, .85); G('Quarter windows', (0, 330, 520), .2, .9); G('Rear bumper', (0, 900, -160), .1, .8); G('Side sills', (0, 0, -420), .0, .7); G('Wheel-arch liners', (0, 0, -160), .2, .9)
-    for g in ('Hood', 'Front wings', 'Front bumper', 'Roof panel', 'Side rails', 'Quarter panels'): c.groups[g]['shell'] = 1
-    # ---- hood
-    s = Sheet(); panel(s, HOOD, S['hood'], 'gold', 16, 'goldin', gap=2.2, cell=(25, 25)); place_sheet(c, 'Hood', 'Hood', s, 'One wide pressing. Two soft ridges run from the light bar to the windscreen.')
-    inn = S['hood'].buffer(-55); holes = unary_union([affinity.translate(rrect(-130, -95, 130, 95, 50, 6), -1330+x, y) for x in (-190, 110) for y in (-450, -160, 160, 450)]); s = Sheet(); panel(s, HOOD, inn.difference(holes), 'body', 9, off=-19, cell=(30, 30)); place_sheet(c, 'Hood', 'Hood inner frame', s, 'Stiffens the skin and folds under impact. '+ILL)
+    for g in ('Front wings', 'Front bumper', 'Roof panel', 'Side rails', 'Quarter panels'): c.groups[g]['shell'] = 1
     pw = HOOD.top(COWL); cowl = sym(ring(pw, HOOD.top([(738, -978)]), [(-1040, HOOD.top([(500, -1040)])[0, 1]), (-1040, 0)])); s = Sheet(); panel(s, HOOD, cowl, 'trimdk', 8, off=-20, cell=(20, 20)); place_sheet(c, 'Windscreen', 'Cowl panel', s, 'Black tray between hood and glass that drains rain and feeds cabin air.')
     b = B()
     for px, py, qx, qy in ((-560, -1085, 60, -1122), (150, -1128, 640, -1035)):
@@ -92,7 +89,8 @@ def body():
     s = Sheet(); panel(s, CABIN, S['roof'], 'gold', 14, 'goldin', gap=2, cell=(24, 24)); place_sheet(c, 'Roof panel', 'Roof panel', s, 'Two pressed ridges stiffen the panel and guide air to the tail.')
     pair(c, 'Side rails', 'Roof rail', lambda a: panel(a, CABIN, S['rail'], 'gold', 16, 'goldin', gap=2, cell=(20, 18)), 'Single pressing from the windscreen base to the hatch.')
     # ---- rear quarters
-    pair(c, 'Quarter panels', 'Rear quarter', lambda a: panel(a, CABIN, S['quarter'], 'gold', 16, 'goldin', gap=2.2, cell=(22, 20)), 'Carries the wide rear shoulder that tapers to the tail.')
+    import extras as X_; qp = S['quarter'].buffer(-2.2, join_style=1)
+    for k, nm in ((1, 'left'), (-1, 'right')): s = Sheet(); panel(s, CABIN, qp.difference(X_.FLAP).difference(X_.KUT) if k > 0 else qp, 'gold', 16, 'goldin', cell=(22, 20)); place_sheet(c, 'Quarter panels', 'Rear quarter, '+nm, s if k > 0 else mirrored(s), 'Carries the wide rear shoulder that tapers to the tail.')
     qi = S['qglass'].buffer(-13, join_style=1)
     pair(c, 'Quarter windows', 'Quarter glass', lambda a: panel(a, CABIN, qi, 'gloss', 5, 'trimdk', off=-1, cell=(20, 20)), 'Fixed dark glass beside the cargo bay.'); pair(c, 'Quarter windows', 'Quarter glass seal', lambda a: panel(a, CABIN, S['qglass'].buffer(-1.5).difference(qi.buffer(1)), 'rubber', 12, cell=(20, 20)), 'Rubber seal.')
     # ---- rear bumper
@@ -116,7 +114,7 @@ def body():
         F = [[i*5+j, i*5+j+1, i*5+j+6, i*5+j+5] for i in range(59) for j in range(4)]; a.add(V, N, F, 'foam'); a.add(np.array(V)-np.array(N)*3, -np.array(N), [f[::-1] for f in F], 'foam')
         o = len(ps); V = [(540, y, z) for y, z in ps]+[(540, yc+(y-yc)*.45, zc+(z-zc)*.45) for y, z in ps]; a.add(V, [(1, 0, 0)]*len(V), [[i, i+1, i+1+o, i+o][::-1] for i in range(o-1)], 'foam'); a.add(V, [(-1, 0, 0)]*len(V), [[i, i+1, i+1+o, i+o] for i in range(o-1)], 'foam')
     pair(c, 'Wheel-arch liners', 'Front liner', lambda a: liner(a, *ARF[:2], 412, -8, 205, HOOD), 'Felt-like liner that keeps spray and noise out.'); pair(c, 'Wheel-arch liners', 'Rear liner', lambda a: liner(a, *ARR[:2], 440, -20, 192, CABIN), 'Felt-like liner that keeps spray and noise out.')
-    return c
+    X_.body_extras(c); return c
 
 HP = (0, 905, 1262)                                              # hatch hinge line
 def hatch():

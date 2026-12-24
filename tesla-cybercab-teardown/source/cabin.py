@@ -1,5 +1,5 @@
 """Black body structure with the cabin, screen, seats and cargo tub. Structure follows the outer surface from the inside; its details are illustrative."""
-from body import *
+from body import *; import extras as X_
 C_ = CABIN
 def pt(G, y, z, d): return tuple(G.at(y, G.b_of(y, z, 2)[0], -d)[0][0])
 def struct(s, G, poly, depth=30, off=-30, m='body', cell=(28, 26), roll=3): return panel(s, G, poly, m, depth, off=off, cell=cell, roll=roll)
@@ -25,9 +25,10 @@ def cabin():
     # ---- side rings, inner quarters
     dr = unary_union([S['door'], S['window']]).buffer(4); archs = unary_union([Polygon(C_.side(arc(*q[:2], q[2]+22, -30, 212, 80))).buffer(0) for q in (ARF, ARR)]); zone = Polygon(C_.side(dense([(-1000, 185), (930, 185), (930, 330), (1000, 1105), (640, 1290), (300, 1322), (0, 1318), (-300, 1240), (-600, 1068), (-840, 905), (-1000, 800), (-1000, 185)]))).buffer(0)
     ring_ = zone.buffer(10).difference(dr.buffer(-58, join_style=1).buffer(-30).buffer(30)).difference(archs); slots = unary_union([Polygon(C_.side(dense(rrect(y, 205, y+110, 262, 24, 4).exterior.coords, 10))) for y in range(-800, 800, 200)])
-    pair(c, 'Body structure', 'Door opening ring', lambda a: struct(a, C_, ring_.difference(slots), 46, -54), 'One closed ring of steel around each door: sill, pillars and roof rail.')
+    left_cut = lambda n, p, d, off, note: [place_sheet(c, 'Body structure', n+w_, s_, note) for w_, s_ in ((', left', struct(Sheet(), C_, p.difference(X_.KUT.buffer(8)), d, off)), (', right', mirrored(struct(Sheet(), C_, p, d, off))))]
+    left_cut('Door opening ring', ring_.difference(slots), 46, -54, 'One closed ring of steel around each door: sill, pillars and roof rail.')
     qh = [Polygon(C_.side(dense(rrect(y0, z0, y1, z1, 36, 5).exterior.coords, 10))) for y0, z0, y1, z1 in ((700, 890, 960, 1010), (1010, 900, 1250, 1010), (1840, 620, 1990, 860), (640, 500, 830, 800))]
-    pair(c, 'Body structure', 'Rear inner quarter', lambda a: struct(a, C_, S['quarter'].buffer(-24).intersection(rect(300, 0, 2022, 3000)).difference(unary_union(qh)).difference(archs), 24, -28), 'Ties the rear wheel arch to the roof. '+ILL)
+    left_cut('Rear inner quarter', S['quarter'].buffer(-24).intersection(rect(300, 0, 2022, 3000)).difference(unary_union(qh)).difference(archs), 24, -28, 'Ties the rear wheel arch to the roof. '+ILL)
     b = B(); [b.prism(circ(0, 0, 1), 0, 0.01, 'body')] if 0 else None
     for y0, r, x0, x1, yc, zc, a0, a1 in ((0, 446, 545, 800, ARR[0], ARR[1], -14, 188),):
         T = np.linspace(a0, a1, 44); sec = [(yc+r*cos(radians(t)), zc+r*sin(radians(t))) for t in T]; sh = Polygon(sec+[(yc+(r+14)*cos(radians(t)), zc+(r+14)*sin(radians(t))) for t in T[::-1]]); b.prism(sh, x0, x1, 'body', 'x')
@@ -48,11 +49,12 @@ def cabin():
         beam(b, (s_*455, -940, 440), (s_*455, -1730, 440), 74, 112, 'body', 12); beam(b, (s_*455, -1726, 440), (s_*462, -1852, 440), 92, 92, 'body2', 10); [beam(b, (s_*455, y, 440), (s_*455, y-12, 440), 104, 104, 'body2', 10) for y in (-1740, -1780, -1820)]
         up_ = [(s_*730, -930, 800), (s_*722, -1130, 800), (s_*706, -1380, 772), (s_*672, -1600, 700), (s_*610, -1760, 590), (s_*540, -1815, 500)]; sweep(b, [tuple(q) for q in spline(up_, 40)], [(-24, -30), (24, -30), (24, 30), (-24, 30)], 'body')
         b.cyl((s_*585, -1325, 690), 104, 112, 'body', 'z', 56, 78); b.cyl((s_*585, -1325, 802), 64, 10, 'body2', 'z', 48); [b.cyl((s_*585+46*cos(a), -1325+46*sin(a), 812), 6, 8, 'steel', 'z', 6) for a in (.5, 2.6, 4.7)]; beam(b, (s_*455, -1325, 470), (s_*560, -1325, 740), 190, 16, 'body', 4); beam(b, (s_*640, -1325, 760), (s_*706, -1380, 772), 120, 14, 'body', 4)
-    beam(b, (-585, -1190, 806), (585, -1190, 806), 46, 26, 'body2', 6); c.part('Front crash structure', 'Front rails, towers and bumper beam', b, 2, 'Crush boxes behind the beam fold up in a crash. '+ILL)
-    b = B(); b.prism(rrect(-420, 236, 420, 560, 8, 3), -1700, -1746, 'dark'); [b.box(-405, 405, -1698, -1748, z, z+3.2, 'alu') for z in np.arange(246, 552, 7.4)]; [b.box(*sorted((s_*404, s_*440)), -1694, -1752, 236, 560, 'trimdk') for s_ in (-1, 1)]; [rod(b, (s_*422, -1752, z), (s_*422, -1790, z), 17, 'trimdk', 24) for s_, z in ((-1, 520), (1, 280))]; c.part('Cooling pack', 'Radiator', b, .8, 'Sheds heat from motor, battery and cabin. '+ILL)
+    c.part('Front crash structure', 'Front rails, towers and bumper beam', b, 2, 'Crush boxes behind the beam fold up in a crash. '+ILL)
+    b = B(); b.prism(rrect(-420, 236, 420, 634, 8, 3), -1700, -1746, 'dark'); [b.box(-405, 405, -1698, -1748, z, z+3.2, 'alu') for z in np.arange(246, 626, 7.4)]; [b.box(*sorted((s_*404, s_*440)), -1694, -1752, 236, 636, 'trimdk') for s_ in (-1, 1)]; [rod(b, (s_*422, -1752, z), (s_*422, -1790, z), 17, 'trimdk', 24) for s_, z in ((-1, 520), (1, 280))]; b.prism(rrect(-420, 634, 420, 648, 5, 3), -1698, -1748, 'alum'); [b.box(x, x+2.4, -1746, -1700, 648, 654, 'alu') for x in np.arange(-410, 411, 10)]; c.part('Cooling pack', 'Radiator', b, .8, 'Sheds heat from motor, battery and cabin. '+ILL)
     b = B(); f = rrect(-420, 236, 420, 560, 18, 4).difference(circ(-205, 398, 146, 72)).difference(circ(205, 398, 146, 72)); b.prism(f, -1640, -1692, 'trimdk'); c.part('Cooling pack', 'Fan shroud', b, 1.5, 'Funnels air through two fans.')
     for i, x in enumerate((-205, 205)):
         b = blades(7, 44, 140, 34, 40, 30, -14, 14, 3, 'trimdk'); b.cyl((0, -18, 0), 46, 36, 'trimdk', 'y', 40); b.v = [(x_+x, y_-1666, z_+398) for x_, y_, z_ in b.v]; ob = c.part('Cooling pack', f'Cooling fan {i+1}', b, 0, 'Pulls air through the radiator.', origin=(x, -1666, 398), recalc=True, smooth=60)
+    X_.tower_caps(c); X_.cable_bay(c)
     # ---- roof frame and headlining
     s = Sheet(); yb = lambda y0, y1, k=8: rect(y0, -float(C_.top([(rex((y0+y1)/2)+k, (y0+y1)/2)])[0, 1]), y1, float(C_.top([(rex((y0+y1)/2)+k, (y0+y1)/2)])[0, 1])); bows = unary_union([yb(-168, -88), yb(340, 410), yb(800, 878)]); struct(s, C_, bows, 22, -20); place_sheet(c, 'Roof frame and headlining', 'Roof bows', s, 'Three cross-members hold the roof up in a roll-over.')
     rl = ring(C_.top(np.c_[rex(np.arange(-930, 880, 12.))-14, np.arange(-930, 880, 12.)]), C_.side(np.c_[cut(TOPG, -820, 880)[:, 0], cut(TOPG, -820, 880)[:, 1]+16][::-1])); pair(c, 'Roof frame and headlining', 'Roof side rail', lambda a: struct(a, C_, rl.buffer(0), 26, -20, cell=(26, 20)), 'High-strength pillar and rail in one piece.')
