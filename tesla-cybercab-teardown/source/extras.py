@@ -87,14 +87,14 @@ def cable_bay(c):
 
 def bay_parts(c):
     """reservoirs, fuse box and their cables around the drive unit"""
-    c.group('Fluids and fuse box', (0, -160, 900), .15, .85); g = 'Fluids and fuse box'; b = B()
+    c.group('Fluids and fuse box', (0, -160, 1330), .15, .85); g = 'Fluids and fuse box'; b = B()
     cushion(b, -556, -392, -1634, -1494, 596, 690, 'coolant', n=4.5); cushion(b, -554, -394, -1632, -1496, 664, 742, 'tankw', n=4.5); b.box(-558, -390, -1566, -1560, 610, 728, 'tankw'); b.cyl((-474, -1564, 738), 34, 10, 'tankw', 'z', 40); b.cyl((-474, -1564, 748), 31, 18, 'dark', 'z', 24); b.cyl((-474, -1564, 766), 14, 5, 'dark', 'z', 20); c.part(g, 'Coolant tank', b, 0, 'See-through tank, so the level is easy to read.', recalc=True)
     c.tube(g, 'Tank hose', bent([(-400, -1530, 700), (-340, -1530, 712), (-330, -1600, 560), (-240, -1640, 500), (-190, -1500, 470)], 50), 13, 'hose', 'Rubber coolant hose.'); c.tube(g, 'Overflow hose', bent([(-474, -1500, 700), (-474, -1420, 740), (-360, -1240, 720), (-330, -1130, 600)], 50), 8, 'hose')
     b = B(); P = spline([(-590, -1610, 470), (-592, -1650, 560), (-566, -1690, 630), (-548, -1690, 700)], 14); sweep(b, P, [(17*cos(a), 17*sin(a)) for a in np.arange(20)*pi/10], 'tankw'); b.cyl((-548, -1690, 696), 25, 8, 'tankw', 'z', 32); b.cyl((-548, -1690, 704), 27, 13, 'capblue', 'z', 32); b.box(-554, -542, -1718, -1712, 704, 717, 'capblue'); c.part(g, 'Washer filler', b, .5, 'Blue cap: windscreen washer fluid.', recalc=True)
     b = B(); cushion(b, 268, 392, -1152, -1070, 716, 776, 'tankw', n=5); b.cyl((330, -1111, 774), 34, 6, 'tankw', 'z', 36); b.cyl((330, -1111, 780), 32, 14, 'dark', 'z', 24); b.cyl((330, -1111, 794), 20, 1.4, 'labely', 'z', 32); b.prism(rrect(286, -1146, 374, -1066, 10, 4), 600, 720, 'alu', 'z'); rod(b, (330, -1066, 650), (330, -960, 650), 58, 'trimdk', 48); c.part(g, 'Brake fluid tank', b, .8, 'Sits on the electric brake unit. '+ILL, recalc=True)
     b = B(); b.prism(rrect(398, -1580, 556, -1432, 12, 5), 580, 690, 'trimdk', 'z'); b.prism(rrect(392, -1586, 562, -1426, 14, 5), 690, 716, 'trimdk', 'z'); [b.box(410, 544, y, y+5, 716, 719, 'trimdk') for y in range(-1566, -1440, 20)]; [b.box(*q, 676, 704, 'dark') for q in ((386, 392, -1520, -1490), (562, 568, -1520, -1490))]; b.prism(rrect(430, -1540, 500, -1500, 4, 3), 719, 720, 'labelw', 'z'); b.box(404, 420, -1430, -1418, 640, 672, 'hv'); c.part(g, 'Fuse box', b, 1.4, 'Low-voltage battery and fuses. '+ILL)
     for i, (y, z) in enumerate(((-1376, 652), (-1342, 652), (-1308, 652))): c.tube(g, f'Orange cable {i+1}', bent([(188, y, z-20), (236, y, z-18), (300+i*18, y-20, z+44), (372+i*16, -1404+i*6, z+20), (404+i*18, -1424+i*4, 610)], 44), 11, 'hv', 'High-voltage cable from the inverter.')
-    b = B(); [b.cyl((186, y, 632), 16, 20, 'hv', 'x', 28) for y in (-1376, -1342, -1308)]; b.prism(rrect(-214, -1432, -150, -1398, 4, 3), 670.5, 671.5, 'labely', 'z'); c.part(g, 'Cable plugs and label', b, .5)
+    b = B(); [b.cyl((186, y, 632), 16, 20, 'hv', 'x', 28) for y in (-1376, -1342, -1308)]; c.part(g, 'Cable plugs', b, .5)
 def tower_caps(c):
     b = B()
     for k in (-1, 1):

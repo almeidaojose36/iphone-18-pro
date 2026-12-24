@@ -8,7 +8,7 @@ def battery():
     b, p = B(), B(); b.prism(rrect(-X+4, Y0+6, X-4, Y1-6, 40, 6), Z-12, Z-6, 'trimdk', 'z'); ph = (Y1-Y0-108-3*30)/4        # underside as photographed: eight ribbed plates in a bolted frame
     for sx in (-1, 1):
         for j in range(4):
-            y0 = Y0+54+j*(ph+30); x0, x1 = sorted((sx*36, sx*(X-54))); p.prism(rrect(x0, y0, x1, y0+ph, 18, 5), Z-18, Z-12, 'plate', 'z'); [p.prism(rrect(x0+34, y, x1-34, y+13, 6, 4), Z-21, Z-18, 'plate', 'z') for y in np.linspace(y0+34, y0+ph-47, 8)]
+            y0 = Y0+54+j*(ph+30); x0, x1 = sorted((sx*36, sx*(X-54))); p.prism(rrect(x0, y0, x1, y0+ph, 18, 5), Z-18, Z-12, 'plate', 'z'); [p.prism(rrect(x0+34, y, x1-34, y+20, 9, 5), Z-23, Z-18, 'plate', 'z') for y in np.linspace(y0+34, y0+ph-47, 7)]
     c.part('Skid plate', 'Ribbed plates', p, 1.2, 'Eight aluminium plates shield the cells from stones and road debris.')
     fr = outline(rrect(-X+4, Y0+6, X-4, Y1-6, 40, 6), 34); b.prism(fr, Z-20, Z-12, 'alu', 'z'); b.box(-13, 13, Y0+40, Y1-40, Z-20, Z-12, 'alu'); [b.box(-X+38, X-38, y-4, y+4, Z-17, Z-12, 'body2') for y in [Y0+54+j*(ph+30)-15 for j in (1, 2, 3)]]
     ln = rrect(-X+21, Y0+23, X-21, Y1-23, 30, 6).exterior; [b.cyl((*ln.interpolate(t, True).coords[0], Z-25), 6, 6, 'steel', 'z', 6) for t in np.arange(52)/52]; [b.cyl((sx*x, Y0+54+j*(ph+30)-15, Z-21), 5, 5, 'steel', 'z', 6) for sx in (-1, 1) for x in (90, 230, 370, 510) for j in (1, 2, 3)]
