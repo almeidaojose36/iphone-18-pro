@@ -2,6 +2,8 @@
 
 Built from the 21 reference images in `references/`, in three levels that fit inside each other: cabinet > drawer > accelerator module.
 
+The matching optical switch cabinet is in `../atlas-950-optical-switch-teardown`.
+
 | File | Use |
 |---|---|
 | `ascend_950dt_preview.html` | Interactive preview. Download it and open it in a browser; it works offline |

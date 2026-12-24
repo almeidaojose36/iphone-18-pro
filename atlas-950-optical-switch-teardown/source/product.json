@@ -1,0 +1,12 @@
+{
+  "title": "Atlas 950 optical switch cabinet teardown",
+  "slug": "atlas_950_optical_switch",
+  "description": "Interactive 3D teardown of the Huawei Atlas 950 optical interconnect switch cabinet: 36 switch trays, fibre trunks, fan modules and power shelves. Rotate it, pull it apart with a slider, or open a single part.",
+  "tabs": [["ALL", "Cabinet"], ["TRAY", "Switch tray"], ["FANS", "Fan module"], ["POWER", "Power shelf"], ["CABINET", "Frame and fibre"]],
+  "notes": {"TRAY": "One of 36 trays. The board follows the exploded photo; the switch chips under the cover are illustrative.", "FANS": "Four of these stand beside the trays.", "POWER": "Two of these sit in the middle of the stack. The inside of the open unit is illustrative.", "CABINET": "The cabinet without its trays: frame, doors, fibre and power inlets."},
+  "views": {"ALL": [0.62, 0.42, 1], "CABINET": [0.62, 0.42, 1], "TRAY": [0.55, 0.6, 1], "FANS": [-0.75, 0.3, 1], "POWER": [0.55, 0.6, 1]},
+  "explodedViews": {"ALL": [0.85, 0.5, 1], "CABINET": [0.85, 0.5, 1], "TRAY": [0.6, 0.5, 1], "FANS": [-0.8, 0.3, 1], "POWER": [0.6, 0.55, 1]},
+  "metalLight": 1.25,
+  "floor": true,
+  "shellLabel": "See-through covers"
+}
