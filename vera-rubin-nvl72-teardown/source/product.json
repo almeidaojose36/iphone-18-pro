@@ -1,0 +1,17 @@
+{
+  "title": "NVIDIA Vera Rubin NVL72 teardown",
+  "slug": "vera_rubin_nvl72",
+  "description": "Interactive 3D teardown of the NVIDIA Vera Rubin NVL72 rack, its compute tray, NVLink switch tray and Rubin GPU module. Rotate each one, pull it apart with a slider, or open a single part.",
+  "tabs": [["ALL", "NVL72 rack"], ["TRAY", "Compute tray"], ["GPU", "Rubin GPU"], ["SWITCH", "Switch tray"], ["RACK", "Frame, power and cooling"]],
+  "notes": {"ALL": "18 compute trays and 9 NVLink switch trays: 72 Rubin GPUs and 36 Vera CPUs that work as one machine.", "TRAY": "Four Rubin GPUs and two Vera CPUs under liquid-cooled plates. The lid appears when you take it apart.", "GPU": "Two processor dies and eight HBM4 memory stacks. The cold plate appears when you take it apart.", "SWITCH": "Links every GPU in the rack to every other. Its board layout is illustrative.", "RACK": "Four power shelves, copper bus bars, coolant pipes and the copper NVLink spine."},
+  "views": {"ALL": [0.62, 0.3, 1], "RACK": [0.55, 0.32, 1], "TRAY": [-0.62, 0.75, 1], "SWITCH": [-0.62, 0.75, 1], "GPU": [-0.5, 0.85, 1]},
+  "explodedViews": {"ALL": [1.05, 0.38, 1], "RACK": [1.05, 0.4, 1], "TRAY": [-0.62, 0.6, 1], "SWITCH": [-0.62, 0.6, 1], "GPU": [-0.75, 0.55, 1]},
+  "open": {"covers": "Remove side covers"},
+  "metalLight": 1.25,
+  "faceUp": ["GPU"],
+  "floor": true,
+  "snap": 256,
+  "normalBits": 10,
+  "lightLabel": "Status lights",
+  "shellLabel": "See-through covers"
+}
