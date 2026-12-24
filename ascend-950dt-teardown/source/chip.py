@@ -13,7 +13,7 @@ SHOW = ('Front frame', 'Memory stacks', 'Input and output dies', 'Compute dies',
 
 def chip():
     c = Comp('CHIP', 'Ascend 950DT module')
-    c.group('Cold plate', (0, -215, -34), .0, .7, ghost=True); c.group('Front frame', (0, -150, -22), .0, .75); c.group('Silicon dies', (0, -96, -14), .1, .85); c.group('Package substrate', (0, -52, -8), .15, .9); G = 'Module circuit board'; c.group(G); K = 'Rear frame'; c.group(K, (0, 74, 14), .1, .9); c.group('Board connectors', (0, 36, 7), .2, 1)
+    c.group('Cold plate', (0, 0, 205), .0, .7, ghost=True, rot=FLAT); c.group('Front frame', (0, 0, 156), .0, .75, rot=FLAT); c.group('Silicon dies', (0, 0, 121), .1, .85, rot=FLAT); c.group('Package substrate', (0, 0, 92), .15, .9, rot=FLAT); G = 'Module circuit board'; c.group(G, (0, 0, 58), .2, .95, rot=FLAT); K = 'Rear frame'; c.group(K, rot=FLAT); c.group('Board connectors', (0, 0, 26), .25, 1, rot=FLAT)
     # ---- front frame
     q = Polygon([(126, 512), (126, 322), (133, 312), (150, 309), (160, 300), (165, 290), (166, 279), (172, 273), (256, 273), (263, 281), (268, 294), (276, 298), (512, 298), (512, 512)]); q = Polygon([(X(x), Z(y)) for x, y in q.exterior.coords]); inn = round_in(mirror4(q.buffer(.02)), .8); f = OUT.difference(inn)
     b = B(); b.prism(f.difference(unary_union([circ(X(x), Z(y), 2.6, 32) for x, y in HOLES])), -6, -.05, 'alu'); c.part('Front frame', 'Front frame', b, .45, 'Machined aluminium. It keeps the board flat and sets the height the cold plate rests at.')
@@ -22,9 +22,9 @@ def chip():
     D = 'Silicon dies'; b = B(); [b.prism(R(x0, y0, x1, y1), TOP-1, TOP, 'hbm') for x0, y0, x1, y1 in HBM]; c.part(D, 'Memory stacks', b, .1, 'High-bandwidth memory. Eight stacks sit millimetres from the processor, which is why it is so fast.')
     b = B(); [b.prism(R(*p), TOP-1, TOP, 'die') for p in IO]; c.part(D, 'Input and output dies', b, .08, 'Handle the links to the other chips in the system. Role inferred from their position.')
     b = B(); [b.prism(R(*p), TOP-1, TOP, 'die2') for p in CORE]; c.part(D, 'Compute dies', b, .06, 'Two halves of the processor side by side, joined to work as one.')
-    b = B(); g = unary_union([R(x0-4.5, y0-4.5, x1+4.5, y1+4.5, 5) for x0, y0, x1, y1 in HBM+IO+[(402, 433, 622, 591)]]).difference(unary_union([R(*p).buffer(.02) for p in HBM+IO+[(402, 433, 622, 591)]])); b.prism(g, TOP-.72, TOP, 'fillet'); c.part(D, 'Underfill', b, .3, 'Resin that locks each die to the substrate.', seg=1)
+    b = B(); g = unary_union([R(x0-4.5, y0-4.5, x1+4.5, y1+4.5, 5) for x0, y0, x1, y1 in HBM+IO+[(402, 433, 622, 591)]]).difference(unary_union([R(*p).buffer(.02) for p in HBM+IO+[(402, 433, 622, 591)]])); b.prism(g, TOP-.8, TOP, 'fillet'); c.part(D, 'Underfill', b, .55, 'Resin that locks each die to the substrate.', seg=3)
     # ---- substrate
-    P = 'Package substrate'; box = (X(293), Z(717), X(731), Z(307)); TEAL = dict(base=(14, 66, 58), pour=(18, 82, 71), tr=(28, 106, 92), via=(56, 116, 96), silk=(18, 84, 73))
+    P = 'Package substrate'; box = (X(293), Z(717), X(731), Z(307)); TEAL = dict(base=(14, 50, 44), pour=(17, 60, 52), tr=(20, 70, 61), via=(40, 80, 68), silk=(18, 62, 54))
     bus = [([(X(x), Z(y0)), (X(x), Z(y1))], 26, .42) for x in (397, 474, 551, 628) for y0, y1 in ((400, 445), (580, 625))]+[([(X(x0), Z(512)), (X(x1), Z(512))], 34, .42) for x0, x1 in ((380, 412), (612, 645))]
     im = art(*box, TEAL, 5, 14, bus, [], [], 90, 0); d = ImageDraw.Draw(im); w = lambda x, z: ((x-box[0])*14, (box[3]-z)*14)
     for x0, y0, x1, y1 in HBM+IO+CORE:                      # gold landing pads, seen once the dies lift off
@@ -69,7 +69,7 @@ def chip():
     for sx in (-1, 1):
         x = lambda p: X(512+sx*(512-p)); dx = lambda p: sx*p*S*-1
         for y in rows:
-            L.prism(rrect(x(197)-4.1, Z(y)-4., x(197)+4.1, Z(y)+4., .4, 2), -3.7, -.25, 'chip'); [L.box(*sorted((x(197)+t*4.1, x(197)+t*4.75)), -2.4, 0, Z(y)-2.4, Z(y)+2.4, 'solder') for t in (-1, 1)]
+            L.prism(rrect(x(197)-4.1, Z(y)-4., x(197)+4.1, Z(y)+4., .9, 3), -3.7, -.25, 'choke'); [L.box(*sorted((x(197)+t*4.1, x(197)+t*4.75)), -2.4, 0, Z(y)-2.4, Z(y)+2.4, 'solder') for t in (-1, 1)]
             k.box(x(158.5)-2.5, x(158.5)+2.5, -.9, 0, Z(y)-2.6, Z(y)+2.6, 'chip'); leads(k, x(158.5)-2.5, x(158.5)+2.5, Z(y)-2.6, Z(y)+2.6, 0, .8, .45); Q.append((x(158.5)-2.2, x(158.5)+2.2, Z(y)-2.2, Z(y)+2.2, -.93, -1, 1))
             smd(k, x(138), Z(y+17), .5, .95, -.8, 0, 'ceramic'); smd(k, x(151), Z(y+24), 1, .6, -.8, 0, 'ceramic'); smd(k, x(166), Z(y+21), .55, 1.2, -.9, 0, 'ceramic'); [smd(k, x(138.5), Z(y-12+i*4), .42, .22, -.35, 0, 'chip') for i in range(6)]
         for i in range(13):
@@ -81,7 +81,7 @@ def chip():
             for j in range(3): smd(k, x(202+i*5), Z(285+j*4-6), .42, .22, -.35, 0, 'chip'); smd(k, x(213+i*5), Z(321+j*4), .42, .22, -.35, 0, 'chip'); smd(k, x(195+i*7), Z(707+j*5), .5, .3, -.4, 0, 'ceramic')
         for i in range(2):
             for y in (494, 502, 516, 524): smd(k, x(267+i*5), Z(y), .4, .6, -.5, 0, 'ceramic')
-    c.part(G, 'Power inductors', L, .18, 'Sixteen coils in moulded blocks. They turn chopped power into the smooth low voltage the silicon needs.'); c.part(G, 'Large ceramic capacitors', C, 0, 'Four columns of capacitors hold a reserve of charge next to the package.'); c.part(G, 'Power stages and small parts', k, 0, 'Fast electronic switches, their controllers and hundreds of tiny support parts.'); marks(c, G, 'Chip markings', Q, 'Example markings.')
+    c.part(G, 'Power inductors', L, .32, 'Sixteen coils in moulded blocks. They turn chopped power into the smooth low voltage the silicon needs.'); c.part(G, 'Large ceramic capacitors', C, 0, 'Four columns of capacitors hold a reserve of charge next to the package.'); c.part(G, 'Power stages and small parts', k, 0, 'Fast electronic switches, their controllers and hundreds of tiny support parts.'); marks(c, G, 'Chip markings', Q, 'Example markings.')
     # ---- rear of the board
     b, Q2 = B(), []
     for i in range(13):

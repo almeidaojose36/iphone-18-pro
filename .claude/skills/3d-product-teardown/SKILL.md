@@ -54,6 +54,13 @@ For a part the assembled photos leave out but the exploded photo shows (a cold p
 
 In Blender: set `group['shell'] = 1` for covers the see-through button should fade, `ob['spin'] = 1` (or `-1`) for parts that turn, and put "light" in a material's name to make it glow and follow the RGB switch.
 
+**Photographic look** (worked example: `ascend-950dt-teardown/source/common.py` on the `Huawei-Ascend-950DT` branch). Flat colours, chrome-white metal and even light are what make a model look like CG:
+- Give metals and moulded parts grain: `mat(..., ntex=normal_img(name, grain('brush'), .05), rtex=rough_img(...), uv=boxuv(mm))`. Kinds: `brush`, `powder`, `cast`, `smudge`. Keep it faint.
+- Mute the colours: steel near 195 with roughness .23, anodised blue near (32, 78, 122), dark green boards with tracks barely lighter than the base.
+- Place small capacitors in ordered rows around chips and sockets, never scattered at random.
+- Stills: a floor object with `ob['floor'] = 1` as shadow catcher, a tilted overhead softbox, a long lens instead of orthographic cameras, AgX. Lights with `ob['under'] = 1` are used only for views from below.
+- `product.json`: `"floor": true` adds a contact shadow, an overhead reflection and a studio backdrop to the page. `"faceUp": ["KEY"]` is for products lying on their back, so Front looks down on the face.
+
 ## More
 
 - `references/detail-playbook.md`: recipes with numbers, and the function reference.

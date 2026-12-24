@@ -18,6 +18,8 @@ Textures are packed inside the files.
 - **Animation:** `explode` is keyframed over frames 1-240, apart by 120 and back together by 230. Delete those keys to drive it yourself.
 - **Copies are linked:** the eight modules in the drawer and the eight drawers in the cabinet share meshes, so one edit changes every copy.
 - **Appear only when exploded:** the module's cold plate and the cabinet's rear doors, because the assembled photos do not show them.
+- **Studio:** each scene has its own softboxes, a floor that only shows the contact shadow, and a grey backdrop. The module lies face up, so its `Front` camera looks straight down. The two `Under` lights are off; for views from below, turn them on and hide the floor.
+- **Surfaces:** metals and plastics use grain and roughness maps, packed in the file. Change them in the material's image nodes.
 - **Cameras:** `CAM Front`, `Back`, `Left`, `Right`, `Top`, `Three-quarter` and `Exploded` in every scene.
 
 ## Sizes
@@ -36,7 +38,7 @@ No official dimensions were found, so sizes are estimates taken from the photo p
 - **Drawer rear:** the right side view puts couplings and handle at opposite ends, the left view puts them together. Couplings are at both ends, as in the front and back views.
 
 ## Illustrative
-Everything the images do not show: main board layout, CPUs and memory sticks, pipe routing inside the drawer, hose routing at the back, board tracks, small parts, solder ball count and chip markings. The roles given to the smaller dies are inferred from their position.
+Everything the images do not show: main board layout, CPUs and memory sticks, link switch heatsinks, cable headers, pipe routing inside the drawer, hose routing at the back, board tracks, small parts, solder ball count and chip markings. The roles given to the smaller dies are inferred from their position.
 
 ## Left out
 Logos (none appear in the references), network and fibre cables, and a drawer cable harness. Drawers 2 to 8 in the full cabinet are closed shells without internals; the drawer scene has all of them.

@@ -78,8 +78,11 @@ const $=i=>document.getElementById(i),stage=$('stage'),still=matchMedia('(prefer
 try{
 const T=THREE3D;
 const CFG=__CFG__,TABS=CFG.tabs;
+if(CFG.floor)document.documentElement.style.setProperty('--stage','radial-gradient(circle at 50% 46%,light-dark(#bab8b4,#515154),light-dark(#8b8b8e,#1c1c1e) 78%)');
 const BGS=[['Studio',''],['White','#ffffff'],['Black','#000000'],['Green screen','#00b140']];
 const VIEWS={'3D':[-.75,.5,1],Front:[0,.06,1],Back:[0,0,-1],Left:[-1,0,0],Right:[1,0,0],Top:[0,1,.00001],Bottom:[0,-1,.00001]};
+// "faceUp": products that lie on their back, so their front is seen from above
+const UPV={Front:[0,1,.00001],Back:[0,-1,.00001],Top:[0,0,-1],Bottom:[0,.06,1]},faceUp=k=>(CFG.faceUp||[]).includes(k);
 const D3=CFG.views||{};
 const X3=CFG.explodedViews||{};const HELP='Drag to rotate, scroll or pinch to zoom, right-drag to move. Click a part to see what it does.';
 
@@ -90,7 +93,7 @@ const scene=new T.Scene(),persp=new T.PerspectiveCamera(28,1,.5,3000),flat=new T
 const pm=new T.PMREMGenerator(ren);
 function softboxes(base,list){const q=new T.Scene(),bm=new T.Mesh(new T.SphereGeometry(30,24,16),new T.ShaderMaterial({side:T.BackSide,uniforms:{a:{value:new T.Color(...base[0])},b:{value:new T.Color(...base[1])}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;uniform vec3 a,b;void main(){gl_FragColor=vec4(mix(a,b,smoothstep(-.6,.9,normalize(p).y)),1.);}'}));q.add(bm);
  for(const [w,h,x,y,z,c,i] of list){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);q.add(m)}return pm.fromScene(q,.012).texture}
-const ENV={studio:softboxes([[.42,.43,.46],[1.05,1.07,1.12]],[[13,8,-9,9,13,'#fff',5],[3.2,16,15,3,8,'#fff',6],[3,15,-15,2,-4,'#fff',5],[12,3,2,17,-3,'#fff',5],[9,12,7,6,-16,'#eef3ff',3],[1.2,14,5,1,18,'#fff',4],[22,11,-3,4,20,'#fff',1.15],[20,3,0,-13,9,'#fff',.8]]),
+const ENV={studio:softboxes([[.42,.43,.46],[1.05,1.07,1.12]],[[13,8,-9,9,13,'#fff',5],[3.2,16,15,3,8,'#fff',6],[3,15,-15,2,-4,'#fff',5],[12,3,2,17,-3,'#fff',5],[9,12,7,6,-16,'#eef3ff',3],[1.2,14,5,1,18,'#fff',4],[22,11,-3,4,20,'#fff',1.15],[20,3,0,-13,9,'#fff',.8],...(CFG.floor?[[24,11,-7,12,-21,'#fff',2.1],[12,9,-9,24,-7,'#fff',2.4]]:[])]),
  room:softboxes([[.21,.19,.28],[.8,.77,.98]],[[17,12,-3,9,15,'#fff6fb',7],[12,8,9,2,16,'#f4f2ff',3.4],[2.4,16,17,3,1,'#6aa0ff',7],[2.4,16,-17,2,0,'#ff62d0',6],[26,2,0,9,-17,'#b070ff',7],[14,8,3,1,-17,'#5a6cff',2.2],[1,12,6,2,18,'#fff',4],[22,11,-3,4,20,'#efe6ff',1.25],[20,3,0,-13,9,'#8a70d0',.6]])};
 const rig=new T.Group();scene.add(rig);
 const key=new T.DirectionalLight(0xffffff,1.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.05;key.shadow.radius=4;scene.add(key,key.target);
@@ -119,11 +122,18 @@ vec3 tone(vec3 c){float s=.76,D=.15,x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.
 vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
 void main(){vec4 c=texture2D(t,u);vec3 g=texture2D(b,u).rgb*bl;float A=clamp(c.a,0.,1.);vec3 h=c.rgb/max(A,.001);float m=max(h.r,max(h.g,h.b));h*=mix(1.,mix(texture2D(a,u).r,1.,smoothstep(1.2,2.4,m)),ao);
  vec3 o=srgb(tone((h+g)*ex))*A;vec3 k=srgb(g*ex)*(1.-A)*halo;float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;gl_FragColor=vec4(o+k+n/300.*A,max(A,max(k.r,max(k.g,k.b))));}`,{blending:T.NoBlending});
+// product.json "floor": a soft contact shadow under the product. The model is drawn from below into a small height map, blurred, and shown on a plane
+const FL=CFG.floor?(()=>{const n=512,mk=()=>new T.WebGLRenderTarget(n,n,{type:T.HalfFloatType}),a=mk(),b=mk(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1),dm=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{h:{value:1}},vertexShader:'varying float d;void main(){vec4 q=modelViewMatrix*vec4(position,1.);d=-q.z;gl_Position=projectionMatrix*q;}',fragmentShader:'varying float d;uniform float h;void main(){gl_FragColor=vec4(exp(-d/h*3.2),0.,0.,1.);}'});
+ const bl=sm({t:null,s:V2()},'uniform sampler2D t;uniform vec2 s;void main(){float c=0.,w=0.;for(int i=-12;i<13;i++){float k=exp(-float(i*i)/60.);c+=texture2D(t,u+s*float(i)).r*k;w+=k;}gl_FragColor=vec4(c/w,0.,0.,1.);}');
+ const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:a.texture},o:{value:.8}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D t;uniform float o;void main(){vec2 e=smoothstep(vec2(0.),vec2(.12),min(u,1.-u));gl_FragColor=vec4(0.,0.,0.,min(.86,texture2D(t,vec2(u.x,1.-u.y)).r*1.25*o)*e.x*e.y);}'}));m.rotation.x=-Math.PI/2;m.renderOrder=-1;scene.add(m);
+ return{m,shoot(){m.visible=!inRoom;if(inRoom)return;const q=bounds(e),z=q.getSize(v).clone(),r=Math.max(z.x,z.z)*.5+Math.min(z.length()*.28,Math.max(z.x,z.z)*.4),y=q.min.y;q.getCenter(v);cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=0;cam.far=z.y+1;cam.position.set(v.x,y-.01,v.z);cam.up.set(0,0,1);cam.lookAt(v.x,y+1,v.z);cam.updateProjectionMatrix();dm.uniforms.h.value=Math.max(z.x,z.z)*.42;
+  m.position.set(v.x,y-.004*r,v.z);m.scale.set(-2*r,2*r,1);m.material.side=T.DoubleSide;m.visible=false;const bg=scene.environment,om=scene.overrideMaterial,ca=ren.getClearAlpha();scene.environment=null;scene.overrideMaterial=dm;const su=ren.shadowMap.needsUpdate;ren.shadowMap.needsUpdate=false;ren.setClearColor(0,1);ren.setRenderTarget(a);ren.render(scene,cam);scene.overrideMaterial=om;scene.environment=bg;ren.setClearColor(0,ca);
+  for(const k of [1.1,2.2]){bl.uniforms.t.value=a.texture;bl.uniforms.s.value.set(k/n,0);pass(bl,b);bl.uniforms.t.value=b.texture;bl.uniforms.s.value.set(0,k/n);pass(bl,a)}m.visible=true;ren.shadowMap.needsUpdate=su},see(cam){m.visible=!inRoom&&cam.position.y>m.position.y}}})():null;
 let RT=null,AO=[],BL=[],hq=true;
 function targets(){const s=ren.getDrawingBufferSize(V2()),w=s.x,h=s.y;if(RT&&RT.width===w&&RT.height===h&&RT.samples===(hq?4:2))return;for(const q of [RT,...AO,...BL])q&&q.dispose();if(RT)RT.depthTexture.dispose();
  RT=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:hq?4:2,depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)});const k=hq?1:2;AO=[0,1].map(()=>new T.WebGLRenderTarget(Math.ceil(w/k),Math.ceil(h/k)));BL=[];for(let i=1;i<7;i++)BL.push(new T.WebGLRenderTarget(Math.max(2,w>>i),Math.max(2,h>>i),{type:T.HalfFloatType}))}
 function pass(m,to,clear=true){quad.material=m;ren.setRenderTarget(to);ren.autoClear=clear;ren.render(qs,qc);ren.autoClear=true}
-function draw(cam){targets();ren.setRenderTarget(RT);ren.render(scene,cam);
+function draw(cam){targets();FL&&FL.see(cam);ren.setRenderTarget(RT);ren.render(scene,cam);
  let q=aoM.uniforms;q.d.value=RT.depthTexture;q.pi.value.copy(cam.projectionMatrixInverse);q.p.value.copy(cam.projectionMatrix);q.px.value.set(1/AO[0].width,1/AO[0].height);q.rad.value=Math.min(2.2,persp.position.distanceTo(ctl.target)*.02);pass(aoM,AO[0]);q=blM.uniforms;q.t.value=AO[0].texture;q.d.value=RT.depthTexture;q.px.value.copy(aoM.uniforms.px.value);pass(blM,AO[1]);
  brM.uniforms.t.value=RT.texture;pass(brM,BL[0]);for(let i=1;i<6;i++){dnM.uniforms.t.value=BL[i-1].texture;dnM.uniforms.px.value.set(1/BL[i-1].width,1/BL[i-1].height);pass(dnM,BL[i])}for(let i=5;i>0;i--){upM.uniforms.t.value=BL[i].texture;upM.uniforms.px.value.set(1/BL[i].width,1/BL[i].height);pass(upM,BL[i-1],false)}
  q=fiM.uniforms;q.t.value=RT.texture;q.a.value=AO[1].texture;q.b.value=BL[0].texture;pass(fiM,null)}
@@ -177,7 +187,7 @@ function readout(){$('explode').value=e;const mv=M.items.filter(a=>e>a.win[0]+.0
  $('step').textContent=e<.003?'Assembled':e>.99?'Fully exploded':mv.length?'Moving: '+[...new Set(mv)].slice(0,3).join(', '):Math.round(e*100)+'%';
  $('play').textContent=playing?'Pause':e>.99?'Put it back':'Take it apart'}
 const mark=(q,n)=>document.querySelectorAll(q+' button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k||b.textContent)===n));
-function view(n,now){const d=new T.Vector3(...(n==='3D'&&(e>.5&&X3[M.key]||D3[M.key])||VIEWS[n])).normalize();if(inRoom){if(n==='3D')d.set(-1.43,.2764,1).normalize();else if(Math.abs(d.y)<.1){d.y=.1584;d.normalize()}else d.set(0,1,.0699).normalize()}   /* the photo's own camera height */const D=need(d,e),to=new T.Spherical().setFromVector3(d),from=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target));
+function view(n,now){const d=new T.Vector3(...(n==='3D'&&(e>.5&&X3[M.key]||D3[M.key])||(faceUp(M.key)&&UPV[n])||VIEWS[n])).normalize();if(inRoom){if(n==='3D')d.set(-1.43,.2764,1).normalize();else if(Math.abs(d.y)<.1){d.y=.1584;d.normalize()}else d.set(0,1,.0699).normalize()}   /* the photo's own camera height */const D=need(d,e),to=new T.Spherical().setFromVector3(d),from=new T.Spherical().setFromVector3(persp.position.clone().sub(ctl.target));
  to.radius=D;let dt=to.theta-from.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));mark('#views',n);tween={t:performance.now(),ms:now||still.matches?1:650,from,to,dt,a:ctl.target.clone(),b:c.clone()};dirty=true}
 function setOrtho(o){ortho=o;$('o-flat').setAttribute('aria-pressed',o);dirty=true}
 
@@ -241,7 +251,7 @@ function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
 const ro=new ResizeObserver(size);ro.observe(stage);
 function sun(){const b=bounds(e),r=b.getSize(v).length()/2;b.getCenter(c);
  sheenRig.position.copy(c);const q=Math.max(1,r/20);for(const l of sheen){const [w,h,x,y,z]=l.dim;l.width=w*q;l.height=h*q;l.position.set(x*q,y*q,z*q)}   // softboxes stay outside big products
- key.target.position.copy(c);key.position.copy(c).add(new T.Vector3(-.75,1.05,.95).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,az+LT.dir*Math.PI/180).multiplyScalar(r*2.2));const s=key.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=r*.5;s.far=r*4;s.updateProjectionMatrix();key.target.updateMatrixWorld();ren.shadowMap.needsUpdate=true}
+ key.target.position.copy(c);key.position.copy(c).add(new T.Vector3(-.75,1.05,.95).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,az+LT.dir*Math.PI/180).multiplyScalar(r*2.2));const s=key.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=r*.5;s.far=r*4;s.updateProjectionMatrix();key.target.updateMatrixWorld();ren.shadowMap.needsUpdate=true;FL&&FL.shoot()}
 let prev=performance.now(),slow=.02,cnt=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1000);prev=t;
  if(tween){const k=Math.min(1,Math.max(0,(t-tween.t)/tween.ms)),s=k*k*(3-2*k),q=tween;ctl.target.lerpVectors(q.a,q.b,s);persp.position.setFromSpherical(new T.Spherical(q.from.radius+(q.to.radius-q.from.radius)*s,q.from.phi+(q.to.phi-q.from.phi)*s,q.from.theta+q.dt*s)).add(ctl.target);if(k===1)tween=null;dirty=true}
@@ -276,6 +286,8 @@ function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=mo
   if(/blade/i.test(n)){m.transparent=false;m.opacity=1;m.depthWrite=true;m.emissiveIntensity=.62;for(const t of [m.map,m.emissiveMap])if(t){t.center.set(.5,.5);glow.add(t)}}   // the light stays put while the blades turn
   if(/filter mesh/i.test(n)){m.transparent=true;m.alphaTest=0;m.depthWrite=false;m.side=T.DoubleSide}
   if(/^Tempered glass/i.test(n)){m.transparent=true;m.opacity=.05;m.color.set(0x000000);m.roughness=0;m.metalness=0;m.depthWrite=false;m.side=T.FrontSide;m.envMapIntensity=.5;m.blending=T.CustomBlending;m.blendSrc=T.OneFactor;m.blendDst=T.OneMinusSrcAlphaFactor;m.blendSrcAlpha=T.OneFactor;m.blendDstAlpha=T.OneMinusSrcAlphaFactor}}
+ // faces edge-on to the camera get rounded depths and would sparkle through whatever is in front: push steep faces back by one pixel's worth of depth
+ for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=1.5}
  for(const m of mats)if(m.userData.glow){m.userData.ei=m.emissiveIntensity;glowM.push(m)}
  for(const k in models){const r=models[k];models[k]=build(r);r.removeFromParent()}
  $('load').remove();const h=location.hash.slice(1).toUpperCase();show(models[h]?h:TABS[0][0]);if(TABS.length<2)$('tabs').hidden=true;if(!CFG.room)$('roomb').remove();addEventListener('hashchange',()=>{const q=location.hash.slice(1).toUpperCase();if(models[q])show(q)});requestAnimationFrame(frame);window.viewer={ren,LT,relight,key,fx:fiM.uniforms,redraw(){dirty=true},setE,view,show,setRoom,get model(){return M}};

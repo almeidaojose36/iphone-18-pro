@@ -21,7 +21,7 @@ def door(c, g, sy, lights_on):
     for x in (-(W-52), W-52):
         for z in (Z(145), Z(385), Z(630), Z(870)): b.cyl((x+(-7 if x < 0 else 7), sy*(D-11), z-30), 7, 60, 'black_metal', 'z', 20); b.cyl((x+(-7 if x < 0 else 7), sy*(D-11), z-34), 4, 68, 'steel', 'z', 16)
     c.part(g, 'Hinges', b, 0, 'Lift-off hinges.')
-    if lights_on: b = B(); [b.prism(rrect(X(p)-5, Z(908), X(p)+5, Z(106), 3), y1-7, y1+1.2, 'cyan') for p in (367, 657)]; c.part(g, 'Strip lights', b, 0, 'Show at a glance that the cabinet is running.')
+    if lights_on: b = B(); [b.prism(rrect(X(p)-6.5, Z(908), X(p)+6.5, Z(106), 3), y1-7, y1+2.6, 'cyan') for p in (367, 657)]; c.part(g, 'Strip lights', b, 0, 'Show at a glance that the cabinet is running.')
     if lights_on: b = B(); [b.box(X(p)-8, X(p)+8, y1-sy*-4, y1+16, Z(912), Z(102), 'black_metal') for p in (367, 657)]; c.part(g, 'Light channels', b, .5)
 
 def cabinet():
