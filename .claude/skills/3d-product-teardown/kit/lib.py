@@ -52,13 +52,25 @@ IMG = {}
 def img(name, im, noncolor=False):
     if name in IMG: return IMG[name]
     if not isinstance(im, Image.Image): im = Image.fromarray(np.clip(im, 0, 255).astype('uint8'))
-    p = os.path.join(TMP, name+'.png'); im.save(p); i = bpy.data.images.load(p); i.name = name
+    p = os.path.join(TMP, name+('.jpg' if noncolor else '.png')); im.save(p, **({'quality': 88} if noncolor else {})); i = bpy.data.images.load(p); i.name = name
     if noncolor: i.colorspace_settings.name = 'Non-Color'
     i.pack(); IMG[name] = i; return i
 def brushed(base, amp, seed=3):
     n = np.random.default_rng(seed).random((512, 512)); f = np.fft.rfft(n, axis=1)
     f *= np.exp(-(np.arange(f.shape[1])/6.)**2); n = np.fft.irfft(f, 512, axis=1); n = (n-n.mean())/n.std()
     return np.clip((1+n*amp)[..., None]*np.array(base), 0, 255)
+def grain(kind='brush', seed=3, n=512):
+    """tiling height field, about -2..2. brush: long scratches, powder: orange peel of a sprayed coat, cast: coarse moulded skin, smudge: soft patches"""
+    r = np.random.default_rng(seed).normal(size=(n, n)); fx, fy = np.meshgrid(np.fft.fftfreq(n)*n, np.fft.fftfreq(n)*n)
+    k = {'brush': np.exp(-(fx/2.6)**2)*np.exp(-(fy/190)**2), 'powder': np.exp(-((np.hypot(fx, fy)-58)/34)**2), 'cast': np.exp(-(np.hypot(fx, fy)/120)**2), 'smudge': np.exp(-(np.hypot(fx, fy)/5)**2)*(np.hypot(fx, fy) > .5)}[kind]
+    h = np.fft.ifft2(np.fft.fft2(r)*k).real; return h/h.std()
+def normal_img(name, h, s):
+    """normal map of a tiling height field; s is the steepness"""
+    dx, dy = (np.roll(h, -1, 1)-np.roll(h, 1, 1))*s, (np.roll(h, -1, 0)-np.roll(h, 1, 0))*s; q = np.sqrt(dx*dx+dy*dy+1)
+    return img(name, np.dstack([-dx/q, dy/q, 1/q])*127.5+127.5, True)
+def rough_img(name, rough, metal, h, amp):
+    """roughness (green) and metalness (blue) in one map, the layout glTF uses"""
+    return img(name, np.dstack([np.full_like(h, 255), np.clip(rough*(1+h*amp), .03, 1)*255, np.full_like(h, metal*255)]), True)
 def infinity(name, shape, W, H, inv=False, layers=9, lw=9, shrink=.03, ring=None):
     """Infinity-mirror look: nested glowing outlines that fade into black. shape(k) -> polygon points 0..1 at depth k"""
     x = np.linspace(0, 1, W)[None].repeat(H, 0); y = np.linspace(0, 1, H)[:, None].repeat(W, 1)
@@ -74,7 +86,7 @@ def infinity(name, shape, W, H, inv=False, layers=9, lw=9, shrink=.03, ring=None
 # ---------------------------------------------------------------- materials.  UVF[name] maps a point+normal (mm) to UV
 M, UVF = {}, {}
 def lin(c): return [((v/255)/12.92 if v/255 <= .04045 else ((v/255+.055)/1.055)**2.4) for v in c]
-def mat(key, name, col, metal=0., rough=.5, coat=0., emit=0., tex=None, etex=None, alpha=1., cut=False, uv=None):
+def mat(key, name, col, metal=0., rough=.5, coat=0., emit=0., tex=None, etex=None, alpha=1., cut=False, uv=None, ntex=None, nstr=1., rtex=None):
     m = bpy.data.materials.new(name); nt = m.node_tree
     if nt is None: m.use_nodes = True; nt = m.node_tree
     b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
@@ -90,6 +102,10 @@ def mat(key, name, col, metal=0., rough=.5, coat=0., emit=0., tex=None, etex=Non
     if tex:
         n = T(tex, 300); nt.links.new(n.outputs[0], I['Base Color'])
         if cut: nt.links.new(n.outputs[1], I['Alpha'])
+    if ntex:
+        n_ = T(ntex, -350); q = nt.nodes.new('ShaderNodeNormalMap'); q.location = (-200, -350); q.inputs['Strength'].default_value = nstr; nt.links.new(n_.outputs[0], q.inputs['Color']); nt.links.new(q.outputs[0], I['Normal'])
+    if rtex:
+        n_ = T(rtex, -650); q = nt.nodes.new('ShaderNodeSeparateColor'); q.location = (-200, -650); nt.links.new(n_.outputs[0], q.inputs[0]); nt.links.new(q.outputs[1], I['Roughness']); nt.links.new(q.outputs[2], I['Metallic'])
     if key == 'sleeve':                                   # tile the braid along the hose
         co, mp = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (40, 4, 1); nt.links.new(co.outputs['UV'], mp.inputs[0]); nt.links.new(mp.outputs[0], n.inputs[0])
     if etex: nt.links.new((n if tex is etex else T(etex, -50)).outputs[0], I['Emission Color'])
@@ -204,8 +220,10 @@ class Comp:
         s.key, s.title = key, title; s.scene = bpy.data.scenes.new(title); setup_scene(s.scene)
         s.col = bpy.data.collections.new(title); s.scene.collection.children.link(s.col); s.groups, s.objs = {}, []
         s.ctrl = control(s.col, 'EXPLODE_CONTROL '+title, ['explode']); s.root = empty('ROOT '+title, s.col); s.root['solo'] = key; s.root['label'] = title
-    def group(s, name, off=(0, 0, 0), t0=0., t1=1., parent=None):
+    def group(s, name, off=(0, 0, 0), t0=0., t1=1., parent=None, ghost=False, rot=None):
         e = empty(f'{s.key} | {name}', s.col, 1.2); e.parent = parent or s.root; e['mm'] = [float(v) for v in off]; e['win'] = [t0, t1]; e['label'] = name; e['grp'] = 1
+        if ghost: e['ghost'] = 1                            # only shown once the explosion starts, for parts the assembled photos leave out
+        if rot: e.rotation_euler = rot
         drive(e, off, t0, t1, s.ctrl, 'explode'); s.groups[name] = e; return e
     def part(s, g, name, b, bevel=0, note='', origin=None, seg=2, ang=30, smooth=38, arr=None, recalc=False):
         me = bpy.data.meshes.new(f'{s.key} {name}'); v = np.array(b.v, float)
@@ -250,6 +268,8 @@ def control(col, name, props):
 def drive(e, off, t0, t1, ctrl, prop, base=(0, 0, 0)):
     """location = base + off * smoothstep(t0, t1, control)"""
     e.location = [q*U for q in base]
+    if e.get('ghost'):
+        for i in range(3): d = e.driver_add('scale', i).driver; d.type = 'SCRIPTED'; w = d.variables.new(); w.name = 'e'; w.targets[0].id = ctrl; w.targets[0].data_path = f'["{prop}"]'; d.expression = '1 if e > .01 else .0001'
     for i, v in enumerate(off):
         if not v: continue
         d = e.driver_add('location', i).driver; d.type = 'SCRIPTED'; w = d.variables.new(); w.name = 'e'; w.targets[0].id = ctrl; w.targets[0].data_path = f'["{prop}"]'

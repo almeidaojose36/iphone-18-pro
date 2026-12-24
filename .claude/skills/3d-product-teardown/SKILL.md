@@ -48,9 +48,18 @@ Apply to **every** component, including the insides that only show when exploded
 
 ## Page settings: `product.json`
 
-`title`, `slug` (must equal the Project slug), `description`, `tabs` (`[key, name]`, with `ALL` first for the assembled product; leave `ALL` out when there is one component), `notes` per key, `views` and `explodedViews` (camera direction per key, with x right, y up and z towards the viewer), `shellLabel`. `room` plus a backdrop folder with `plate.webp` and `stand.webp` turns on a photo background. Its geometry is tuned to the 40K PC photo, so adjust `RD`, `scaleOf` and the card position for another one. If a room is wanted, use the user's real photo with the product removed. A modelled room was rejected as looking terrible.
+`title`, `slug` (must equal the Project slug), `description`, `tabs` (`[key, name]`, with `ALL` first for the assembled product; leave `ALL` out when there is one component), `notes` per key, `views` and `explodedViews` (camera direction per key, with x right, y up and z towards the viewer), `shellLabel`, and `metalLight` (optional, about 1.25) for products that are mostly polished metal: brighter reflections, close softboxes and less glow. `room` plus a backdrop folder with `plate.webp` and `stand.webp` turns on a photo background. Its geometry is tuned to the 40K PC photo, so adjust `RD`, `scaleOf` and the card position for another one. If a room is wanted, use the user's real photo with the product removed. A modelled room was rejected as looking terrible.
+
+For a part the assembled photos leave out but the exploded photo shows (a cold plate, a removed door), pass `ghost=True` to `c.group`: it appears only once the explosion starts. `rot=(-pi/2, 0, 0)` lays a group flat, so parts drawn facing the viewer face upwards.
 
 In Blender: set `group['shell'] = 1` for covers the see-through button should fade, `ob['spin'] = 1` (or `-1`) for parts that turn, and put "light" in a material's name to make it glow and follow the RGB switch.
+
+**Photographic look** (worked example: `ascend-950dt-teardown/source/common.py` on the `Huawei-Ascend-950DT` branch). Flat colours, chrome-white metal and even light are what make a model look like CG:
+- Give metals and moulded parts grain: `mat(..., ntex=normal_img(name, grain('brush'), .05), rtex=rough_img(...), uv=boxuv(mm))`. Kinds: `brush`, `powder`, `cast`, `smudge`. Keep it faint.
+- Mute the colours: steel near 195 with roughness .23, anodised blue near (32, 78, 122), dark green boards with tracks barely lighter than the base.
+- Place small capacitors in ordered rows around chips and sockets, never scattered at random.
+- Stills: a floor object with `ob['floor'] = 1` as shadow catcher, a tilted overhead softbox, a long lens instead of orthographic cameras, AgX. Lights with `ob['under'] = 1` are used only for views from below.
+- `product.json`: `"floor": true` adds a contact shadow, an overhead reflection and a studio backdrop to the page. `"faceUp": ["KEY"]` is for products lying on their back, so Front looks down on the face.
 
 ## More
 
