@@ -1,0 +1,68 @@
+# Tesla Cybercab teardown
+
+An editable Blender model and an interactive 3D page, built from the 11 pictures in `references/`.
+
+| File | What it is |
+|---|---|
+| `tesla_cybercab_preview.html` | The interactive page. Download it and open it in any browser. It works offline. |
+| `tesla_cybercab.blend` | The whole car, assembled, plus one scene per component. |
+| `components/` | Each component as its own `.blend`: body, doors, hatch, cabin, drive unit, battery, wheels. |
+| `tesla_cybercab.glb` | The same model for other 3D software. |
+| `renders/` | Still pictures of the key views. |
+| `references/` | The pictures the model follows. |
+| `source/` | The scripts that build everything. |
+
+## The page
+
+- Drag to rotate, scroll or pinch to zoom, right-drag to move.
+- View buttons: 3D, Front, Back, Left, Right, Top, Bottom, Exploded.
+- **Take it apart** plays the teardown. The slider stops it anywhere.
+- **Open doors**, **Open hatch**, **See-through body** and **Wheels turn** work on the assembled car.
+- The tabs open each component on its own, with its own exploded view.
+- Click a part to read what it does, hide it, or show only that part.
+- The Background buttons include green, for keying. Press **H** to hide all controls while recording.
+
+## In Blender
+
+- Pick a scene at the top right: `00 Tesla Cybercab` is the whole car, the others are single components.
+- Press play to run the take-apart animation.
+- To pose it by hand, select the empty whose name starts with `EXPLODE_CONTROL` and open Object Properties > Custom Properties. `explode` pulls the car apart. In the assembled scene, `doors` and `hatch` open the panels. All run from 0 to 1.
+- If the sliders do nothing, allow Python when Blender asks on opening: the drivers need it.
+- Parts are ordinary named meshes with their own materials. 1 Blender unit is 1 cm, so the car is 420 units long.
+- `Left` and `Right` are named from the seat, facing forward.
+
+## Where the shape comes from
+
+**Read off the pictures**
+- Length 4200 mm, width 1754 mm, height 1408 mm and wheelbase 2650 mm, from the blueprint.
+- Body outline, panel gaps, glass, light bar, bumpers, wheel covers, cabin layout, lettering.
+- Wheel sizes: front 700 mm, rear 766 mm, scaled from the side views.
+- One motor at the front, and the order of the layers, from the exploded picture.
+
+**Where the pictures disagree**
+
+| Detail | Disagreement | Used |
+|---|---|---|
+| Overhangs | Blueprint text says front 790 / rear 760 mm. Its own drawing and both side photos show about 697 / 853 mm. | The photos |
+| Roof to hatch seam | The top photo puts it much further forward than the side photo and blueprint. | Side photo and blueprint |
+| Tail | Its curve differs between the top and side photos. | Close to the side photos |
+
+**Illustrative (not visible in the pictures)**
+- Inside the motor, gearbox and inverter; the battery cells and wiring; the door mechanism; suspension details; the bare body structure.
+
+**Left out**
+- Brand lettering on the tyres.
+
+## Rebuild
+
+```bash
+bash .claude/skills/3d-product-teardown/kit/make.sh tesla-cybercab-teardown/source build
+```
+
+Run it from the top of the repository. It writes the `.blend`, `.glb`, page and components to `build/` and checks them.
+
+Stills:
+
+```bash
+python3 .claude/skills/3d-product-teardown/kit/render.py build/tesla_cybercab.blend build/renders 1600 32 "ALL:Three-quarter,ALL:Exploded"
+```

@@ -12,6 +12,6 @@ run() { local log="$OUT/.$1.log"; shift; "$@" > "$log" 2>&1 || { grep -vE "^\s*$
 PYTHONPATH="$KIT" run build python3 "$PRJ/build.py" "$OUT"; grep saved "$OUT/.build.log" || true
 SLUG=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['slug'])" "$PRJ/product.json")
 run export python3 "$KIT/export_web.py" "$OUT/$SLUG.blend" "$OUT/$SLUG.glb"; grep -o "triangles.*" "$OUT/.export.log" || true
-(cd "$W" && node compress.mjs "$OUT/$SLUG.glb" "$OUT/.web.glb" && node pack.mjs "$KIT/web/viewer_template.html" "$OUT/.web.glb" three.min.js "$PRJ/product.json" "$OUT/${SLUG}_preview.html" $BD)
+(cd "$W" && node compress.mjs "$OUT/$SLUG.glb" "$OUT/.web.glb" $(python3 -c "import json,sys; c = json.load(open(sys.argv[1])); print(c.get('normalBits', 8), c.get('snap', 0))" "$PRJ/product.json") && node pack.mjs "$KIT/web/viewer_template.html" "$OUT/.web.glb" three.min.js "$PRJ/product.json" "$OUT/${SLUG}_preview.html" $BD)
 run verify python3 "$KIT/verify.py" "$OUT" & V=$!; (cd "$W" && node test.mjs "$OUT/${SLUG}_preview.html") & T=$!
 wait $V && grep -E "VERIFY" "$OUT/.verify.log"; wait $T; rm -f "$OUT"/.*.log "$OUT/.web.glb"

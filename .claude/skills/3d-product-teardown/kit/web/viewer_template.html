@@ -81,6 +81,7 @@ const CFG=__CFG__,TABS=CFG.tabs;
 if(CFG.floor)document.documentElement.style.setProperty('--stage','radial-gradient(circle at 50% 46%,light-dark(#bab8b4,#515154),light-dark(#8b8b8e,#1c1c1e) 78%)');
 const BGS=[['Studio',''],['White','#ffffff'],['Black','#000000'],['Green screen','#00b140']];
 const VIEWS={'3D':[-.75,.5,1],Front:[0,.06,1],Back:[0,0,-1],Left:[-1,0,0],Right:[1,0,0],Top:[0,1,.00001],Bottom:[0,-1,.00001]};
+if(CFG.vehicle)[VIEWS.Left,VIEWS.Right]=[VIEWS.Right,VIEWS.Left];      // a vehicle's left and right are named from the driver's seat
 // "faceUp": products that lie on their back, so their front is seen from above
 const UPV={Front:[0,1,.00001],Back:[0,-1,.00001],Top:[0,0,-1],Bottom:[0,.06,1]},faceUp=k=>(CFG.faceUp||[]).includes(k);
 const D3=CFG.views||{};
@@ -134,7 +135,7 @@ function targets(){const s=ren.getDrawingBufferSize(V2()),w=s.x,h=s.y;if(RT&&RT.
  RT=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:hq?4:2,depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)});const k=hq?1:2;AO=[0,1].map(()=>new T.WebGLRenderTarget(Math.ceil(w/k),Math.ceil(h/k)));BL=[];for(let i=1;i<7;i++)BL.push(new T.WebGLRenderTarget(Math.max(2,w>>i),Math.max(2,h>>i),{type:T.HalfFloatType}))}
 function pass(m,to,clear=true){quad.material=m;ren.setRenderTarget(to);ren.autoClear=clear;ren.render(qs,qc);ren.autoClear=true}
 function draw(cam){targets();FL&&FL.see(cam);ren.setRenderTarget(RT);ren.render(scene,cam);
- let q=aoM.uniforms;q.d.value=RT.depthTexture;q.pi.value.copy(cam.projectionMatrixInverse);q.p.value.copy(cam.projectionMatrix);q.px.value.set(1/AO[0].width,1/AO[0].height);q.rad.value=Math.min(2.2,persp.position.distanceTo(ctl.target)*.02);pass(aoM,AO[0]);q=blM.uniforms;q.t.value=AO[0].texture;q.d.value=RT.depthTexture;q.px.value.copy(aoM.uniforms.px.value);pass(blM,AO[1]);
+ let q=aoM.uniforms;q.d.value=RT.depthTexture;q.pi.value.copy(cam.projectionMatrixInverse);q.p.value.copy(cam.projectionMatrix);q.px.value.set(1/AO[0].width,1/AO[0].height);q.rad.value=Math.min(CFG.ao||2.2,persp.position.distanceTo(ctl.target)*.02);pass(aoM,AO[0]);q=blM.uniforms;q.t.value=AO[0].texture;q.d.value=RT.depthTexture;q.px.value.copy(aoM.uniforms.px.value);pass(blM,AO[1]);
  brM.uniforms.t.value=RT.texture;pass(brM,BL[0]);for(let i=1;i<6;i++){dnM.uniforms.t.value=BL[i-1].texture;dnM.uniforms.px.value.set(1/BL[i-1].width,1/BL[i-1].height);pass(dnM,BL[i])}for(let i=5;i>0;i--){upM.uniforms.t.value=BL[i].texture;upM.uniforms.px.value.set(1/BL[i].width,1/BL[i].height);pass(upM,BL[i-1],false)}
  q=fiM.uniforms;q.t.value=RT.texture;q.a.value=AO[1].texture;q.b.value=BL[0].texture;pass(fiM,null)}
 
@@ -152,7 +153,7 @@ function loadRoom(){return roomReady||=(async()=>{const bd=JSON.parse($('bd').te
  const sh=new T.Mesh(new T.PlaneGeometry(71,56.5),new T.ShadowMaterial({opacity:.32,color:0x120a24}));sh.rotation.x=-Math.PI/2;sh.position.set(1.5,.05,2.75);sh.receiveShadow=true;sh.renderOrder=1;room.add(top,sh)})()}
 const scaleOf=x=>{const k=bounds(x).getSize(v).length()/PCD;return k>1?k**.68:k};
 // ------- light controls: one value per slider, 1 (or 0 degrees) is the look as designed
-const LT={room:1,prod:1,dir:0,rgb:1,hue:0},LD=[['room','Room light',0,2,.02],['hue','Room colour',-180,180,2],['prod','Light on the product',0,2,.02],['dir','Light direction',-180,180,2],['rgb','RGB glow',0,2,.02]];
+const LT={room:1,prod:1,dir:0,rgb:1,hue:0},LD=[['room','Room light',0,2,.02],['hue','Room colour',-180,180,2],['prod','Light on the product',0,2,.02],['dir','Light direction',-180,180,2],['rgb',CFG.lightLabel||'RGB glow',0,2,.02]];
 function relight(){const on=inRoom;roomU.lv.value=LT.room**1.6;roomU.hu.value=LT.hue*Math.PI/180;const p=LT.prod**1.4;scene.environmentIntensity=(on?.47:.42*(CFG.metalLight||1))*p;for(const l of sheen)l.intensity=l.full*p*(on?0:1);key.intensity=1.4*p;for(const l of rims){l.color.set(l.v[+on][0]);if(on)l.color.offsetHSL(LT.hue/360,0,0);l.intensity=l.v[+on][1]*p}
  for(const m of [...glowM,...cache.values()])if(m.userData.ei&&!m.userData.fix)m.emissiveIntensity=m.userData.ei*LT.rgb;fiM.uniforms.bl.value=(CFG.metalLight?.03:.09)*Math.min(1.6,LT.rgb*.6+.4);shade=dirty=true}
 const glowM=[];
@@ -167,13 +168,17 @@ function placeRoom(){const d=v.copy(persp.position).sub(ctl.target);az=Math.atan
  const f=(M&&M.key==='ALL'&&lit&&CFG.spill)?Math.max(0,1-e*4):0;for(const l of spill)l.intensity=l.full*f*LT.rgb;if(Math.abs(az-azs)>.05){azs=az;shade=true}}
 const b64=i=>{const q=Uint8Array.from(atob($(i).textContent.trim()),ch=>ch.charCodeAt(0));$(i).remove();return q.buffer};
 
-let turn=0;const glow=new Set();let M=null,e=0,ortho=false,dirty=true,shade=true,tween=null,playing=0,sel=null,xray=false,labels=innerWidth>640,spin=!still.matches,lit=true;const models={};
+let turn=0;const glow=new Set();let M=null,e=0,ortho=false,dirty=true,shade=true,tween=null,playing=0,sel=null,xray=false,labels=innerWidth>640,spin=!still.matches&&!CFG.spinOff,lit=true;const models={};
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const box=new T.Box3(),tmp=new T.Box3(),v=new T.Vector3(),c=new T.Vector3();
 // offsets were authored in Blender millimetres (Z up); the page uses centimetres (Y up)
 const off=(a,x)=>{const k=ss(a.win[0],a.win[1],x)*.1;return v.set(a.mm[0]*k,a.mm[2]*k,-a.mm[1]*k)};
+const offW=(a,x)=>off(a,x).applyQuaternion(a.pq);      // the same offset seen from the world, for parts inside a turned copy
+// hinged parts: product.json "open" {key:label} adds one button per key; the explosion swings them too
+const OPEN={},swing=(a,x)=>a.hinge?Math.max(OPEN[a.open]?.v||0,ss(a.hwin[0],a.hwin[1],x)):0,hq4=new T.Quaternion(),hm=new T.Matrix4();
+function boxAt(a,x,b){b.copy(a.box);const k=ss(0,1,swing(a,x));if(k){hq4.setFromAxisAngle(a.hinge,a.hang*k);hm.makeRotationFromQuaternion(hq4);b.translate(v.copy(a.piv).negate()).applyMatrix4(hm).translate(a.piv)}return b.translate(offW(a,x))}
 const gone=(a,x)=>a.ghost&&x<=.01;
-function each(x,fn){let n=0;for(const a of M.items){if(gone(a,x)||!a.parts.some(p=>p.on))continue;n++;tmp.copy(a.box).translate(off(a,x));fn(tmp)}if(!n)fn(tmp.copy(M.items[0].box))}
+function each(x,fn){let n=0;for(const a of M.items){if(gone(a,x)||!a.parts.some(p=>p.on))continue;n++;boxAt(a,x,tmp);fn(tmp)}if(!n)fn(tmp.copy(M.items[0].box))}
 function bounds(x){box.makeEmpty();each(x,b=>box.union(b));return box}
 // centres c on the model as seen along direction d, and returns the distance at which it all fits the frame
 function need(d,x){if(inRoom){const s=scaleOf(x),b=bounds(x);b.getCenter(c);c.y=b.min.y+20*s;return RD*s}bounds(x).getCenter(c);const f=d.clone().negate().normalize(),r=new T.Vector3().crossVectors(f,Math.abs(f.y)>.999?new T.Vector3(0,0,-1):new T.Vector3(0,1,0)).normalize(),u=new T.Vector3().crossVectors(r,f),P=[];
@@ -181,7 +186,7 @@ function need(d,x){if(inRoom){const s=scaleOf(x),b=bounds(x);b.getCenter(c);c.y=
  const mid=k=>(Math.min(...P.map(p=>p[k]))+Math.max(...P.map(p=>p[k])))/2,mx=mid(0),my=mid(1),ty=Math.tan(persp.fov*Math.PI/360),side=labels&&x>.45&&stage.clientWidth>640?.78:.93,tx=ty*persp.aspect*side;let m=0;c.addScaledVector(r,mx).addScaledVector(u,my);
  for(const p of P)m=Math.max(m,Math.abs(p[0]-mx)/tx+p[2],Math.abs(p[1]-my)/(ty*.92)+p[2]);return m}
 function setE(x){const d=persp.position.clone().sub(ctl.target),old=need(d,e),oc=c.clone(),k=d.length()/old;
- e=Math.min(1,Math.max(0,x));for(const a of M.items){a.node.position.copy(a.base).add(off(a,e));a.node.visible=!gone(a,e)}
+ e=Math.min(1,Math.max(0,x));for(const a of M.items){a.node.position.copy(a.base).add(off(a,e));a.node.visible=!gone(a,e);if(a.hinge)a.node.quaternion.setFromAxisAngle(a.hinge,a.hang*ss(0,1,swing(a,e)))}
  const n=need(d,e);ctl.target.add(c).sub(oc);persp.position.copy(ctl.target).addScaledVector(d.normalize(),n*k);readout();shade=dirty=true}
 function readout(){$('explode').value=e;const mv=M.items.filter(a=>e>a.win[0]+.01&&e<a.win[1]-.01&&a.mm.some(q=>q)).map(a=>a.short);
  $('step').textContent=e<.003?'Assembled':e>.99?'Fully exploded':mv.length?'Moving: '+[...new Set(mv)].slice(0,3).join(', '):Math.round(e*100)+'%';
@@ -195,7 +200,7 @@ const cache=new Map();
 function variant(m,k){const id=m.uuid+k;if(!cache.has(id)){const n=m.clone();if(k==='sel'){n.emissive=new T.Color(0xe0007a);n.emissiveIntensity=.6;n.userData.fix=1;n.emissiveMap=null}else if(k==='off'){n.emissiveIntensity=0;n.userData.fix=1}else{n.transparent=true;n.opacity=.13;n.depthWrite=false}cache.set(id,n)}return cache.get(id)}
 function paint(){for(const a of M.items)for(const p of a.parts)for(const m of p.mesh){const x=xray&&a.shell,b=m.userData.mat;m.material=p===sel?variant(b,'sel'):x?variant(b,'x'):!lit&&b.userData.glow?variant(b,'off'):b;m.castShadow=!x&&!b.transparent;m.renderOrder=x||b.transparent?2:0}shade=dirty=true}
 function pick(p){sel=p;$('iname').textContent=p?p.name:M.title;$('inote').textContent=p?(p.note||'Part of: '+p.item.name+'.'):M.key==='ALL'?HELP:(M.note+' '+HELP);
- const k=p&&M.key==='ALL'?p.item.comp:null;$('open').hidden=!k;if(k)$('open').textContent='Open '+TABS.find(t=>t[0]===k)[1].toLowerCase();$('solo').disabled=$('hide').disabled=!p;sync();paint()}
+ const k=p&&M.key==='ALL'?p.item.comp:null;$('open').hidden=!k;if(k)$('open').textContent='Open '+(TABS.find(t=>t[0]===k)||[0,'part'])[1].toLowerCase();$('solo').disabled=$('hide').disabled=!p;sync();paint()}
 function sync(){for(const a of M.items){for(const p of a.parts){p.node.visible=p.on;p.btn.className=p.on?'':'off';p.btn.setAttribute('aria-pressed',p===sel)}
   const n=a.parts.filter(p=>p.on).length;a.chk.checked=n>0;a.chk.indeterminate=n>0&&n<a.parts.length}$('hide').textContent=sel&&!sel.on?'Show':'Hide';shade=dirty=true}
 $('solo').onclick=()=>{for(const a of M.items)for(const p of a.parts)p.on=p===sel;sync();fit()};
@@ -207,7 +212,8 @@ function fit(){const d=persp.position.clone().sub(ctl.target).normalize(),D=need
 $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-k="${k}" aria-pressed="false">${n}</button>`).join('');$('tabs').onclick=ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.k)};
 $('views').innerHTML=Object.keys(VIEWS).map(n=>`<button aria-pressed="${n==='3D'}">${n}</button>`).join('')+'<button id="exv">Exploded</button>';
 $('views').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='exv'){playing=0;setE(1);view('3D');mark('#views','Exploded')}else view(b.textContent)};
-const OPT={flat:['No perspective',()=>{setOrtho(!ortho);return ortho}],xray:[CFG.shellLabel||'See-through cover',()=>{xray=!xray;paint();return xray}],hq:['High quality',()=>{hq=!hq;auto=0;ren.setPixelRatio(hq?Math.min(devicePixelRatio,2):1);RT&&(RT.samples=-1,RT.width=0);size();return hq}],tags:['Labels',()=>labels=!labels],turn:['Auto-rotate',()=>ctl.autoRotate=!ctl.autoRotate],fan:['Fans spin',()=>spin=!spin],rgb:['RGB lights',()=>{lit=!lit;paint();return lit}],lamp:['Adjust light',()=>!($('lights').hidden=!$('lights').hidden)],clean:['Clean view (H)',()=>{clean(true);return false}]};
+const OPT={flat:['No perspective',()=>{setOrtho(!ortho);return ortho}],xray:[CFG.shellLabel||'See-through cover',()=>{xray=!xray;paint();return xray}],hq:['High quality',()=>{hq=!hq;auto=0;ren.setPixelRatio(hq?Math.min(devicePixelRatio,2):1);RT&&(RT.samples=-1,RT.width=0);size();return hq}],tags:['Labels',()=>labels=!labels],turn:['Auto-rotate',()=>ctl.autoRotate=!ctl.autoRotate],fan:[CFG.spinLabel||'Fans spin',()=>spin=!spin],rgb:[CFG.lightLabel||'RGB lights',()=>{lit=!lit;paint();return lit}],lamp:['Adjust light',()=>!($('lights').hidden=!$('lights').hidden)],...Object.fromEntries(Object.entries(CFG.open||{}).map(([k,n])=>['open-'+k,[n,()=>swingTo(k,!(OPEN[k]?.to))]])),clean:['Clean view (H)',()=>{clean(true);return false}]};
+function swingTo(k,on){const o=OPEN[k]||=({v:0,to:0});o.to=+on;const was=o.v;o.v=o.to;if(on)fit();o.v=still.matches?o.to:was;setE(e);return on}
 let auto=1;const on0={hq:true,tags:labels,fan:spin,rgb:true};$('opts').innerHTML=Object.entries(OPT).map(([k,o])=>`<button id="o-${k}" aria-pressed="${!!on0[k]}">${o[0]}</button>`).join('');lightPanel();
 $('opts').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',!!OPT[b.id.slice(2)][1]());dirty=true};
 $('bgs').insertAdjacentHTML('beforeend','<button id="roomb" data-k="room" aria-pressed="false">'+(CFG.room||'Room')+'</button>'+BGS.map(([n,h],i)=>`<button data-k="${n}" aria-label="${n} background" title="${n}" aria-pressed="${!i}" style="--c:${h||'var(--stage)'}"></button>`).join(''));
@@ -227,7 +233,7 @@ ctl.addEventListener('start',()=>mark('#views',''));ctl.addEventListener('change
 
 const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.append(path);
 function tags(){const G=$('tags'),show=labels&&e>=.45;G.hidden=!show;if(!show)return;const cam=ortho?flat:persp,W=stage.clientWidth,H=stage.clientHeight,L=[],R=[];
- for(const a of M.items){if(!a.tag)continue;if(a.hid||!a.parts.some(p=>p.on)){a.tag.style.display='none';continue}a.tag.style.display='';(a.spot?v.copy(a.spot):a.box.getCenter(v));const o=v.clone().add(off(a,e)).project(cam),x=(o.x+1)/2*W,y=(1-o.y)/2*H;(x<W/2?L:R).push({a,x,y})}
+ for(const a of M.items){if(!a.tag)continue;if(a.hid||!a.parts.some(p=>p.on)){a.tag.style.display='none';continue}a.tag.style.display='';(a.spot?v.copy(a.spot):a.box.getCenter(v));const o=v.clone().add(offW(a,e)).project(cam),x=(o.x+1)/2*W,y=(1-o.y)/2*H;(x<W/2?L:R).push({a,x,y})}
  // two tidy columns, joined to their parts by leader lines
  let d='';for(const [S,left] of [[L,true],[R,false]]){S.sort((p,q)=>p.y-q.y);const g=26,n=S.length;if(!n)continue;let y=-1e9;for(const l of S)y=l.ty=Math.max(l.y,y+g,20);let over=S[n-1].ty-(H-20);if(over>0){let lim=H-20;for(let i=n-1;i>=0;i--){S[i].ty=Math.min(S[i].ty,lim);lim=S[i].ty-g}}
   for(const l of S){const w=l.a.w||=l.a.tag.offsetWidth,tx=left?12:W-12-w;l.a.tag.style.transform=`translate(${tx|0}px,${l.ty-11|0}px)`;const s=left?tx+w+6:tx-6;d+=`M${s|0} ${l.ty|0}L${(s+(left?14:-14))|0} ${l.ty|0}L${l.x|0} ${l.y|0}m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0`}}
@@ -244,19 +250,20 @@ function pins(cam){const h=Math.max(1,Math.round(IDW*stage.clientHeight/stage.cl
  for(let y=0;y<h;y++)for(let x=0;x<IDW;x++){const s=S[at(x,y)];if(s){s[0]++;s[1]+=x;s[2]+=y}}
  // nearest pixel to the middle of the visible area, preferring pixels well inside the part
  const B=S.map(()=>[1e9,0,0]);for(let y=1;y<h-1;y++)for(let x=1;x<IDW-1;x++){const i=at(x,y);if(i<0||!S[i])continue;const s=S[i],k=(x-s[1]/s[0])**2+(y-s[2]/s[0])**2+(at(x-1,y)===i&&at(x+1,y)===i&&at(x,y-1)===i&&at(x,y+1)===i?0:400);if(k<B[i][0])B[i]=[k,x,y]}
- M.items.forEach((a,i)=>{a.spot=null;a.hid=S[i][0]<6;if(!a.tag||a.hid)return;pinRay.setFromCamera(new T.Vector2((B[i][1]+.5)/IDW*2-1,(B[i][2]+.5)/h*2-1),cam);const t=pinRay.intersectObjects(a.parts.filter(p=>p.on).flatMap(p=>p.mesh),false).find(t=>{const m=[].concat(t.object.material)[0];return !(m.transparent&&m.opacity<.5)});if(t)a.spot=t.point.clone().sub(off(a,e))})}
-function pinCheck(t){if(!labels||e<.45)return;const cam=ortho?flat:persp,k=[M.key,ortho,xray,e.toFixed(3),stage.clientWidth,stage.clientHeight,...cam.position.toArray().map(n=>n.toFixed(2)),...ctl.target.toArray().map(n=>n.toFixed(2)),M.items.map(a=>a.parts.reduce((n,p)=>n+p.on,0))].join();if(k===pinKey||t-pinAt<180)return;pinKey=k;pinAt=t;pins(cam);dirty=true}
+ M.items.forEach((a,i)=>{a.spot=null;a.hid=S[i][0]<6;if(!a.tag||a.hid)return;pinRay.setFromCamera(new T.Vector2((B[i][1]+.5)/IDW*2-1,(B[i][2]+.5)/h*2-1),cam);const t=pinRay.intersectObjects(a.parts.filter(p=>p.on).flatMap(p=>p.mesh),false).find(t=>{const m=[].concat(t.object.material)[0];return !(m.transparent&&m.opacity<.5)});if(t)a.spot=t.point.clone().sub(offW(a,e))})}
+function pinCheck(t){if(!labels||e<.45)return;const cam=ortho?flat:persp,k=[M.key,ortho,xray,e.toFixed(3),Object.values(OPEN).map(o=>o.v.toFixed(2)).join(),stage.clientWidth,stage.clientHeight,...cam.position.toArray().map(n=>n.toFixed(2)),...ctl.target.toArray().map(n=>n.toFixed(2)),M.items.map(a=>a.parts.reduce((n,p)=>n+p.on,0))].join();if(k===pinKey||t-pinAt<180)return;pinKey=k;pinAt=t;pins(cam);dirty=true}
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const k=M?persp.position.distanceTo(ctl.target)/need(persp.position.clone().sub(ctl.target),e):0;ren.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();
  if(k){const d=persp.position.clone().sub(ctl.target);persp.position.copy(ctl.target).addScaledVector(d.clone().normalize(),need(d,e)*k)}dirty=true}
 const ro=new ResizeObserver(size);ro.observe(stage);
 function sun(){const b=bounds(e),r=b.getSize(v).length()/2;b.getCenter(c);
  sheenRig.position.copy(c);const q=Math.max(1,r/20);for(const l of sheen){const [w,h,x,y,z]=l.dim;l.width=w*q;l.height=h*q;l.position.set(x*q,y*q,z*q)}   // softboxes stay outside big products
- key.target.position.copy(c);key.position.copy(c).add(new T.Vector3(-.75,1.05,.95).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,az+LT.dir*Math.PI/180).multiplyScalar(r*2.2));const s=key.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=r*.5;s.far=r*4;s.updateProjectionMatrix();key.target.updateMatrixWorld();ren.shadowMap.needsUpdate=true;FL&&FL.shoot()}
+ key.target.position.copy(c);key.position.copy(c).add(new T.Vector3(-.75,1.05,.95).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,az+LT.dir*Math.PI/180).multiplyScalar(r*2.2));key.shadow.normalBias=Math.max(.05,r/500);const s=key.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=r*.5;s.far=r*4;s.updateProjectionMatrix();key.target.updateMatrixWorld();ren.shadowMap.needsUpdate=true;FL&&FL.shoot()}
 let prev=performance.now(),slow=.02,cnt=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1000);prev=t;
  if(tween){const k=Math.min(1,Math.max(0,(t-tween.t)/tween.ms)),s=k*k*(3-2*k),q=tween;ctl.target.lerpVectors(q.a,q.b,s);persp.position.setFromSpherical(new T.Spherical(q.from.radius+(q.to.radius-q.from.radius)*s,q.from.phi+(q.to.phi-q.from.phi)*s,q.from.theta+q.dt*s)).add(ctl.target);if(k===1)tween=null;dirty=true}
+ for(const k in OPEN){const o=OPEN[k];if(o.v!==o.to){const d=o.to-o.v,s=dt/1.6;o.v=Math.abs(d)<=s?o.to:o.v+Math.sign(d)*s;for(const a of M.items)if(a.hinge)a.node.quaternion.setFromAxisAngle(a.hinge,a.hang*ss(0,1,swing(a,e)));shade=dirty=true}}
  if(playing&&!tween){const n=e+playing*dt/8;if(n>=1||n<=0)playing=0;setE(n)}
- if(spin&&M.fans.length){for(const f of M.fans)f.rotateZ(-dt*7*f.userData.spin);turn-=dt*7;for(const t of glow)t.rotation=turn;dirty=true}
+ if(spin&&M.fans.length){for(const f of M.fans)f.userData.axis==='x'?f.rotateX(dt*2.6*f.userData.dir):f.rotateZ(-dt*7*f.userData.spin);turn-=dt*7;for(const t of glow)t.rotation=turn;dirty=true}
  ctl.update(dt);pinCheck(t);if(!dirty)return;dirty=false;placeRoom();if(shade){sun();shade=false}
  // slow graphics: drop to the lighter setting once, on its own
  if(auto&&still.matches===false){slow=slow*.95+dt*.05;if(++cnt>90&&slow>.045){auto=0;$('o-hq').click()}}
@@ -266,14 +273,14 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/10
 const NOTES=CFG.notes||{};
 const short=n=>n.replace(/ \d+$/,'');
 function build(root){const key=root.userData.solo,m={key,root,title:root.userData.label,note:NOTES[key]||'',items:[],fans:[]};root.updateMatrixWorld(true);
- const own=(n,it)=>{for(const k of n.children){const u=k.userData;if(it.stop&&u.grp)continue;if(u.part){const p={node:k,name:u.label,note:u.note,on:true,item:it,mesh:[]};k.traverse(q=>{if(q.isMesh)p.mesh.push(q)});for(const q of p.mesh){q.userData.mat=q.material;q.userData.part=p;q.receiveShadow=true}if(u.spin)m.fans.push(k);it.parts.push(p)}else own(k,it)}};
- const add=(n,o)=>{const it={node:n,parts:[],base:n.position.clone(),...o};own(n,it);if(!it.parts.length)return;it.box=new T.Box3();for(const p of it.parts)for(const q of p.mesh)it.box.expandByObject(q);it.short=short(it.name);m.items.push(it)};
- if(key==='ALL'){for(const a of root.children){const u=a.userData;if(!u.asm)continue;if(u.split)a.traverse(g=>{const w=g.userData;if(w.grp)add(g,{name:w.label,mm:w.pcmove?w.mm:[0,0,0],win:w.win,comp:u.comp,split:1,shell:!!w.shell,ghost:!!w.ghost})});else add(a,{name:u.label,mm:u.mm,win:u.win,comp:u.comp})}
+ const own=(n,it)=>{for(const k of n.children){const u=k.userData;if(it.stop&&u.grp)continue;if(u.part){const p={node:k,name:u.label,note:u.note,on:true,item:it,mesh:[]};k.traverse(q=>{if(q.isMesh)p.mesh.push(q)});for(const q of p.mesh){q.userData.mat=q.material;q.userData.part=p;q.receiveShadow=true}if(u.spin){u.dir=Math.sign(new T.Vector3(1,0,0).applyQuaternion(k.getWorldQuaternion(new T.Quaternion())).x)||1;m.fans.push(k)};it.parts.push(p)}else own(k,it)}};
+ const add=(n,o)=>{const it={node:n,parts:[],base:n.position.clone(),pq:n.parent.getWorldQuaternion(new T.Quaternion()),...o};const h=n.userData.hinge;if(h){it.hinge=new T.Vector3(h[0],h[2],-h[1]);it.hang=h[3];it.hwin=n.userData.hwin;it.open=n.userData.open;it.piv=n.getWorldPosition(new T.Vector3())}own(n,it);if(!it.parts.length)return;it.box=new T.Box3();for(const p of it.parts)for(const q of p.mesh)it.box.expandByObject(q);it.short=short(it.name);m.items.push(it)};
+ if(key==='ALL'){for(const a of root.children){const u=a.userData;if(!u.asm)continue;if(u.split)a.traverse(g=>{const w=g.userData;if(w.grp)add(g,{name:w.label,mm:w.pcmove?w.mm:[0,0,0],win:w.win,comp:u.comp,split:1,shell:!!w.shell,ghost:!!w.ghost})});else add(a,{name:u.label,mm:u.mm,win:u.win,comp:u.comp,shell:!!u.shell})}
   m.items.sort((a,b)=>(a.split||0)-(b.split||0)||a.name.localeCompare(b.name,undefined,{numeric:true}))}
  else root.traverse(g=>{const u=g.userData;if(u.grp)add(g,{name:u.label,mm:u.mm,win:u.win,shell:!!u.shell,ghost:!!u.ghost})});
  const seen={};for(const it of m.items){(seen[it.short]||=[]).push(it)}for(const s in seen){const q=seen[s];q[q.length>>1].label=q.length>1?`${s} × ${q.length}`:s}
  return m}
-function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=models[k];scene.add(M.root);e=0;playing=0;$('tags').replaceChildren(svg);$('list').replaceChildren();mark('#tabs',k);$('o-xray').hidden=!M.items.some(a=>a.shell);$('o-fan').hidden=!M.fans.length;
+function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=models[k];scene.add(M.root);e=0;playing=0;$('tags').replaceChildren(svg);$('list').replaceChildren();mark('#tabs',k);$('o-xray').hidden=!M.items.some(a=>a.shell);$('o-fan').hidden=!M.fans.length;for(const q in CFG.open||{}){OPEN[q]={v:0,to:0};const b=$('o-open-'+q);b.hidden=!M.items.some(a=>a.open===q);b.setAttribute('aria-pressed',false)}
  for(const a of M.items){a.w=0;const d=document.createElement('details'),s=document.createElement('summary'),q=a.chk=document.createElement('input'),b=document.createElement('b'),n=document.createElement('small');q.type='checkbox';q.checked=true;q.id='c-'+a.name.replace(/\W/g,'');q.setAttribute('aria-label','Show '+a.name);q.onclick=ev=>ev.stopPropagation();q.onchange=()=>{for(const p of a.parts)p.on=q.checked;sync()};b.textContent=a.name;n.textContent=a.parts.length;s.append(q,b,n);d.append(s);
   for(const p of a.parts){const t=p.btn=document.createElement('button');t.textContent=p.name;t.onclick=()=>pick(p===sel?null:p);d.append(t)}$('list').append(d);if(a.label){a.tag=document.createElement('span');a.tag.textContent=a.label;$('tags').append(a.tag)}}
  $('list').scrollTop=0;pick(null);ctl.target.set(0,0,0);persp.position.set(-10,8,20);const b=bounds(1).getSize(v).length();ctl.minDistance=b*.06;ctl.maxDistance=b*8;size();setE(0);view('3D',true);
@@ -285,7 +292,7 @@ function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=mo
  for(const m of mats){const n=m.name;m.userData.glow=/light|blade|mirror (hub|pump|side)|lettering/i.test(n);if(m.map)m.map.anisotropy=8;if(m.userData.glow&&!/blade/i.test(n))m.emissiveIntensity*=1.25;if(m.metalness>.8)m.envMapIntensity=2.7;
   if(/blade/i.test(n)){m.transparent=false;m.opacity=1;m.depthWrite=true;m.emissiveIntensity=.62;for(const t of [m.map,m.emissiveMap])if(t){t.center.set(.5,.5);glow.add(t)}}   // the light stays put while the blades turn
   if(/filter mesh/i.test(n)){m.transparent=true;m.alphaTest=0;m.depthWrite=false;m.side=T.DoubleSide}
-  if(/^Tempered glass/i.test(n)){m.transparent=true;m.opacity=.05;m.color.set(0x000000);m.roughness=0;m.metalness=0;m.depthWrite=false;m.side=T.FrontSide;m.envMapIntensity=.5;m.blending=T.CustomBlending;m.blendSrc=T.OneFactor;m.blendDst=T.OneMinusSrcAlphaFactor;m.blendSrcAlpha=T.OneFactor;m.blendDstAlpha=T.OneMinusSrcAlphaFactor}}
+  if(/^Tempered glass/i.test(n)){m.transparent=true;m.opacity=CFG.glass||.05;m.color.set(0x000000);m.roughness=0;m.metalness=0;m.depthWrite=false;m.side=T.FrontSide;m.envMapIntensity=.5;m.blending=T.CustomBlending;m.blendSrc=T.OneFactor;m.blendDst=T.OneMinusSrcAlphaFactor;m.blendSrcAlpha=T.OneFactor;m.blendDstAlpha=T.OneMinusSrcAlphaFactor}}
  // faces edge-on to the camera get rounded depths and would sparkle through whatever is in front: push steep faces back by one pixel's worth of depth
  for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=1.5}
  for(const m of mats)if(m.userData.glow){m.userData.ei=m.emissiveIntensity;glowM.push(m)}
