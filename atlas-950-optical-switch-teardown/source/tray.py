@@ -41,7 +41,7 @@ def tray():
     c.part(G, 'Switch chips', b, .15, 'These chips read where each packet is going and send it out of the right port. Two per tray is an assumption; the photo hides them.')
     mk, chp, ld = [], B(), B()
     def ic(x, z, w, h, t, cell): chp.prism(rrect(x-w, z-h, x+w, z+h, .5, 2), Y, Y-t, 'chip'); leads(ld, x-w, x+w, z-h, z+h, Y, 1.4, 1.2); mk.append((x-w*.8, x+w*.8, z-h*.8, z+h*.8, Y-t-.04, -1, cell))
-    ic(-135, 70, 25, 25, 4, 7); ic(148, 80, 21, 21, 4, 13); ic(-35, 20, 9, 9, 2, 2); ic(35, 18, 12, 8, 2, 5); ic(-190, 20, 8, 8, 2, 4); ic(195, 10, 8, 11, 2, 12); [ic(-190, 60+i*22, 8, 6, 1.6, 8) for i in range(4)]; [ic(0+i*24-24, -45, 8, 6, 1.6, 3) for i in range(3)]; ic(80, 200, 9, 9, 2, 6); c.part(G, 'Chip pins', ld, 0, 'Solder joints between the chips and the board.'); c.part(G, 'Memory and control chips', chp, .12, 'Start the tray, watch its temperature and report faults.')
+    ic(-135, 70, 25, 25, 4, 7); ic(148, 80, 21, 21, 4, 2); ic(-35, 20, 9, 9, 2, 2); ic(35, 18, 12, 8, 2, 5); ic(-190, 20, 8, 8, 2, 4); ic(195, 10, 8, 11, 2, 12); [ic(-190, 60+i*22, 8, 6, 1.6, 8) for i in range(4)]; [ic(0+i*24-24, -45, 8, 6, 1.6, 3) for i in range(3)]; ic(80, 200, 9, 9, 2, 6); c.part(G, 'Chip pins', ld, 0, 'Solder joints between the chips and the board.'); c.part(G, 'Memory and control chips', chp, .12, 'Start the tray, watch its temperature and report faults.')
     chk = B()
     for x, z in A: [chokes(chk, mk, x+o, z+52, 5.2, Y, 7) for o in (-42, -28, -14, 0, 14, 28, 42)]
     for i in range(5): chokes(chk, mk, -42+i*15, 206, 5.6, Y, 7, 11)

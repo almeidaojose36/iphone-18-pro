@@ -32,7 +32,7 @@ def rack():
             x0, x1 = sorted((sx*(W-10), sx*(W-26))); g = rect(-D+30, z-26, D-30, z+26).difference(unary_union([rrect(y-9, z-6, y+9, z+6, 5) for y in range(-440, 441, 40)])); b.prism(g, sx*(W-10), sx*(W-12), 'cab2', 'x'); [b.box(x0, x1, -D+30, D-30, z+o-1, z+o+1, 'cab2') for o in (-26, 26)]
             for y in (YF+46, YR-60): b.box(*sorted((sx*284, sx*(W-12))), y, y+16, z-12, z+12, 'cab2')
     c.part(A, 'Cross braces', b, .5, 'Stop the tall frame from twisting.')
-    b = B(); [b.box(-W+46, W-46, -D+25, -D+27, a, e, 'cab2') for a, e in ((Z0+40, Z0+62), (Z1-62, Z1-40))]; b.box(-268, 268, YR+7, YR+10, Z(142), Z(108), 'cab2'); b.prism(rect(-W+46, Z(106), W-46, Z(93)), D-70, D-66, 'cab2'); b.box(-268, 268, YR+7, YR+10, Z(876), Z(859), 'cab2'); b.box(-268, 268, YR+7, YR+10, Z(518.6), Z(500.6), 'cab2')
+    b = B(); [b.box(-W+46, W-46, -D+25, -D+27, a, e, 'cab2') for a, e in ((Z0+40, Z0+62), (Z1-62, Z1-40))]; b.box(-268, 268, YR+7, YR+10, Z(142), Z(108), 'cab2'); b.prism(rect(-W+46, Z(106), W-46, Z(93)), D-70, D-66, 'cab2'); b.box(-268, 268, YR+7, YR+10, Z(876), Z(859), 'cab2'); b.box(-268, 268, YR+7, YR+10, Z(521), Z(500.6), 'cab2'); b.box(-248, 248, YR+4.4, YR+6.4, Z(539), Z(519), 'cab2')
     for sx in (-1, 1): g = rect(sx*352-10, Z(890), sx*352+10, Z(112)).difference(unary_union([rrect(sx*352-4, z-14, sx*352+4, z+14, 3.5) for z in np.arange(Z(870), Z(125), 62)])); b.prism(g, D-90, D-87, 'cab2')
     [b.box(*sorted((sx*284.5, sx*(W-13))), YF+5, YF+7, Z(e), Z(a), 'cab2') for sx in (-1, 1) for a, e in ((92, 172), (428, 572), (828, 925))]
     c.part(A, 'Blanking plates', b, .4, 'Close unused openings so air cannot take a short cut.')
