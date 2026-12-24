@@ -41,7 +41,7 @@ def squircle(a, n=2.5, seg=96):
     return Polygon(p)
 def polys(g):
     if g.is_empty: return []
-    return [g] if g.geom_type == 'Polygon' else [q for q in g.geoms if q.geom_type == 'Polygon']
+    return [g] if g.geom_type == 'Polygon' else [q for q in getattr(g, 'geoms', []) if q.geom_type == 'Polygon']
 
 # ---------------------------------------------------------------- textures
 STOPS = [(0, (52, 238, 226)), (.25, (84, 196, 255)), (.5, (146, 132, 255)), (.75, (222, 88, 255)), (1, (255, 62, 180))]
