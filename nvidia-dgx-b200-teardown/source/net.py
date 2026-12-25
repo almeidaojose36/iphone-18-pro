@@ -30,18 +30,18 @@ def card(c, F, G, spec, seed, bluefield):
     o, cg, rj, Y = spec['c'], [shift(R(*q), spec['c']) for q in spec['cages']], spec.get('rj'), spec['Y']; x0, x1 = -51, 57; deep = 168 if bluefield else 128; b, k = B(), B()
     for q in cg: cage(b, k, q, 52)
     c.part('Port cages', 'QSFP112 cages' if bluefield else 'QSFP cages', b, 0, 'Two cages for optical transceivers or copper cables. Port 2 is on the left, port 1 on the right.'); c.part('Port cages', 'Port contacts', k, 0)
-    bx = (x0, 3, x1, deep); nm = 'BLUEFIELD-3 DPU' if bluefield else '100 GbE'; im = [art(*bx, GREEN, s, 8, [([(x, 58), (x, 80), (x*.6, 94)], 12, 1.) for x in (-30, -6)], [[(-34, 70), (30, 70), (30, 116), (-34, 116)]], [(x0+3, deep-3, 3, nm)], 130, 70) for s in (seed, seed+1)]; key = 'bfpcb' if bluefield else 'nicpcb'; board_mat(key, nm+' board', *bx, *im, GREEN['base'])
-    b = B(); b.prism(rect(*bx).difference(rect(x1-8, 96, x1, 99)), Y, Y+1.6, key); c.part(G, 'Card circuit board', b, 0, 'A small computer of its own: it moves, encrypts and checks network data so the main processors do not have to.' if bluefield else 'Ethernet card for managing the server over the network.')
-    b = B(); [b.box(x1-6.5, x1-.2, y0, y1, 34+i*2, 35.2+i*2, 'gold') for i in range(62 if bluefield else 44) if not 29 <= i <= 33 and 34+i*2 < deep-6 for y0, y1 in ((Y-.06, Y), (Y+1.6, Y+1.66))]; c.part(G, 'PCIe edge contacts', b, 0, 'Plug sideways into the slot of the tray.')
-    b, Q, L_ = B(), [], B(); used = [rect(x0, 3, x1-9, 58), rect(x1-9, 3, x1, deep)]; h = 17 if bluefield else 13; zc = 92; b.prism(rrect(-h-4-2, zc-h-4, h+4-2, zc+h+4, 1), Y-1.6, Y, 'subst'); b.prism(rrect(-h-2, zc-h, h-2, zc+h, 1), Y-3.4, Y-1.6, 'nickel'); used.append(rect(-h-8, zc-h-6, h+4, zc+h+6))
+    bx = (x0, 3, x1, deep); nm = 'BLUEFIELD-3 DPU' if bluefield else '100 GbE'; im = [art(*bx, GREEN, s, 8, [([(x, 58), (x, 80), (x*.6, 94)], 12, 1.) for x in (36, 12)], [[(-24, 70), (40, 70), (40, 116), (-24, 116)]], [(x0+12, deep-3, 3, nm)], 130, 70) for s in (seed, seed+1)]; key = 'bfpcb' if bluefield else 'nicpcb'; board_mat(key, nm+' board', *bx, *im, GREEN['base'])
+    b = B(); b.prism(rect(*bx).difference(rect(x0, 96, x0+8, 99)), Y, Y+1.6, key); c.part(G, 'Card circuit board', b, 0, 'A small computer of its own: it moves, encrypts and checks network data so the main processors do not have to.' if bluefield else 'Ethernet card for managing the server over the network.')
+    b = B(); [b.box(x0+.2, x0+6.5, y0, y1, 34+i*2, 35.2+i*2, 'gold') for i in range(62 if bluefield else 44) if not 29 <= i <= 33 and 34+i*2 < deep-6 for y0, y1 in ((Y-.06, Y), (Y+1.6, Y+1.66))]; c.part(G, 'PCIe edge contacts', b, 0, 'Plug sideways into the slot of the tray.')
+    b, Q, L_ = B(), [], B(); used = [rect(x0+9, 3, x1, 58), rect(x0, 3, x0+9, deep)]; h = 17 if bluefield else 13; zc = 92; b.prism(rrect(4-h, zc-h-4, 12+h, zc+h+4, 1), Y-1.6, Y, 'subst'); b.prism(rrect(8-h, zc-h, 8+h, zc+h, 1), Y-3.4, Y-1.6, 'nickel'); used.append(rect(2-h, zc-h-6, h+14, zc+h+6))
     M_ = [(-44+i*13, -33+i*13, 128, 139, 8) for i in range(6)]+[(30, 41, 70+i*14, 81+i*14, 8) for i in range(3)] if bluefield else [(-44, -34, 82, 92, 5), (28, 36, 84, 92, 4)]
-    for a, e, f, g, ce in M_+[(-46, -38, 66, 74, 6)]: chipset(b, Q, a, e, f, g, Y, ce); used.append(rect(a-2, f-2, e+2, g+2))
-    for i in range(5 if bluefield else 3): x, z = -40+i*13, deep-14; chokes(L_, Q, x, z, 4.2, Y, 4.6); used.append(rect(x-6, z-6, x+6, z+6))
-    P = Parts(Y, rect(*bx).buffer(-2), used); [P.ring(q) for q in Q if q[6] not in (10, 11)]; P.cells(seed, 170, (x0+2, 60, x1-10, deep-3)); b.join(P.k); c.part(G, 'Power coils', L_, .2); c.part(G, 'Card chips and small parts', b, 0, 'The network processor with its memory. Layout is illustrative.'); marks(c, G, 'Chip markings', Q, 'Example markings.')
+    for a, e, f, g, ce in [(6-e, 6-a, f, g, ce) for a, e, f, g, ce in M_+[(-46, -38, 66, 74, 6)]]: chipset(b, Q, a, e, f, g, Y, ce); used.append(rect(a-2, f-2, e+2, g+2))
+    for i in range(5 if bluefield else 3): x, z = 46-i*13, deep-14; chokes(L_, Q, x, z, 4.2, Y, 4.6); used.append(rect(x-6, z-6, x+6, z+6))
+    P = Parts(Y, rect(*bx).buffer(-2), used); [P.ring(q) for q in Q if q[6] not in (10, 11)]; P.cells(seed, 170, (x0+10, 60, x1-2, deep-3)); b.join(P.k); c.part(G, 'Power coils', L_, .2); c.part(G, 'Card chips and small parts', b, 0, 'The network processor with its memory. Layout is illustrative.'); marks(c, G, 'Chip markings', Q, 'Example markings.')
     b = B(); H = 'Cooling plate'
     if bluefield:                                          # low flat cover over the whole card, as in NVIDIA's network figure
-        pl = rrect(x0+1, 54, x1-9, deep-2, 1.5).difference(unary_union([rect(x0+1, 54, -30, 78), rect(28, deep-26, x1-9, deep-2)])); sheet(b, pl, Y-9.4, Y-7.4, 'alu'); [b.box(x-.4, x+.4, Y-11.6, Y-9.4, 82, deep-30, 'alu') for x in np.arange(-26, 26, 2.6)]; b.prism(rect(-h-2, zc-h, h-2, zc+h), Y-7.4, Y-3.5, 'alu'); [screw(b, x, Y-9.4, z, 1.8, 'steel') for x, z in ((-46, 84), (-46, deep-8), (42, 60), (22, deep-8), (42, 120))]
-    else: b.box(-h-6, h+2, Y-5, Y-3.5, zc-h-4, zc+h+4, 'black_metal'); [b.box(-h-6+i*2.4, -h-5.2+i*2.4, Y-11, Y-5, zc-h-4, zc+h+4, 'black_metal') for i in range(int((2*h+8)/2.4)+1)]
+        pl = rrect(x0+9, 54, x1-1, deep-2, 1.5).difference(unary_union([rect(36, 54, x1-1, 78), rect(x0+9, deep-26, -22, deep-2)])); sheet(b, pl, Y-9.4, Y-7.4, 'alu'); [b.box(x-.4, x+.4, Y-11.6, Y-9.4, 82, deep-30, 'alu') for x in np.arange(-19, 33, 2.6)]; b.prism(rect(8-h, zc-h, 8+h, zc+h), Y-7.4, Y-3.5, 'alu'); [screw(b, x, Y-9.4, z, 1.8, 'steel') for x, z in ((52, 84), (52, deep-8), (-36, 60), (-16, deep-8), (-36, 120))]
+    else: b.box(4-h, 12+h, Y-5, Y-3.5, zc-h-4, zc+h+4, 'black_metal'); [b.box(4-h+i*2.4, 4.8-h+i*2.4, Y-11, Y-5, zc-h-4, zc+h+4, 'black_metal') for i in range(int((2*h+8)/2.4)+1)]
     c.part(H, 'Card heatsink', b, .1, 'Spreads the heat of the network processor into the passing air.')
 SPEC = {1: dict(c=SLOT[1], cages=[(165, 173.5, 200.5, 191), (203.5, 173.5, 239, 191)], rj=(269.5, 174, 300.5, 193), Y=4.9), 3: dict(c=SLOT[3], cages=[(166, 137, 201, 153.5), (202.5, 137, 237.5, 153.5)], Y=3.4)}
 def net():
@@ -54,6 +54,23 @@ def nic():
     c = Comp('NIC', '100 Gb Ethernet card'); F, G, s = 'Card bracket', 'Card board', SPEC[3]; o = s['c']; c.group(F, (0, -70, 0), 0, .6); c.group('Port cages', (0, -30, 0), .1, .7); c.group(G, rot=FLAT); c.group('Cooling plate', (0, 0, 46), .1, .85, rot=FLAT)
     H = [R(u-2.8, v-h/2, u+2.8, v+h/2) for u in [133.4, 142.2, 151, 159.8]+[244+i*8.75 for i in range(8)] for v, h in ((142.6, 7), (153, 7.6))]+[R(u-2.5, 156, u+2.5, 160) for u in [168.5+i*8.7 for i in range(4)]+[206+i*8.7 for i in range(4)]]
     b = B(); bracket(b, o, shift(unary_union([R(*q) for q in s['cages']]+H), o), 103, 310, 135, 161.2); c.part(F, 'Card bracket', b, 0, 'Steel plate that holds the card in its slot.'); card(c, F, G, s, 31, False); return c
+
+def m2c():
+    """slot 4: carrier for the two boot drives. The plain back of the board faces up and the drives hang underneath, as in the tray figure"""
+    c = Comp('M2C', 'Boot drive carrier'); F, G, D = 'Card bracket', 'Carrier board', 'Boot drives'; c.group(F, (0, -70, 0), 0, .6); c.group(G, rot=FLAT); c.group(D, (0, 0, -42), .1, .8, rot=FLAT); u, v = o = SLOT[4]; Y, t = -2., 1.5; V = Y+t
+    b = B(); bracket(b, o, hexes(shift(R(u-77, v-11, u+101, v+11), o), 3.4, .4), u-103.3, u+103.3, v-13, v+13); c.part(F, 'Card bracket', b, 0, 'Perforated, because no port is needed here.')
+    pl = rrect(-46, 2, 54, 152, 1).union(rect(-51, 42, -45, 98)); DX = (-17, 27); PZ = (21, 41); hl = [(x, z) for x in DX for z in PZ]+[(-34, 144), (46, 144)]; bx = (-51, 2, 54, 152)
+    im = [art(*bx, GREEN, 91, 8, [], [], [(-40, 12, 2.6, 'BOOT DRIVE CARRIER')], 0, 0), art(*bx, GREEN, 92, 8, [([(x, 104), (x, 122), (-44, 122)], 8, 1.) for x in DX], [], [], 60, 40)]; board_mat('m2pcb', 'Boot carrier board', *bx, *im, GREEN['base'])
+    b = B(); b.prism(pl.difference(unary_union([circ(*q, 1.7, 14) for q in hl])), Y, V, 'm2pcb'); c.part(G, 'Carrier board', b, 0, 'The plain back faces up. The drives are fixed to the underside.')
+    b = B(); [b.box(-50.8, -45.2, y0, y1, 44+i*2, 45.2+i*2, 'gold') for i in range(26) for y0, y1 in ((Y-.06, Y), (V, V+.06))]; c.part(G, 'PCIe edge contacts', b, 0, 'Plug sideways into the riser that slots 2 and 4 share.')
+    b = B(); [screw(b, x, Y, z, 2.7, 'steel') for x, z in hl]; [ringlathe(b, [(.01, 0), (2.6, 0), (2.6, 2.2), (.01, 2.2)], 'brass', (x, V, z), 1, 6) for x, z in hl[:4]]; c.part(G, 'Standoffs and screws', b, 0, 'The second pair of standoffs fits shorter drives.', recalc=True)
+    b, k, P = B(), B(), Parts(0, rect(-40, 112, 50, 148), []); [k.box(x-11, x+11, V, V+4.2, 99, 107, 'black') for x in DX]; e = B(); [chipset(e, [], x-3, x+3, 116, 122, 0, 6) for x in (-30, 5, 40)]; P.cells(8, 40, (-38, 126, 48, 146)); e.join(P.k); k.join(e, Matrix.Translation((0, V, 262)) @ Matrix.Rotation(pi, 4, 'X')); c.part(G, 'Drive sockets and small parts', k, 0, 'M.2 sockets. Small-part layout is illustrative.')
+    y = V+2.2; q = B()
+    for x in DX:
+        b.prism(rect(x-11, 19, x+11, 100).difference(circ(x, 19.6, 2, 14)), y, y+.8, 'pcbk'); [b.box(x-8, x+8, y+.8, y+2.1, z, z+17, 'chip') for z in (27, 46)]; b.box(x-7, x+7, y+.8, y+2.1, 80, 94, 'nickel'); b.box(x-8, x+8, y+.8, y+2., 67, 76, 'chip'); b.prism(rect(x-9.6, 29, x+9.6, 64), y+2.14, y+2.2, 'sticker'); [b.box(x-9+i*1.1, x-8.4+i*1.1, y+.8, y+.86, 97, 99, 'gold') for i in range(17)]
+        e = B(); text(e, '1.92 TB', x, 0, 4, 0, 'inkd'); text(e, 'M.2 NVMe', x, -7, 2.6, 0, 'inkd'); text(e, 'BOOT DRIVE', x, 6.4, 2.2, 0, 'inkd'); q.join(e, Matrix.Translation((0, y+2.24, 46.5)) @ Matrix.Rotation(pi, 4, 'X'))
+        ringlathe(q, [(.01, 0), (2.7, 0), (2.7, 1.2), (.01, 1.2)], 'steel', (x, y+.8, 21), 1, 16)
+    c.part(D, 'M.2 boot drives', b, 0, 'Two 1.92 TB NVMe drives hold the operating system. Two, so one can fail without taking the server down.'); c.part(D, 'Drive labels and screws', q, 0, 'Label design is illustrative.'); return c
 
 CAG = [(375.3, 177, 416.3, 196.6), (417.3, 177, 458.3, 196.6), (464.6, 177, 505.4, 196.6), (506.3, 177, 547.2, 196.6)]
 def osfp():
@@ -86,9 +103,9 @@ def io():
     b = B(); sheet(b, rrect(TX(93.5), TZ(268), TX(820.5+6), TZ(124), .8).difference(unary_union(usb+r45+cut+[vg.buffer(-.3), se.buffer(-.3), cd.buffer(-.3)]+[circ(TX(u), TZ(v), r*K+.15, 24) for u, v, r, _ in bt]+[circ(TX(u), TZ(v), 1.38, 10) for u, v in D])), 0, 1.4, 'mod')
     [b.box(TX(94), TX(826), 1.4, 9, *q, 'mod') for q in ((TZ(124)-1, TZ(124)), (TZ(268), TZ(268)+1))]; c.part(F, 'Tray panel', b, 0, 'Rear of the motherboard tray. Port positions follow NVIDIA\'s user guide.')
     b = B()
-    for i in (4, 5, 6):                                    # perforated covers
-        u, v = SLOT[i]; hh = 13 if i == 4 else 12.5; o = (u, v); e = B(); bracket(e, o, hexes(shift(R(u-77, v-hh+2, u+101, v+hh-2), o), 3.4, .4), u-103.3, u+103.3, v-hh, v+hh); b.join(e, Matrix.Translation((TX(u), 0, TZ(v))))
-    c.part(F, 'Perforated slot covers', b, 0, 'Let air through. In NVIDIA\'s guide slot 4, top right, holds the carrier for the two boot drives.')
+    for i in (5, 6):                                       # perforated covers
+        u, v = SLOT[i]; hh = 12.5; o = (u, v); e = B(); bracket(e, o, hexes(shift(R(u-77, v-hh+2, u+101, v+hh-2), o), 3.4, .4), u-103.3, u+103.3, v-hh, v+hh); b.join(e, Matrix.Translation((TX(u), 0, TZ(v))))
+    c.part(F, 'Perforated slot covers', b, 0, 'Let air through.')
     b = B()
     for u in (334, 794.8):
         for v in (138.5, 183): x, z = TX(u), TZ(v); ringlathe(b, [(2.7, 0), (4.9, 0), (4.9, 3.4), (4.4, 3.9), (3., 3.9), (2.7, 3.4), (2.7, 0)], 'black_metal', (x, 0, z), -1, 28); screw(b, x, -1.6, z, 2.7, 'steel')
