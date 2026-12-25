@@ -72,5 +72,5 @@ python3 .claude/skills/3d-product-teardown/kit/render.py build/tesla_cybercab.bl
 ```
 
 ```bash
-python3 tesla-cybercab-teardown/source/shots.py build/tesla_cybercab.blend build/renders 1600 32 trunk,trunk_rear,engine_bay,underside,charge_port
+python3 tesla-cybercab-teardown/source/shots.py build/tesla_cybercab.blend build/renders 1600 32 all_doors_open,trunk,trunk_rear,engine_bay,underside,charge_port
 ```
