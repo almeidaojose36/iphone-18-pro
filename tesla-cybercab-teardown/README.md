@@ -16,7 +16,7 @@ An editable Blender model and an interactive 3D page, built from the 14 pictures
 
 - Drag to rotate, scroll or pinch to zoom, right-drag to move.
 - View buttons: 3D, Front, Back, Left, Right, Top, Bottom, Exploded.
-- **Engine bay**, **Underside** and **Charge port** go straight to those angles and open the right parts.
+- **Trunk**, **Engine bay**, **Underside** and **Charge port** go straight to those angles and open the right parts.
 - **Take it apart** plays the teardown. The slider stops it anywhere.
 - **Open doors**, **Open hatch**, **Open hood**, **Open charge port**, **Cut-away side**, **See-through body** and **Wheels turn** work on the assembled car.
 - The tabs open each component on its own, with its own exploded view.
@@ -39,6 +39,7 @@ An editable Blender model and an interactive 3D page, built from the 14 pictures
 - Body outline, panel gaps, glass, light bar, bumpers, wheel covers, cabin layout, lettering.
 - Wheel sizes: front 700 mm, rear 766 mm, scaled from the side views.
 - Engine bay layout, hood frame, underbody layout, charging socket and orange cables, from pictures 12 to 14.
+- Trunk: moulded surround, rounded opening and seal, ribbed bulkhead, hatch lining, struts and cable conduits, from the open-hatch picture (9).
 - One motor at the front, and the order of the layers, from the exploded picture.
 
 **Where the pictures disagree**
@@ -71,5 +72,5 @@ python3 .claude/skills/3d-product-teardown/kit/render.py build/tesla_cybercab.bl
 ```
 
 ```bash
-python3 tesla-cybercab-teardown/source/shots.py build/tesla_cybercab.blend build/renders 1600 32 engine_bay,underside,charge_port
+python3 tesla-cybercab-teardown/source/shots.py build/tesla_cybercab.blend build/renders 1600 32 trunk,trunk_rear,engine_bay,underside,charge_port
 ```

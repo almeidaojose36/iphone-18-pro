@@ -43,7 +43,7 @@
  "notes": {
   "BODY": "Painted panels, glass, light bar and bumpers, traced from the photos. The charging socket sits behind the left rear wheel.",
   "DOOR": "The left butterfly door. The mechanism behind the lining is illustrative.",
-  "HATCH": "One panel with no rear window. The tail light strip lifts with it.",
+  "HATCH": "One panel with no rear window. The tail light strip lifts with it. The lining follows the open-hatch photo.",
   "CABIN": "Two seats, one screen, no steering wheel and no pedals. The body structure is illustrative.",
   "DRIVE": "One motor at the front, as the exploded photo shows. The parts inside the motor and inverter are illustrative.",
   "BATTERY": "Floor battery with a round wireless charging pad behind it. The underside follows the photo from below. The cells and wiring are illustrative.",
@@ -163,6 +163,22 @@
  "glass": 0.22,
  "shellLabel": "See-through body",
  "shots": {
+  "Trunk": {
+   "d": [
+    -0.32,
+    0.34,
+    -1
+   ],
+   "at": [
+    0,
+    112,
+    -165
+   ],
+   "zoom": 0.55,
+   "open": [
+    "hatch"
+   ]
+  },
   "Engine bay": {
    "d": [
     0.5,

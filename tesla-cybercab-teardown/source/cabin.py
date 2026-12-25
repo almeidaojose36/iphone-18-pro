@@ -1,5 +1,5 @@
 """Black body structure with the cabin, screen, seats and cargo tub. Structure follows the outer surface from the inside; its details are illustrative."""
-from body import *; import extras as X_
+from body import *; import extras as X_, trunk as T_
 C_ = CABIN
 def pt(G, y, z, d): return tuple(G.at(y, G.b_of(y, z, 2)[0], -d)[0][0])
 def struct(s, G, poly, depth=30, off=-30, m='body', cell=(28, 26), roll=3): return panel(s, G, poly, m, depth, off=off, cell=cell, roll=roll)
@@ -36,12 +36,10 @@ def cabin():
     both(b); c.part('Body structure', 'Rear wheel houses', b, 1.5, 'Inner halves of the rear arches, with the damper towers. '+ILL)
     b = B(); beam(b, (0, 700, 392), (0, 720, 392), 1, 1, 'body') if 0 else None
     for s_ in (-1, 1):
-        beam(b, (s_*742, -905, 250), (s_*742, 905, 262), 92, 120, 'body', 14); beam(b, (s_*500, 720, 400), (s_*500, 1960, 430), 74, 104, 'body', 12); beam(b, (s_*742, 880, 262), (s_*500, 1010, 400), 80, 90, 'body', 12); b.cyl((s_*560, 1325, 720), 82, 70, 'body2', 'z', 48, 62); beam(b, (s_*500, 1960, 430), (s_*700, 2010, 470), 60, 90, 'body', 10)
+        beam(b, (s_*742, -905, 250), (s_*742, 905, 262), 92, 120, 'body', 14); beam(b, (s_*500, 720, 400), (s_*500, 1960, 430), 74, 104, 'body', 12); beam(b, (s_*742, 880, 262), (s_*500, 1010, 400), 80, 90, 'body', 12); b.cyl((s_*590, 1325, 720), 66, 70, 'body2', 'z', 48, 46); beam(b, (s_*500, 1960, 430), (s_*700, 2010, 470), 60, 90, 'body', 10)
         for y in (-600, -200, 200, 600): beam(b, (s_*692, y, 318), (s_*742, y, 318), 90, 14, 'body', 3)
     beam(b, (-520, 720, 420), (520, 720, 420), 70, 90, 'body', 12); beam(b, (-520, 1960, 440), (520, 1960, 440), 70, 90, 'body', 12); c.part('Body structure', 'Sills and rear rails', b, 2, 'Main load paths. The sills also guard the battery from the side. '+ILL)
-    s = Sheet(); BW = Wall(BUMP, lambda s_, z: np.interp(s_, [0, 640, 860], [-74, -64, -52]), 200, 600, (0, 0, 400)); ye = float(BW.s_of_y(1850)); panel(s, BW.G, rrect(-ye, 310, ye, 470, 20, 4).difference(unary_union([rrect(q-50, 345, q+50, 435, 18, 4) for q in range(-800, 801, 160)])), 'body2', 34, cell=(26, 26), roll=3); place_sheet(c, 'Body structure', 'Rear bumper beam', s, 'Extruded aluminium beam. '+ILL); s = Sheet(); yq = float(BW.s_of_y(2030)); panel(s, BW.G, rrect(-yq, 476, yq, 560, 12, 4), 'body', 26, off=-6, cell=(26, 26), roll=4); place_sheet(c, 'Body structure', 'Rear end panel', s, 'Carries the hatch latch.')
-    s = Sheet(); jam = S['hatch'].buffer(-6).difference(S['hatch'].buffer(-92)).intersection(rect(980, -900, 2036, 900)); panel(s, C_, jam, 'body', 30, off=-24, cell=(26, 22), roll=3); place_sheet(c, 'Body structure', 'Hatch opening frame', s, 'The hatch seal presses on this frame.')
-    lp = np.array(S['hatch'].buffer(-98).intersection(rect(1010, -900, 2040, 900)).buffer(-60).buffer(60).exterior.coords)[::3]; V = C_.at(lp[:-1, 0], lp[:-1, 1], -20)[0]; b = B(); sweep(b, V, [(-9, -6), (9, -6), (9, 6), (0, 12), (-9, 6)], 'rubber', True); c.part('Body structure', 'Hatch seal', b, 0, 'Hollow rubber all round the cargo opening.', recalc=True)
+    s = Sheet(); BW = Wall(BUMP, lambda s_, z: np.interp(s_, [0, 640, 860], [-74, -64, -52]), 200, 600, (0, 0, 400)); ye = float(BW.s_of_y(1850)); panel(s, BW.G, rrect(-ye, 310, ye, 470, 20, 4).difference(unary_union([rrect(q-50, 345, q+50, 435, 18, 4) for q in range(-800, 801, 160)])), 'body2', 34, cell=(26, 26), roll=3); place_sheet(c, 'Body structure', 'Rear bumper beam', s, 'Extruded aluminium beam. '+ILL); s = Sheet(); yq = float(BW.s_of_y(2030)); panel(s, BW.G, rrect(-yq, 440, yq, 516, 12, 4), 'body', 26, off=-6, cell=(26, 26), roll=4); place_sheet(c, 'Body structure', 'Rear end panel', s, 'Carries the hatch latch.')
     # ---- nose
     b = B(); g = Polygon([(-690, 300), (690, 300), (690, 640), (610, 830), (-610, 830), (-690, 640)]).buffer(-20).buffer(20); g = g.difference(unary_union([circ(x, z, r) for x, z, r in ((-420, 640, 46), (420, 640, 46), (0, 700, 60), (250, 520, 36))])); b.prism(g, -945, -957, 'body'); [b.prism(rrect(x-16, 340, x+16, 800, 14, 4), -945, -972, 'body') for x in (-560, -330, -140, 140, 330, 560)]; c.part('Front crash structure', 'Firewall', b, 1.5, 'Separates the cabin from the drive unit. '+ILL)
     b = B(); bm = [(x, float(np.interp(abs(x), *zip(*BAR)))+84, 440) for x in np.linspace(-610, 610, 41)]; sweep(b, bm, [(-24, -52), (24, -52), (24, -8), (18, 0), (24, 8), (24, 52), (-24, 52)], 'body2')
@@ -83,11 +81,5 @@ def cabin():
     c.part('Centre console', 'Cup holders', b, 1, 'Two cup holders, as in the cabin photo.', recalc=True)
     b = B(); fl = rrect(-690, -930, 690, 690, 40, 5); b.prism(fl, 300, 308, 'body', 'z'); [beam(b, (-690, y, 322), (690, y, 322), 70, 30, 'body', 5) for y in (-440, 150, 600)]; c.part('Floor and carpet', 'Floor pan', b, 1, 'Sits directly on the battery case. '+ILL)
     b = B(); b.prism(rrect(-684, -800, 684, 640, 40, 6), 309, 318, 'carpet', 'z'); b.prism(Polygon([(-806, 312), (-806, 324), (-926, 560), (-938, 560), (-938, 548), (-820, 312)]), -680, 680, 'carpet', 'x'); [b.prism(rrect(-780, 316, 600, 372, 16, 4), *sorted((s_*672, s_*690)), 'carpet', 'x') for s_ in (-1, 1)]; c.part('Floor and carpet', 'Carpet', b, 3, 'One open, flat foot well across the whole car: there are no pedals.')
-    # ---- cargo tub
-    b = B(); Zt = lambda y: float(np.interp(y, AY, sil))-125; zf = 486; hw = 512
-    bulk = rrect(-hw, zf, hw, 1110, 60, 8); b.prism(bulk, 668, 680, 'trimdk'); [b.prism(rrect(x-22, zf+50, x+22, 1040, 18, 5), 678, 694, 'trimdk') for x in np.linspace(-420, 420, 9)]; [b.box(x-9, x+9, 692, 697, z, z+7, 'dark') for x in np.linspace(-420, 420, 9)[[1, 2, 4, 6, 7]] for z in range(760, 1000, 18)]
-    c.part('Cargo tub', 'Ribbed bulkhead', b, 2, 'Wall between seats and luggage, with air slots.')
-    b = B(); b.prism(rrect(-hw, 680, hw, 2030, 30, 5), zf-8, zf, 'trimdk', 'z'); [b.box(x-26, x+26, 720, 1990, zf, zf+5, 'trimdk') for x in np.linspace(-450, 450, 14)]; [b.prism(rrect(s_*250-130, 1985, s_*250+130, 2022, 8, 3), zf, zf+9, 'satin', 'z') for s_ in (-1, 1)]; c.part('Cargo tub', 'Load floor', b, 1.2, 'Flat slatted floor.')
-    b = B(); side = Polygon([(680, zf)]+[(y, Zt(y)) for y in np.arange(680, 2031, 30)]+[(2030, zf)]).buffer(-14).buffer(14); b.prism(side, hw-10, hw, 'carpet', 'x'); b.prism(outline(side, 26), hw-22, hw-8, 'trimdk', 'x'); b.prism(rrect(1500, 640, 1780, 820, 30, 5), hw-16, hw-8, 'trimdk', 'x'); both(b); c.part('Cargo tub', 'Lined side walls', b, 1.5, 'Carpeted sides with a storage pocket.')
-    b = B(); [rod(b, (s_*548, 1960, 830), (s_*536, 1330, 1080), 11, 'arm', 24) for s_ in (-1, 1)]; [rod(b, (s_*548, 1960, 830), (s_*541, 1600, 973), 15, 'trimdk', 24) for s_ in (-1, 1)]; c.part('Cargo tub', 'Hatch struts', b, 0, 'Powered struts lift the hatch.')
+    T_.surround(c); T_.tub(c)
     return c
