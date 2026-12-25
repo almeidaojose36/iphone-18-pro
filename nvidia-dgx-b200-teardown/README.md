@@ -20,12 +20,14 @@ A Blender-editable 3D model of the NVIDIA DGX B200, an air-cooled 10U AI server,
 - Size: 482.2 x 444 x 897.1 mm (width across the rack ears, 10U height, depth), from the blueprint and NVIDIA's documents. The depth is taken from the rack ears to the tips of the rear handles; the bezel and front handles stand in front of that.
 - Front, rear, top and side details are traced from the matching photos, except the network area at the rear.
 - The network area (the 2U motherboard tray) is traced from the port figure in NVIDIA's [user guide](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html): four OSFP ports in the centre, BlueField-3 cards in slots 1 and 2 (two QSFP112 ports and one RJ45 each), a 100 Gb/s Ethernet card in slot 3, and below them two USB ports, VGA, BMC (1 Gb/s), LAN (10 Gb/s), UID, power and BMC reset buttons, the code display and the serial port.
+- Inside, two network modules with four ConnectX-7 chips each sit on their own board in front of the processors, and four DensiLink cables run past the processors to the OSFP ports. This arrangement follows the network and motherboard tray figures in the same guide.
 - Eight B200 GPUs with 1,440 GB of memory in total, two NVSwitch chips, two Xeon Platinum 8570 processors, two M.2 drives for the operating system, eight U.2 data drives and six 3.3 kW supplies: [NVIDIA user guide](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html) and [product page](https://www.nvidia.com/en-us/data-center/dgx-b200/).
 
 ## Where the sources disagree
 - **Network ports:** the model follows NVIDIA's guide. The rear photo in `references/` shows something else: three modules with sixteen port cages each, and a different service panel.
 - **Colour of the network area:** NVIDIA's figure shows the whole tray in silver. The model keeps the dark panel of the rear photo, with silver card brackets.
 - **Boot drives:** NVIDIA puts the two M.2 drives on a carrier in slot 4. The model has them on the processor board, with a perforated cover in slot 4.
+- **Processor board:** moved 130 mm towards the rear to make room for the network modules, as in NVIDIA's tray figure. Two slots in the board let the copper bus bars through; those slots are not in any source.
 - **Rest of the rear:** follows the rear photo (exhaust grille, six supplies in a row). NVIDIA's figure shows a plain mesh instead of the hexagon grille. The blueprint, interior and exploded images each show a different rear.
 - **Rear fans:** fifteen, because the rear photo shows them behind the grille. No other image does.
 - **Drives:** eight, as in the front photo and NVIDIA's guide. The exploded image shows twelve on the processor tray.
@@ -33,10 +35,10 @@ A Blender-editable 3D model of the NVIDIA DGX B200, an air-cooled 10U AI server,
 - **Front fans:** twenty, as in the front photo. The exploded image shows four columns.
 
 ## Illustrative
-Everything the images do not show: all circuit board layouts and small parts, chip markings, the inside of the fans, drives, power supplies, network cards and OSFP module, the board behind the rear ports, the power backplane and bus bar routing, the exact die and memory layout of the GPU package, and the front button functions.
+Everything the images do not show: all circuit board layouts and small parts, chip markings, the inside of the fans, drives, power supplies, network cards and OSFP module, the small parts, connectors and exact size of the network modules and their board, the exact path of the DensiLink cables, the board behind the rear ports, the power backplane and bus bar routing, the exact die and memory layout of the GPU package, and the front button functions.
 
 ## Left out
-The two internal network modules with the eight ConnectX-7 cards, and the DensiLink cables that join them to the OSFP ports. Logos (none appear in the references), rating labels, transceivers, mains and network cables, and most internal wiring.
+Logos (none appear in the references), rating labels, transceivers, mains and external network cables, the drive cables and most other internal wiring.
 
 ## Rebuild
 ```bash
