@@ -1,0 +1,323 @@
+{
+ "title": "Xiaomi SkyNomad N90 Max teardown",
+ "slug": "skynomad_n90_max",
+ "description": "Interactive 3D teardown of the Xiaomi SkyNomad N90 Max. Rotate it, lower the pop-up roof, open the doors, hood and tailgate, pull it apart with a slider, or open each part on its own.",
+ "tabs": [
+  [
+   "ALL",
+   "Assembled"
+  ],
+  [
+   "LID",
+   "Roof lid"
+  ],
+  [
+   "TENT",
+   "Roof tent"
+  ],
+  [
+   "BODY",
+   "Body"
+  ],
+  [
+   "DOORF",
+   "Front door"
+  ],
+  [
+   "DOORB",
+   "Rear door"
+  ],
+  [
+   "BONNET",
+   "Hood"
+  ],
+  [
+   "HATCH",
+   "Tailgate"
+  ],
+  [
+   "CABIN",
+   "Cabin"
+  ],
+  [
+   "ENGINE",
+   "Engine"
+  ],
+  [
+   "POWER",
+   "Tank and motor"
+  ],
+  [
+   "BATTERY",
+   "Battery"
+  ],
+  [
+   "CHASSIS",
+   "Chassis"
+  ],
+  [
+   "WHEEL",
+   "Wheel"
+  ]
+ ],
+ "notes": {
+  "LID": "The lid is hinged at the rear. Its latches and seal are illustrative.",
+  "TENT": "Canvas, windows and arms traced from the side and front photos. The mattress is illustrative.",
+  "BODY": "Painted panels, glass, lights and bumpers, traced from the photos.",
+  "DOORF": "The left front door. The mechanism and lining are illustrative.",
+  "DOORB": "The left rear door. The mechanism and lining are illustrative.",
+  "BONNET": "Opens from the nose on two gas struts. The underside is illustrative.",
+  "HATCH": "Carries the light loop, rear window, spoiler and lettering.",
+  "CABIN": "Seats, bed, cabinets and dashboard follow the cutaway photo. The steel structure is illustrative.",
+  "ENGINE": "The M15DRE engine, generator and inverter. Its insides are in the separate engine teardown.",
+  "POWER": "Fuel tank, rear motor and orange cables from the exploded photo. The parts inside the motor are illustrative.",
+  "BATTERY": "The case follows the exploded photo. The cells inside and their number are illustrative.",
+  "CHASSIS": "Air springs, brakes, front motor and exhaust, laid out as in the exploded photo. Hidden details are illustrative.",
+  "WHEEL": "Eight-paddle wheel from the cutaway photo. All four are the same."
+ },
+ "views": {
+  "ALL": [
+   0.72,
+   0.42,
+   1
+  ],
+  "LID": [
+   0.6,
+   0.7,
+   1
+  ],
+  "TENT": [
+   0.8,
+   0.35,
+   1
+  ],
+  "BODY": [
+   0.72,
+   0.42,
+   1
+  ],
+  "DOORF": [
+   1,
+   0.18,
+   0.55
+  ],
+  "DOORB": [
+   1,
+   0.18,
+   0.45
+  ],
+  "BONNET": [
+   0.55,
+   -0.35,
+   1
+  ],
+  "HATCH": [
+   0.5,
+   0.35,
+   -1
+  ],
+  "CABIN": [
+   0.75,
+   0.6,
+   1
+  ],
+  "ENGINE": [
+   -0.62,
+   0.5,
+   1
+  ],
+  "POWER": [
+   0.8,
+   0.7,
+   1
+  ],
+  "BATTERY": [
+   0.6,
+   0.7,
+   1
+  ],
+  "CHASSIS": [
+   0.7,
+   0.6,
+   1
+  ],
+  "WHEEL": [
+   1,
+   0.25,
+   0.7
+  ]
+ },
+ "explodedViews": {
+  "ALL": [
+   0.95,
+   0.3,
+   1
+  ],
+  "LID": [
+   0.8,
+   0.4,
+   1
+  ],
+  "TENT": [
+   0.9,
+   0.4,
+   1
+  ],
+  "BODY": [
+   0.95,
+   0.4,
+   1
+  ],
+  "DOORF": [
+   0.55,
+   0.3,
+   1
+  ],
+  "DOORB": [
+   0.55,
+   0.3,
+   1
+  ],
+  "BONNET": [
+   0.75,
+   0.4,
+   1
+  ],
+  "HATCH": [
+   0.95,
+   0.35,
+   -0.8
+  ],
+  "CABIN": [
+   0.95,
+   0.45,
+   1
+  ],
+  "ENGINE": [
+   -0.55,
+   0.42,
+   1
+  ],
+  "POWER": [
+   0.9,
+   0.45,
+   1
+  ],
+  "BATTERY": [
+   0.75,
+   0.42,
+   1
+  ],
+  "CHASSIS": [
+   0.75,
+   0.5,
+   1
+  ],
+  "WHEEL": [
+   0.6,
+   0.3,
+   1
+  ]
+ },
+ "open": {
+  "roof": "Lower roof",
+  "doors": "Open doors",
+  "hood": "Open hood",
+  "hatch": "Open tailgate"
+ },
+ "vehicle": true,
+ "spinOff": true,
+ "spinLabel": "Wheels turn",
+ "lightLabel": "Lights",
+ "floor": true,
+ "metalLight": 1.15,
+ "normalBits": 9,
+ "snap": 128,
+ "ao": 9,
+ "glass": 0.22,
+ "shellLabel": "See-through body",
+ "shots": {
+  "Roof tent": {
+   "d": [
+    0.8,
+    0.3,
+    1
+   ],
+   "at": [
+    0,
+    225,
+    -95
+   ],
+   "zoom": 0.42
+  },
+  "Engine bay": {
+   "d": [
+    0.4,
+    0.8,
+    1
+   ],
+   "at": [
+    0,
+    95,
+    180
+   ],
+   "zoom": 0.36,
+   "open": [
+    "hood"
+   ]
+  },
+  "Dashboard": {
+   "d": [
+    -0.06,
+    0.36,
+    -1
+   ],
+   "at": [
+    14,
+    112,
+    78
+   ],
+   "zoom": 0.135,
+   "open": [
+    "doors"
+   ]
+  },
+  "Bed and cabinets": {
+   "d": [
+    -0.35,
+    0.4,
+    -1
+   ],
+   "at": [
+    0,
+    110,
+    -190
+   ],
+   "zoom": 0.32,
+   "open": [
+    "hatch"
+   ]
+  },
+  "Rear lights": {
+   "d": [
+    0.3,
+    0.12,
+    -1
+   ],
+   "at": [
+    0,
+    85,
+    -250
+   ],
+   "zoom": 0.36
+  },
+  "Underside": {
+   "d": [
+    0.62,
+    -0.8,
+    0.42
+   ],
+   "zoom": 0.95
+  }
+ }
+}

@@ -1,0 +1,68 @@
+# Xiaomi SkyNomad N90 Max teardown
+
+An editable Blender model and an interactive 3D page of the SkyNomad N90 Max with its pop-up roof, built from the 9 pictures in `references/`. Its engine has a detailed teardown of its own in [`../m15dre-engine-teardown`](../m15dre-engine-teardown).
+
+| File | What it is |
+|---|---|
+| `skynomad_n90_max_preview.html` | The interactive page. Download it and open it in any browser. It works offline. |
+| `skynomad_n90_max.blend` | The whole car, assembled, plus one scene per component. |
+| `components/` | Each component as its own `.blend`: roof lid, tent, body, doors, hood, tailgate, cabin, engine, tank and rear motor, battery, chassis, wheel. |
+| `renders/` | Still pictures of the key views. |
+| `references/` | The pictures the model follows. |
+| `source/` | The scripts that build everything. |
+
+## The page
+
+- Drag to rotate, scroll or pinch to zoom, right-drag to move.
+- View buttons: 3D, Front, Back, Left, Right, Top, Bottom, Exploded.
+- **Roof tent**, **Engine bay**, **Dashboard**, **Bed and cabinets**, **Rear lights** and **Underside** go straight to those angles and open the right parts.
+- **Take it apart** plays the teardown. The slider stops it anywhere.
+- **Lower roof**, **Open doors**, **Open hood**, **Open tailgate**, **See-through body** and **Wheels turn** work on the assembled car.
+- The tabs open each component on its own, with its own exploded view.
+- Click a part to read what it does, hide it, or show only that part.
+- The Background buttons include green, for keying. Press **H** to hide all controls while recording.
+
+## In Blender
+
+- Pick a scene at the top right: `00 Xiaomi SkyNomad N90 Max` is the whole car, the others are single components.
+- Press play to run the take-apart animation.
+- To pose it by hand, select the empty whose name starts with `EXPLODE_CONTROL` and open Object Properties > Custom Properties. `explode` pulls the car apart. In the assembled scene, `roof` lowers the pop-up roof, and `doors`, `hood` and `hatch` open the panels. All run from 0 to 1.
+- If the sliders do nothing, allow Python when Blender asks on opening: the drivers need it.
+- Parts are ordinary named meshes with their own materials. 1 Blender unit is 1 cm.
+- `Left` and `Right` are named from the driver's seat, facing forward.
+
+## Where the shape comes from
+
+**Read off the pictures and published figures**
+- Length 5285 mm, width 1998 mm, wheelbase 3080 mm, height 1925 mm with the roof down.
+- Body outline, panel gaps, glass, lamps, rear light loop, bumpers, trim, wheels and lettering.
+- Roof lid, tent, windows and folding arms, from the side, front and rear photos.
+- Seats, bed, cabinets, wood-look floor and dashboard, from the cutaway photo.
+- Battery case, tank, motors, orange cables, axles and the order of the layers, from the exploded photo.
+
+**Where the pictures disagree**
+
+| Detail | Disagreement | Used |
+|---|---|---|
+| Height with the roof up | The blueprint is labelled 2294 mm, but every photo shows the lid peaking near 2830 mm | Photos |
+| Wheels | Eight wide paddles in the cutaway photo, a finer mesh in the outside photos | Cutaway photo |
+| Seats | Four seats and a bed in the cutaway photo, six seats in the exploded photo | Four seats and a bed |
+| Engine direction | The see-through car photos show the intake pipes at the front, the engine photos the turbo | Engine photos |
+| Front and rear overhang | Drawn shorter on the blueprint than its own dimensions | Dimensions |
+| Badge on the rear pillar | Not readable | SKYNOMAD, a guess |
+| Second pair of characters on the tailgate | Garbled in the photo | Left out |
+
+**Illustrative (not visible in the pictures)**
+- The bare body structure, door mechanism, underside of the hood, insides of the motors, battery cells and their number, screen content, mattress, suspension details and most of the underside.
+
+**Sources for the figures:** [CarNewsChina](https://carnewschina.com/2026/09/07/xiaomi-launches-skynomad-n90-max-featuring-a-native-electric-pop-up-roof-cabin/), [Electrek](https://electrek.co/2026/07/10/xiaomi-skynomad-n90-erev-suv), [ArenaEV](https://www.arenaev.com/xiaomi_skynomad_n90_max_2026-specs-1016.php), [CnEVPost](https://cnevpost.com/2026/07/10/xiaomi-sky-nomad-suvs-regulatory-filing/).
+
+## Rebuild
+
+The car uses the engine scripts next door, so keep both folders together.
+
+```bash
+bash .claude/skills/3d-product-teardown/kit/make.sh skynomad-n90-max-teardown/source out
+```
+
+This also writes `skynomad_n90_max.glb` for other 3D software. It is not stored here because of its size.
