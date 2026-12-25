@@ -4,7 +4,7 @@ from common import *
 YRR, ZR = (lambda p: YF+(p-92)*856/848), (lambda p: (511.5-p)*444/457)
 YL, ZL = (lambda p: YR-(p-90)*856/840), (lambda p: (514.5-p)*444/557)
 TX, TY = (lambda p: (p-512.5)*430/511), (lambda p: YR-(p-119)*856/790)
-DECKZ, DECKY = 30., 150.; F0 = -396                         # height of the GPU baseboard, middle of the deck front to back (its rear edge ends 2 cm before the exhaust mesh); the front assembly ends at F0
+DECKZ, DECKY = 30., 41.; F0 = -396                         # height of the GPU baseboard, middle of the deck front to back (the board ends 135 mm before the rear face, measured in NVIDIA's GPU tray figure); the front assembly ends at F0
 def side(s):
     R = s > 0; c = Comp('SIDER' if R else 'SIDEL', ('Right' if R else 'Left')+' side wall'); P = 'Side wall'; c.group(P); c.group('Slide rail', (s*110, 0, 0), 0, .7); c.group('Inner frame', (-s*80, 0, 0), .1, .8); fy, fz = (YRR, ZR) if R else (YL, ZL)
     X_ = lambda a, e: sorted((s*(BW+a), s*(BW+e))); b, r, k = B(), B(), B()
@@ -41,7 +41,7 @@ def lid():
     for g, y0, y1 in (('Rear cover', 119, 401), ('GPU cover', 403, 709.5), ('Front cover', 711, 907)):
         b = B(); parts = [(257, 620.6), (622.4, 768)] if g == 'Rear cover' else [(257, 768)]
         for a, e in parts: b.prism(rect(TX(a), TY(y1), TX(e), TY(y0)), z, t, 'shell', 'z')
-        [b.box(*sorted((s*BW, s*(BW-1.3))), TY(y1)+1, TY(y0)-1, 211, z, 'shell') for s in (-1, 1)]; c.part(g, g, b, .3, {'GPU cover': 'Slides off without tools after releasing two latches. The front row of GPU coolers is below it.', 'Rear cover': 'Covers the rear row of GPU coolers and the switch chips.', 'Front cover': 'Fixed plate above the front fans.'}[g])
+        [b.box(*sorted((s*BW, s*(BW-1.3))), TY(y1)+1, TY(y0)-1, 211, z, 'shell') for s in (-1, 1)]; c.part(g, g, b, .3, {'GPU cover': 'Slides off without tools after releasing two latches. The GPU coolers are right below it.', 'Rear cover': 'Covers the switch chips and the empty space behind the GPU deck.', 'Front cover': 'Fixed plate above the front fans.'}[g])
     b = B(); [up(b, R(*q, 6)) for q in ((275, 140, 358, 156), (400, 140, 483, 156), (525, 140, 608, 156))]; up(b, R(283, 239, 314, 328, 4)); up(b, R(659, 144, 747, 380, 5)); c.part('Rear cover', 'Rear cover ribs', b, 0)
     b = B(); [up(b, R(*q, 7)) for q in ((278, 431, 297, 509), (728, 431, 747, 509), (278, 669, 748, 687))]; down(b, R(372, 404, 652, 431, 4)); c.part('GPU cover', 'GPU cover ribs', b, 0, 'Pressed ribs keep the wide sheet flat.')
     b = B(); f = R(285, 730, 741, 885, 6); tab = lambda y0, y1: poly([(TX(478), TY(y0)), (TX(488), TY(y1)), (TX(536), TY(y1)), (TX(546), TY(y0))]); f = round_in(f.difference(tab(728, 743)).difference(tab(887, 871)), 1.5); down(b, f); b.prism(f.buffer(-.8), t-.05, t+.25, 'shell', 'z'); [(b.prism(outline(R(*q, 3), 1.4), t+.2, t+1.3, 'black', 'z'), b.prism(R(*q, 3).buffer(-1.3), t+.2, t+.5, 'shell2', 'z'), b.prism(R(q[0]+3, q[3]-8, q[2]-3, q[3]-3, 1), t+.5, t+1.6, 'shell2', 'z')) for q in ((308, 829, 335, 872), (690, 829, 717, 872))]; c.part('Front cover', 'Front cover ribs', b, 0)
