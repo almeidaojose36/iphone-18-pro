@@ -49,6 +49,7 @@ An editable Blender model and an interactive 3D page, built from the 14 pictures
 | Overhangs | Blueprint text says front 790 / rear 760 mm. Its own drawing and both side photos show about 697 / 853 mm. | The photos |
 | Roof to hatch seam | The top photo puts it much further forward than the side photo and blueprint. | Side photo and blueprint |
 | Tail | Its curve differs between the top and side photos. | Close to the side photos |
+| Open doors | The open-trunk picture (9) leans them out further than the open-door picture (7). In (9) they would cut through the roof rail or dashboard on a single hinge. | As close to picture 9 as a single hinge allows without touching the body |
 | Steering wheel | Picture 14 shows one through the side window. The cabin picture shows none. | No steering wheel |
 
 **Illustrative (not visible in the pictures)**
