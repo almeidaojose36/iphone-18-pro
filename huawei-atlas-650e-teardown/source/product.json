@@ -1,0 +1,23 @@
+{
+  "title": "Huawei Atlas 650E teardown",
+  "slug": "huawei_atlas_650e",
+  "description": "Interactive 3D teardown of the Huawei Atlas 650E, an air-cooled 14U AI server with eight Ascend 950DT accelerators. Rotate it, take the covers off, pull it apart with a slider, or open a single part.",
+  "tabs": [["ALL", "Atlas 650E"], ["FRONT", "Front panel"], ["DECK", "Accelerator deck"], ["CHIP", "Ascend 950DT"], ["CPU", "Processor board"], ["PSU", "Power supply"], ["NET", "Network module"], ["FAN", "Fan"], ["DRIVE", "NVMe drive"], ["REAR", "Rear"], ["BASE", "Chassis"]],
+  "notes": {"ALL": "A 14U server: eight Ascend 950DT accelerators and two Kunpeng 950 processors, cooled only by air.", "FRONT": "Eight hot-swap fans, ten drives and two air doors.", "DECK": "Eight accelerator modules wired to each other in a full mesh.", "CHIP": "One accelerator module, 165 mm long, with its copper cooling tower.", "CPU": "Two processors with 24 memory sticks. Board layout is illustrative.", "PSU": "One of six. The inside is illustrative.", "NET": "One of two. Twenty optical ports. The inside is illustrative.", "FAN": "Two rotors that turn opposite ways. The inside is illustrative.", "DRIVE": "Carrier and solid-state drive. The inside is illustrative.", "REAR": "Twelve exhaust fans and the openings for power and network.", "BASE": "Tray, rails, power backplane and copper bus bars."},
+  "views": {"ALL": [0.62, 0.42, 1], "FRONT": [0.62, 0.42, 1], "DECK": [0.62, 0.55, 1], "CHIP": [0.6, 0.6, 1], "CPU": [0.62, 0.6, 1], "PSU": [-0.75, 0.4, 1], "NET": [0.5, 0.6, 1], "FAN": [0.62, 0.4, 1], "DRIVE": [0.62, 0.6, 1], "REAR": [0.62, 0.42, 1], "BASE": [0.62, 0.75, 1]},
+  "explodedViews": {"ALL": [0.72, 0.42, 1], "FRONT": [0.9, 0.4, 1], "DECK": [0.62, 0.4, 1], "CHIP": [0.6, 0.4, 1], "CPU": [0.62, 0.4, 1], "PSU": [-0.95, 0.45, 1], "NET": [0.5, 0.55, 1], "FAN": [0.95, 0.4, 1], "DRIVE": [0.62, 0.6, 1], "REAR": [0.9, 0.4, 1], "BASE": [0.62, 0.75, 1]},
+  "open": {"lid": "Remove top cover", "sides": "Remove side panels", "deck": "Lift out accelerators"},
+  "shots": {
+    "Accelerators": {"d": [0.55, 0.85, 1], "at": [0, 16, 8], "zoom": 0.62, "open": ["lid", "sides"]},
+    "Processors": {"d": [0.75, 0.95, 0.75], "at": [0, -18, 8], "zoom": 0.6, "open": ["lid", "sides", "deck"]},
+    "Drives": {"d": [0.25, 0.12, 1], "at": [0, -9.5, 45], "zoom": 0.38, "open": []},
+    "Rear ports": {"d": [-0.3, 0.15, -1], "at": [0, -15, -45], "zoom": 0.5, "open": []}
+  },
+  "metalLight": 1.25,
+  "faceUp": ["CHIP"],
+  "floor": true,
+  "snap": 256,
+  "normalBits": 10,
+  "lightLabel": "Status lights",
+  "shellLabel": "See-through covers"
+}
