@@ -25,10 +25,10 @@ A Blender-editable 3D model of the NVIDIA DGX B200, an air-cooled 10U AI server,
 
 ## Where the sources disagree
 - **Network ports:** the model follows NVIDIA's guide. The rear photo in `references/` shows something else: three modules with sixteen port cages each, and a different service panel.
-- **Colour of the network area:** NVIDIA's figure shows the whole tray in silver. The model keeps the dark panel of the rear photo, with silver card brackets.
+- **Colour of the network area:** silver with dark lettering, as in NVIDIA's figure. The rear photo shows it in black. The frame around it is still black, as in the photo.
 - **Processor board:** moved 130 mm towards the rear to make room for the network modules, as in NVIDIA's tray figure. Two slots in the board let the copper bus bars through; those slots are not in any source.
 - **Exhaust grille:** the plain silver mesh of NVIDIA's rear figure, with its green thumbscrews and levers. The rear photo shows a black hexagon grille instead.
-- **Power supplies:** six in a row, traced from the rear photo. NVIDIA's figure agrees on the number and position. The blueprint, interior and exploded images each show a different rear.
+- **Power supplies:** six in a row, traced from the rear photo. NVIDIA's figure agrees on the number and position. It shows a different supply, though: a bar handle along the bottom and a green release latch on the right. The blueprint, interior and exploded images each show a different rear.
 - **Rear fans:** left out, because NVIDIA's rear figure shows none. The rear photo shows fifteen behind the grille.
 - **GPU deck position:** estimated. Its rear edge ends 2 cm before the exhaust mesh, because NVIDIA's rear figure seems to show the GPU coolers just behind it. No source gives the distance. The top covers follow the top photo, so the rear cover now also covers the rear row of coolers.
 - **Drives:** eight, as in the front photo and NVIDIA's guide. The exploded image shows twelve on the processor tray.
