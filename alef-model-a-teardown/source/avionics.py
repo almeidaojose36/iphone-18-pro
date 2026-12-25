@@ -1,0 +1,25 @@
+"""Flight computer: finned case, printed board, three matching processors, connectors. Not visible in the photos, so everything inside is illustrative. Board lies flat (drawn facing the viewer, then laid down)."""
+from mech import *
+TH = dict(base=(18, 58, 44), pour=(23, 70, 53), tr=(36, 94, 72), via=(196, 176, 112), silk=(214, 222, 218))
+def avionics():
+    c = Comp('AVIONICS', 'Flight computer'); L = (-pi/2, 0, 0); G = c.group; G('Case', (0, 0, -70), 0, .9, rot=L); G('Circuit board', (0, 0, 40), .1, .9, rot=L); G('Heat spreaders', (0, 0, 150), .1, .9, rot=L); G('Lid', (0, 0, 290), 0, .8, rot=L); W, H = 150, 100                 # board coordinates: x across, z up the board, -y towards the lid
+    k = 8; F = art(-W, -H, W, H, TH, 11, k, buses=[([(-70, 30), (-40, 30), (-10, 30)], 14, .9), ([(10, 30), (40, 30), (66, 30)], 14, .9), ([(-95, -20), (-95, -52), (-60, -80)], 10, .9), ([(0, 5), (0, -40), (30, -76)], 12, .9), ([(95, -10), (95, -50), (70, -80)], 10, .9)], pours=[[(-146, 60), (-110, 60), (-110, 96), (-146, 96)], [(104, 52), (146, 52), (146, 96), (104, 96)], [(-146, -96), (-100, -96), (-120, -60), (-146, -60)]], texts=[(-140, -84, 5, 'FLIGHT CTRL'), (-104, 58, 4, 'CH A'), (-12, 58, 4, 'CH B'), (80, 58, 4, 'CH C')], n=150, refs=70); K = art(-W, -H, W, H, TH, 12, k, pours=[[(-120, -60), (120, -60), (120, 60), (-120, 60)]], n=120, refs=30)
+    board_mat('fcpcb', 'Green flight board', -W, -H, W, H, F, K, TH['base'])
+    b = B(); hol = unary_union([circ(sx*140, sz*90, 3.4, 20) for sx in (-1, 1) for sz in (-1, 1)]); b.prism(rrect(-W, -H, W, H, 5, 4).difference(hol), 0, 2.4, 'fcpcb'); c.part('Circuit board', 'Printed circuit board', b, 0, 'Three matching channels check each other many times a second. '+ILL)
+    ch, p, s, Q = B(), B(), B(), []
+    for i, x in enumerate((-92, 0, 92)):
+        ch.prism(rrect(x-20, 10, x+20, 50, 1.5, 2), 0, -3.4, 'subst'); ch.prism(rrect(x-13, 17, x+13, 43, 1, 2), -3.4, -5, 'die'); 
+        for j in range(4): X_ = x-27+j*18; ch.prism(rrect(X_-6, -14, X_+6, 0, .8, 2), 0, -2.4, 'chip'); leads(p, X_-6, X_+6, -14, 0, 0, 1.2, 1.2, 'x'); Q.append((X_-5, X_+5, -12, -2, -2.45, -1, (8, 13, 5, 3)[j]))
+        for a in range(11):
+            for q in (0, 1): smd(s, x-22.5+a*4.5, 56+q*4-(0 if q else 0), .8, 1.3, 0, -1.4, 'ceramic'); smd(s, x-22.5+a*4.5, 4+q*2.6, .8, .9, 0, -1.2, 'ceramic')
+    for i, x in enumerate((-60, -30, 30, 60)): ch.prism(rrect(x-9, -62, x+9, -40, .8, 2), 0, -2.6, 'chip'); leads(p, x-9, x+9, -62, -40, 0, 1.3, 1.5); Q.append((x-8, x+8, -59, -43, -2.65, -1, (3, 14, 7, 4)[i]))
+    for x, z in ((-128, 78), (122, 84), (122, 64), (-128, 20), (128, 20)): chokes(s, Q, x, z, 7, 0, 6, 10)
+    for x, z in ((-128, 50), (-112, 50), (104, 84), (104, 64), (-128, -20), (128, -20), (128, -40)): can(s, x, z, 0, 5.6, 12)
+    for i in range(24): smd(s, -58+i*5, -28, 1, 1.6, 0, -1.4, 'ceramic' if i % 4 else 'chip')
+    c.part('Circuit board', 'Processors and chips', ch, 0, 'One processor per channel. If one disagrees, the other two outvote it. '+ILL); c.part('Circuit board', 'Solder leads', p, 0, 'Silver legs that join the chips to the board.'); c.part('Circuit board', 'Capacitors and coils', s, 0, 'Keep the supply voltage steady.'); marks(c, 'Circuit board', 'Chip markings', Q, 'Laser lettering.')
+    b = B(); g = B()
+    for x in (-105, -35, 35, 105): b.prism(rrect(x-28, -H-6, x+28, -H+14, 4, 3), -2, -22, 'trimdk'); b.prism(rrect(x-24, -H-26, x+24, -H-6, 3, 3), -4, -20, 'trimdk'); [g.box(x-20+i*5.4, x-18+i*5.4, -8-q*7, -6-q*7, -H-24, -H-7, 'gold') for i in range(8) for q in (0, 1)]; [g.cyl((x+q*32, -20, -H-6), 3.6, -16, 'steel', 'z', 16) for q in (-1, 1)]
+    c.part('Circuit board', 'Wiring sockets', b, .8, 'Sensors, motors and screens plug in here.'); c.part('Circuit board', 'Gold contacts', g, 0, 'Gold does not rust, so the contact stays good.')
+    b = B(); [b.prism(rrect(x-22, 8, x+22, 52, 2, 2), -5.2, -8, 'copper') for x in (-92, 0, 92)]; [b.prism(rrect(x-19, 11, x+19, 49, 2, 2), -8, -10, 'tpad') for x in (-92, 0, 92)]; c.part('Heat spreaders', 'Copper heat spreaders', b, .4, 'Copper and soft pads pass heat to the finned lid.')
+    b = B(); o = rrect(-W-8, -H-8, W+8, H+8, 9, 5); b.prism(o, 14, 18, 'black_metal'); wall = outline(o, 5).difference(unary_union([rect(x-31, -H-20, x+31, -H) for x in (-105, -35, 35, 105)])); b.prism(wall, -24, 14, 'black_metal'); b.prism(outline(o, 5), 4, 14, 'black_metal'); [b.cyl((sx*140, 2.4, sz*90), 6, 12, 'nodea', 'y', 24) for sx in (-1, 1) for sz in (-1, 1)]; [b.prism(rrect(sx*(W+19)-13, sz*70-12, sx*(W+19)+13, sz*70+12, 4, 3).difference(circ(sx*(W+22), sz*70, 4, 16)), 13, 18, 'black_metal') for sx in (-1, 1) for sz in (-1, 1)]; c.part('Case', 'Case', b, .8, 'Milled aluminium box that keeps out dust and radio noise.')
+    b = B(); b.prism(o, -24, -28, 'black_metal'); [b.box(x-1.2, x+1.2, -44, -28, -H+6, H-6, 'black_metal') for x in np.arange(-W+4, W-3, 9.1) if 1]; s = B(); [screw(s, sx*(W+1), -28, sz*(H+1), 3.4) for sx in (-1, 1) for sz in (-1, 0, 1)]; c.part('Lid', 'Finned lid', b, .4, 'The fins shed heat into the rotor airflow.'); c.part('Lid', 'Lid screws', s, .2, 'Six screws.'); return c

@@ -1,0 +1,286 @@
+{
+ "title": "Alef Model A teardown",
+ "slug": "alef_model_a",
+ "description": "Interactive 3D teardown of the Alef Model A flying car. Rotate it, open the doors, roll it into flight position, look underneath, pull it apart with a slider, or open each part on its own.",
+ "tabs": [
+  [
+   "ALL",
+   "Assembled"
+  ],
+  [
+   "BODY",
+   "Body"
+  ],
+  [
+   "DOORL",
+   "Door"
+  ],
+  [
+   "POD",
+   "Cabin pod"
+  ],
+  [
+   "SEAT",
+   "Seat"
+  ],
+  [
+   "GIMBAL",
+   "Gimbal"
+  ],
+  [
+   "DECK",
+   "Rotor deck"
+  ],
+  [
+   "ROTOR",
+   "Rotor"
+  ],
+  [
+   "BATTERY",
+   "Battery"
+  ],
+  [
+   "CHASSIS",
+   "Frame"
+  ],
+  [
+   "AXLE",
+   "Axle"
+  ],
+  [
+   "WHEEL",
+   "Wheel"
+  ],
+  [
+   "AVIONICS",
+   "Flight computer"
+  ]
+ ],
+ "notes": {
+  "ALL": "Size from the blueprint: 5,090 mm long and 2,120 mm wide. The shape is traced from the photos.",
+  "BODY": "Traced from the side, front, rear and top photos. The mesh is open: air reaches the propellers through it.",
+  "DOORL": "The lower door carries mesh, paint and part of the cabin rim. The mechanism is illustrative.",
+  "POD": "Cockpit after the interior photo: yoke, wide flight display, centre screen and overhead switches.",
+  "SEAT": "Carbon bucket seat with blue stitching, after the interior photo.",
+  "GIMBAL": "Holds the cabin and turns it in flight. The bearing details are illustrative.",
+  "DECK": "Eight ducts, placed as in the top photo. The centre ring sits low, round the cabin floor.",
+  "ROTOR": "About 600 mm across, scaled from the top photo. The motor internals are illustrative.",
+  "BATTERY": "Two rows of dark modules, as in the exploded photo. The cells inside are illustrative.",
+  "CHASSIS": "Tubes, joints and boxes follow the exploded photo. What the boxes contain is illustrative.",
+  "AXLE": "Arms, springs and copper-coloured discs follow the exploded photo. The wheel motor is illustrative.",
+  "WHEEL": "Ten spokes in five pairs. Hidden behind a smooth cover on the finished car.",
+  "AVIONICS": "Not visible in any photo. The whole unit is illustrative."
+ },
+ "views": {
+  "ALL": [
+   0.72,
+   0.42,
+   1
+  ],
+  "BODY": [
+   0.72,
+   0.42,
+   1
+  ],
+  "DOORL": [
+   1,
+   0.3,
+   0.55
+  ],
+  "POD": [
+   0.72,
+   0.42,
+   1
+  ],
+  "SEAT": [
+   0.75,
+   0.4,
+   1
+  ],
+  "GIMBAL": [
+   0.72,
+   0.55,
+   1
+  ],
+  "DECK": [
+   0.72,
+   0.55,
+   1
+  ],
+  "ROTOR": [
+   0.6,
+   0.6,
+   1
+  ],
+  "BATTERY": [
+   0.6,
+   0.7,
+   1
+  ],
+  "CHASSIS": [
+   0.72,
+   0.55,
+   1
+  ],
+  "AXLE": [
+   0.6,
+   0.5,
+   1
+  ],
+  "WHEEL": [
+   1,
+   0.25,
+   0.7
+  ],
+  "AVIONICS": [
+   0.5,
+   0.9,
+   1
+  ]
+ },
+ "explodedViews": {
+  "ALL": [
+   0.95,
+   0.3,
+   1
+  ],
+  "BODY": [
+   0.95,
+   0.4,
+   1
+  ],
+  "DOORL": [
+   0.7,
+   0.4,
+   1
+  ],
+  "POD": [
+   0.9,
+   0.4,
+   1
+  ],
+  "SEAT": [
+   0.75,
+   0.4,
+   1
+  ],
+  "GIMBAL": [
+   0.72,
+   0.5,
+   1
+  ],
+  "DECK": [
+   0.8,
+   0.6,
+   1
+  ],
+  "ROTOR": [
+   0.6,
+   0.3,
+   1
+  ],
+  "BATTERY": [
+   0.75,
+   0.42,
+   1
+  ],
+  "CHASSIS": [
+   0.8,
+   0.6,
+   1
+  ],
+  "AXLE": [
+   0.6,
+   0.5,
+   1
+  ],
+  "WHEEL": [
+   0.7,
+   0.3,
+   1
+  ],
+  "AVIONICS": [
+   0.6,
+   0.5,
+   1
+  ]
+ },
+ "open": {
+  "doors": "Open doors",
+  "cruise": "Flight position"
+ },
+ "vehicle": true,
+ "spinOff": true,
+ "spinLabel": "Spin rotors and wheels",
+ "lightLabel": "Lights",
+ "floor": true,
+ "metalLight": 1.1,
+ "normalBits": 10,
+ "snap": 256,
+ "ao": 9,
+ "glass": 0.22,
+ "shellLabel": "See-through body",
+ "shots": {
+  "Cockpit": {
+   "d": [
+    0.95,
+    0.3,
+    -0.42
+   ],
+   "at": [
+    20,
+    100,
+    12
+   ],
+   "zoom": 0.33,
+   "open": [
+    "doors"
+   ]
+  },
+  "Driver view": {
+   "d": [
+    0,
+    0.3,
+    -1
+   ],
+   "at": [
+    13,
+    107,
+    36
+   ],
+   "zoom": 0.15
+  },
+  "Rotors": {
+   "d": [
+    0.35,
+    1,
+    0.75
+   ],
+   "at": [
+    0,
+    105,
+    150
+   ],
+   "zoom": 0.5
+  },
+  "Underside": {
+   "d": [
+    0.62,
+    -0.8,
+    0.42
+   ],
+   "zoom": 0.95
+  },
+  "In flight": {
+   "d": [
+    -1,
+    0.18,
+    0.42
+   ],
+   "zoom": 1,
+   "open": [
+    "cruise"
+   ]
+  }
+ }
+}
