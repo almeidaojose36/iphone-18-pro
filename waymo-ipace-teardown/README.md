@@ -35,7 +35,7 @@ An editable Blender model and an interactive 3D page of the Waymo robotaxi, buil
 ## Where the shape comes from
 
 **Read off the pictures**
-- Length 4682 mm and wheelbase 2990 mm, from the blueprint.
+- Length 4682 mm, wheelbase 2990 mm and body width 1895 mm, from the blueprint.
 - Body outline, panel gaps, glass, lamps, grille, bumpers, wheels, and the WAYMO and W lettering.
 - Roof sensor unit, corner sensors, grille sensor and rear camera, seen from outside.
 - Seats, dashboard, steering wheel, console and passenger screen (pictures 9 and 10).
@@ -52,7 +52,7 @@ An editable Blender model and an interactive 3D page of the Waymo robotaxi, buil
 | Roof height | The side photo is about 2.5% taller than the car's 1565 mm. | 1565 mm |
 
 **From general knowledge of the car, not from the pictures**
-- Height 1565 mm, width 1895 mm, and a battery of 432 flat pouch cells in 36 modules.
+- Height 1565 mm without the sensors, and a battery of 432 flat pouch cells in 36 modules.
 
 **Illustrative (not visible in the pictures)**
 - Insides of the lidar, radars and computers; insides of the motors, gearbox and inverter; battery module layout and wiring; door mechanism; suspension details; the bare body structure; the underside.
