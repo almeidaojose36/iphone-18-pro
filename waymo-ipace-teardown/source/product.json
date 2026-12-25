@@ -1,0 +1,325 @@
+{
+ "title": "Waymo Jaguar I-PACE teardown",
+ "slug": "waymo_ipace",
+ "description": "Interactive 3D teardown of the Waymo Jaguar I-PACE robotaxi. Rotate it, open the doors, hood and tailgate, see the sensors and boot computers, pull it apart with a slider, or open each part on its own.",
+ "tabs": [
+  [
+   "ALL",
+   "Assembled"
+  ],
+  [
+   "ROOF",
+   "Roof sensors"
+  ],
+  [
+   "PODF",
+   "Front corner sensors"
+  ],
+  [
+   "PODR",
+   "Rear corner sensors"
+  ],
+  [
+   "BODY",
+   "Body"
+  ],
+  [
+   "DOORF",
+   "Front door"
+  ],
+  [
+   "DOORB",
+   "Rear door"
+  ],
+  [
+   "BONNET",
+   "Hood"
+  ],
+  [
+   "HATCH",
+   "Tailgate"
+  ],
+  [
+   "CABIN",
+   "Cabin"
+  ],
+  [
+   "COMPUTE",
+   "Boot computers"
+  ],
+  [
+   "DRIVE",
+   "Motors and axles"
+  ],
+  [
+   "BATTERY",
+   "Battery"
+  ],
+  [
+   "WHEEL",
+   "Wheel"
+  ]
+ ],
+ "notes": {
+  "ROOF": "The main sensor unit. Outside traced from the photos. The spinning lidar and boards inside are illustrative.",
+  "PODF": "One unit sits on each front wing. The parts behind the dark cover are illustrative.",
+  "PODR": "One unit sits on each rear corner. The parts behind the dark cover are illustrative.",
+  "BODY": "Painted panels, glass, lamps and grille, traced from the photos.",
+  "DOORF": "The left front door. The mechanism behind the lining is illustrative.",
+  "DOORB": "The left rear door with the WAYMO lettering.",
+  "BONNET": "Opens from the nose on two gas struts, with its white inner frame and black sound pad.",
+  "HATCH": "Carries the spoiler, rear window, inner lamps and rear camera.",
+  "CABIN": "Front seats, rear bench, dashboard, steering wheel and the passenger screen. The body structure is illustrative.",
+  "COMPUTE": "The computers behind the rear seat, with their coolant hoses and cables. The boards inside are illustrative.",
+  "DRIVE": "Two motors, one per axle. The parts inside the motor and inverter are illustrative.",
+  "BATTERY": "Floor battery with a raised section under the rear seat. The inside layout is illustrative.",
+  "WHEEL": "Black fifteen-spoke wheel. All four are the same."
+ },
+ "views": {
+  "ALL": [
+   0.72,
+   0.42,
+   1
+  ],
+  "ROOF": [
+   0.72,
+   0.3,
+   1
+  ],
+  "PODF": [
+   1,
+   0.25,
+   0.9
+  ],
+  "PODR": [
+   0.9,
+   0.25,
+   -1
+  ],
+  "BODY": [
+   0.72,
+   0.42,
+   1
+  ],
+  "DOORF": [
+   1,
+   0.18,
+   0.55
+  ],
+  "DOORB": [
+   1,
+   0.18,
+   0.45
+  ],
+  "BONNET": [
+   0.55,
+   -0.35,
+   1
+  ],
+  "HATCH": [
+   0.5,
+   0.45,
+   -1
+  ],
+  "CABIN": [
+   0.72,
+   0.55,
+   1
+  ],
+  "COMPUTE": [
+   0.5,
+   0.55,
+   -1
+  ],
+  "DRIVE": [
+   0.7,
+   0.6,
+   1
+  ],
+  "BATTERY": [
+   0.6,
+   0.7,
+   1
+  ],
+  "WHEEL": [
+   1,
+   0.25,
+   0.7
+  ]
+ },
+ "explodedViews": {
+  "ALL": [
+   0.95,
+   0.34,
+   1
+  ],
+  "ROOF": [
+   0.95,
+   0.32,
+   1
+  ],
+  "PODF": [
+   1,
+   0.3,
+   0.7
+  ],
+  "PODR": [
+   0.9,
+   0.3,
+   -0.8
+  ],
+  "BODY": [
+   0.95,
+   0.4,
+   1
+  ],
+  "DOORF": [
+   0.55,
+   0.3,
+   1
+  ],
+  "DOORB": [
+   0.55,
+   0.3,
+   1
+  ],
+  "BONNET": [
+   0.75,
+   0.4,
+   1
+  ],
+  "HATCH": [
+   0.95,
+   0.35,
+   -0.8
+  ],
+  "CABIN": [
+   0.95,
+   0.45,
+   1
+  ],
+  "COMPUTE": [
+   0.7,
+   0.4,
+   -1
+  ],
+  "DRIVE": [
+   0.75,
+   0.5,
+   1
+  ],
+  "BATTERY": [
+   0.75,
+   0.42,
+   1
+  ],
+  "WHEEL": [
+   0.6,
+   0.3,
+   1
+  ]
+ },
+ "open": {
+  "doors": "Open doors",
+  "hood": "Open hood",
+  "hatch": "Open tailgate"
+ },
+ "vehicle": true,
+ "spinOff": true,
+ "spinLabel": "Wheels turn",
+ "lightLabel": "Lights",
+ "floor": true,
+ "metalLight": 1.15,
+ "normalBits": 10,
+ "snap": 256,
+ "ao": 9,
+ "glass": 0.22,
+ "shellLabel": "See-through body",
+ "shots": {
+  "Roof sensors": {
+   "d": [
+    0.7,
+    0.35,
+    1
+   ],
+   "at": [
+    0,
+    178,
+    -20
+   ],
+   "zoom": 0.3
+  },
+  "Motor bay": {
+   "d": [
+    0.45,
+    0.75,
+    1
+   ],
+   "at": [
+    0,
+    100,
+    140
+   ],
+   "zoom": 0.46,
+   "open": [
+    "hood"
+   ]
+  },
+  "Boot computers": {
+   "d": [
+    -0.35,
+    0.4,
+    -1
+   ],
+   "at": [
+    0,
+    85,
+    -185
+   ],
+   "zoom": 0.4,
+   "open": [
+    "hatch"
+   ]
+  },
+  "Dashboard": {
+   "d": [
+    -0.06,
+    0.36,
+    -1
+   ],
+   "at": [
+    14,
+    90,
+    78
+   ],
+   "zoom": 0.135,
+   "open": [
+    "doors"
+   ]
+  },
+  "Passenger screen": {
+   "d": [
+    0.02,
+    0.25,
+    -1
+   ],
+   "at": [
+    0,
+    72,
+    -15
+   ],
+   "zoom": 0.16,
+   "open": [
+    "doors"
+   ]
+  },
+  "Underside": {
+   "d": [
+    0.62,
+    -0.8,
+    0.42
+   ],
+   "zoom": 0.95
+  }
+ }
+}
