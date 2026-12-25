@@ -4,6 +4,7 @@ bpy.ops.wm.open_mainfile(filepath=os.path.abspath(sys.argv[1])); out, W, N = os.
 S = next(x for x in bpy.data.scenes if x.get('key') == 'ALL'); bpy.context.window.scene = S; c = next(o for o in S.objects if 'doors' in o.keys() and 'explode' in o.keys())
 # name: direction to the camera, target (cm), distance (cm), lens (mm), frame (1 closed, 130 exploded), sliders at 1
 V = {'three_quarter': ((.72, -1, .42), (0, 0, 72), 1020, 60, 1, ()), 'front': ((0, -1, .05), (0, 0, 80), 900, 80, 1, ()), 'side': ((1, 0, .02), (0, 0, 74), 1230, 80, 1, ()), 'back': ((0, 1, .1), (0, 0, 80), 900, 80, 1, ()), 'top': ((0, -.001, 1), (0, 0, 80), 1300, 60, 1, ()),
+     'side_right': ((-1, 0, .02), (0, 0, 74), 1230, 80, 1, ()),
      'exploded': ((.95, -1, .3), (0, 0, 308), 1830, 60, 130, ()), 'doors_open': ((1, -1, .42), (0, 0, 100), 960, 60, 1, ('doors',)), 'cockpit': ((1, .38, .26), (20, 0, 104), 330, 42, 1, ('doors',)), 'driver_view': ((0, 1, .3), (12, -36, 107), 74, 20, 1, ('doors',)),
      'underside': ((.75, -.62, -.8), (0, 0, 60), 1060, 60, 1, ()), 'in_flight': ((-1, -.35, .2), (0, 0, 155), 1080, 60, 1, ('cruise',))}
 l = bpy.data.lights.new('cabin fill', 'AREA'); l.energy = 9e4; l.size = 70; cab = bpy.data.objects.new('cabin fill', l); cab.location = (0, 25, 145); cab.visible_camera = False; S.collection.objects.link(cab)

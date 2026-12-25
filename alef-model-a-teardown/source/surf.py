@@ -100,6 +100,7 @@ def panel(sh, G, poly, m, depth=14., inner=None, off=0., cell=(24, 24), gap=0., 
     for g in polys((poly.buffer(-gap, join_style=1) if gap else poly).simplify(.22)):          # the grid lines still cut the edge, so it follows the surface
         P, F = cells(g, *cell)
         if not len(F): continue
+        if P[:, 0].min() < G.a[0]-30 or P[:, 0].max() > G.a[-1]+30: raise ValueError(f'panel runs off its surface: {P[:, 0].min():.0f}..{P[:, 0].max():.0f} outside {G.a[0]:.0f}..{G.a[-1]:.0f}')
         V, N = G.at(P[:, 0], P[:, 1], off); T = P if uv is None else np.array([uv(*p) for p in P])
         if G.sg < 0: F = [f[::-1] for f in F]
         sh.add(V, N, F, m, T)

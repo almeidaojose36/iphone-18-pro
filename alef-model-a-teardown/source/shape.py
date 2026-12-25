@@ -55,7 +55,7 @@ def lidz(x, y): b = LID.top(np.c_[np.abs(x), y])[:, 1]; return LID._at(LID.P, np
 def _rows(p, n):
     f, r = np.maximum(0, -n[:, 1])**1.5, np.maximum(0, n[:, 1])**1.5; ins = 10+80*f+30*r; q = p-n*ins[:, None]; zq = lidz(q[:, 0], q[:, 1]); zb = 194+95*f+110*r; o = lambda k: p-n*np.broadcast_to(k, zq.shape)[:, None]; v = lambda xy, z: np.c_[xy, np.broadcast_to(z, zq.shape)]
     return [v(q, zq), v(o(ins*.42), zq-34-20*(1-f)), v(o(6*f+8*r+2), zq-110), v(o(0), zq*.55+580*.45-49.5), v(o(0), 580), v(o(6+3*f+18*r), 470), v(o(16+6*f+64*r), 380+20*r), v(o(34+8*f+110*r), 300+40*f+40*r), v(o(66+10*f+140*r), zb)]
-WALL = Loop(_h, _rows, (0, 0, 500)); WALL_H = WALL.half
+WALL = Loop(_h, _rows, (0, 0, 500), ext=3400.); WALL_H = WALL.half          # far enough round for the one-piece tail panel
 _i = lambda y: np.array([10+80*max(0, -n)**1.5+30*max(0, n)**1.5 for n in y])
 SEAM = WALL.P[:, 0, :]; _k = (WALL.a >= -.1) & (WALL.a <= WALL.half+.1); SEAMH = SEAM[_k]
 side = lambda x, y, z, a: (x > 300) & (a > 0) & (a < WALL.half); front = lambda x, y, z, a: (np.abs(a) < 2300) & (y < -1500); rear = lambda x, y, z, a: (a > WALL.half-1290) & (a < WALL.half+1290) & (y > 1500)
