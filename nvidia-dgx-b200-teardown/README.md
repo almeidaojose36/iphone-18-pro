@@ -18,7 +18,7 @@ A Blender-editable 3D model of the NVIDIA DGX B200, an air-cooled 10U AI server,
 
 ## Measured or published
 - Size: 482.2 x 444 x 897.1 mm (width across the rack ears, 10U height, depth), from the blueprint and NVIDIA's documents. The depth is taken from the rack ears to the tips of the rear handles; the bezel and front handles stand in front of that.
-- Front, rear, top and side details are traced from the matching photos, except the network area at the rear.
+- Front, rear, top and side details are traced from the matching photos, except the network area and the exhaust grille at the rear.
 - The network area (the 2U motherboard tray) is traced from the port figure in NVIDIA's [user guide](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html): four OSFP ports in the centre, BlueField-3 cards in slots 1 and 2 (two QSFP112 ports and one RJ45 each), a 100 Gb/s Ethernet card in slot 3, the carrier with the two 1.92 TB M.2 boot drives in slot 4, and below them two USB ports, VGA, BMC (1 Gb/s), LAN (10 Gb/s), UID, power and BMC reset buttons, the code display and the serial port.
 - Inside, two network modules with four ConnectX-7 chips each sit on their own board in front of the processors, and four DensiLink cables run past the processors to the OSFP ports. This arrangement follows the network and motherboard tray figures in the same guide.
 - Eight B200 GPUs with 1,440 GB of memory in total, two NVSwitch chips, two Xeon Platinum 8570 processors, two M.2 drives for the operating system, eight U.2 data drives and six 3.3 kW supplies: [NVIDIA user guide](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html) and [product page](https://www.nvidia.com/en-us/data-center/dgx-b200/).
@@ -27,8 +27,9 @@ A Blender-editable 3D model of the NVIDIA DGX B200, an air-cooled 10U AI server,
 - **Network ports:** the model follows NVIDIA's guide. The rear photo in `references/` shows something else: three modules with sixteen port cages each, and a different service panel.
 - **Colour of the network area:** NVIDIA's figure shows the whole tray in silver. The model keeps the dark panel of the rear photo, with silver card brackets.
 - **Processor board:** moved 130 mm towards the rear to make room for the network modules, as in NVIDIA's tray figure. Two slots in the board let the copper bus bars through; those slots are not in any source.
-- **Rest of the rear:** follows the rear photo (exhaust grille, six supplies in a row). NVIDIA's figure shows a plain mesh instead of the hexagon grille. The blueprint, interior and exploded images each show a different rear.
-- **Rear fans:** fifteen, because the rear photo shows them behind the grille. No other image does.
+- **Exhaust grille:** the plain silver mesh of NVIDIA's rear figure, with its green thumbscrews and levers. The rear photo shows a black hexagon grille instead.
+- **Power supplies:** six in a row, traced from the rear photo. NVIDIA's figure agrees on the number and position. The blueprint, interior and exploded images each show a different rear.
+- **Rear fans:** fifteen, because the rear photo shows them behind the grille. No other image does, and NVIDIA's rear figure seems to show the GPU coolers directly behind the mesh.
 - **Drives:** eight, as in the front photo and NVIDIA's guide. The exploded image shows twelve on the processor tray.
 - **Processor coolers:** finned towers as in the interior photo. The exploded image shows flat copper blocks.
 - **Front fans:** twenty, as in the front photo. The exploded image shows four columns.
