@@ -88,6 +88,7 @@ def body():
     s = Sheet(); panel(s, CABIN, fr, 'glass', 4.5, back=False, cell=(24, 24), roll=.2); place_sheet(c, 'Windscreen', 'Windscreen glass', s, 'Laminated glass with a shallow 28 degree rake.')
     s = Sheet(); panel(s, CABIN, S['roof'], 'gold', 14, 'goldin', gap=2, cell=(24, 24)); place_sheet(c, 'Roof panel', 'Roof panel', s, 'Two pressed ridges stiffen the panel and guide air to the tail.')
     pair(c, 'Side rails', 'Roof rail', lambda a: panel(a, CABIN, S['rail'], 'gold', 16, 'goldin', gap=2, cell=(20, 18)), 'Single pressing from the windscreen base to the hatch.')
+    foot = S['door'].intersection(Polygon(CABIN.side(dense([(-960, 885), (-850, 885), (-850, 1010), (-960, 1010), (-960, 885)], 12))).buffer(0)); pair(c, 'Side rails', 'Pillar foot cover', lambda a: panel(a, CABIN, foot, 'gold', 5, 'goldin', gap=1.2, cell=(12, 12), roll=.6), 'Small cover between the pillar and the door, so the door corner swings clear.')
     # ---- rear quarters
     import extras as X_; qp = S['quarter'].buffer(-2.2, join_style=1)
     for k, nm in ((1, 'left'), (-1, 'right')): s = Sheet(); panel(s, CABIN, qp.difference(X_.FLAP).difference(X_.KUT) if k > 0 else qp, 'gold', 16, 'goldin', cell=(22, 20)); place_sheet(c, 'Quarter panels', 'Rear quarter, '+nm, s if k > 0 else mirrored(s), 'Carries the wide rear shoulder that tapers to the tail.')
