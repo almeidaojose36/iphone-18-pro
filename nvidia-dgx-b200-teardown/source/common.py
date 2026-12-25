@@ -190,6 +190,7 @@ def wire(b, pts, r, m, K=6, n=9):
     for i, q in enumerate(Q):
         d = Q[min(i+1, n-1)]-Q[max(i-1, 0)]; d = d/(np.linalg.norm(d) or 1); a = np.cross(d, up); a /= np.linalg.norm(a) or 1; c = np.cross(d, a); V += [tuple(q+r*(cos(2*pi*k/K)*a+sin(2*pi*k/K)*c)) for k in range(K)]
     return b.add(V, [(i*K+k, i*K+(k+1) % K, (i+1)*K+(k+1) % K, (i+1)*K+k) for i in range(n-1) for k in range(K)], m)
+DROP = 19.                                                  # the supplies are 1U high, so the motherboard tray and the lower edge of the exhaust mesh sit this much lower than in the rear photo
 def W(x, d, h): return (x, -h, d)                          # tray position (across, towards the rear, up) -> flat group coordinates
 class Parts:
     """places small parts in tidy rows, keeping clear of everything already on the board"""
