@@ -9,6 +9,7 @@ A Blender-editable 3D model of the NVIDIA DGX B200, an air-cooled 10U AI server,
 | `nvidia_dgx_b200_preview.html` | Interactive preview. Open it in a browser; it works offline |
 | `nvidia_dgx_b200.glb` | The same model for other 3D programs |
 | `renders/` | Still images |
+| `comparison/` | DGX H200, DGX B300 and GB200 NVL72 at true scale, next to the B200 |
 | `source/` | The scripts that build the model |
 
 ## In Blender

@@ -1,0 +1,14 @@
+{
+  "title": "DGX B200 comparison",
+  "slug": "nvidia_dgx_comparison",
+  "description": "The NVIDIA DGX B200 beside the DGX H200, the DGX B300 and a GB200 NVL72 rack, all at true scale.",
+  "tabs": [["ALL", "Lineup"], ["GEN", "H200 and B200"], ["H200", "DGX H200"], ["B200", "DGX B200"], ["B300", "DGX B300"], ["NVL", "GB200 NVL72"], ["NVC", "Compute tray"], ["NVS", "NVLink switch"], ["NVP", "Power shelf"], ["NVT", "Management switch"], ["H2C", "H200 cooler"]],
+  "notes": {"ALL": "Four machines at true scale. Untick one to hide it. Open its own tab to take it apart.", "GEN": "The B200 is 88 mm taller than the H200: two rack units for taller coolers.", "H200": "8U, 356 mm tall. The inside shows the GPU board and its coolers only.", "B200": "Outside only. The full teardown has its own page.", "B300": "10U, 442 mm tall, with twelve power supplies at the front and twenty fans at the rear. Outside only.", "NVL": "One rack: 18 compute trays, 9 NVLink switch trays and 8 power shelves, cooled by liquid. Outside only.", "NVC": "Two Grace processors and four Blackwell GPUs. Front only.", "NVS": "Two NVLink switch chips. Front only.", "NVP": "Six supplies of 5.5 kW. Front only.", "NVT": "Ethernet for monitoring. Front only.", "H2C": "The shape is that of the B200 cooler at two thirds of the height. Height estimated from NVIDIA's rear figure."},
+  "views": {"ALL": [0.25, 0.2, 1], "GEN": [0.3, 0.25, 1], "H200": [0.62, 0.4, 1], "B200": [0.62, 0.4, 1], "B300": [0.62, 0.4, 1], "NVL": [0.7, 0.25, 1], "NVC": [0.4, 0.5, 1], "NVS": [0.4, 0.5, 1], "NVP": [0.4, 0.5, 1], "NVT": [0.4, 0.5, 1], "H2C": [0.62, 0.4, 1]},
+  "explodedViews": {"ALL": [0.35, 0.3, 1], "GEN": [0.3, 0.25, 1], "H200": [0.7, 0.5, 1], "B200": [0.7, 0.4, 1], "B300": [0.7, 0.4, 1], "NVL": [0.8, 0.3, 1], "NVC": [0.4, 0.5, 1], "NVS": [0.4, 0.5, 1], "NVP": [0.4, 0.5, 1], "NVT": [0.4, 0.5, 1], "H2C": [0.62, 0.4, 1]},
+  "metalLight": 1.25,
+  "floor": true,
+  "snap": 256,
+  "normalBits": 10,
+  "lightLabel": "Status lights"
+}
