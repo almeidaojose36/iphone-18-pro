@@ -80,6 +80,7 @@ def materials():
     redo('cumill2', 'Machined copper plate', (190, 124, 94), 1, .3, 'brush', 90, .10, .012, .3); redo('cu', 'Copper bar', (196, 126, 94), 1, .3, 'cast', 60, .08, nstr=.15); redo('rim', 'Worn painted edge', (124, 126, 129), .6, .36); redo('grey', 'Brushed steel', (158, 160, 163), 1, .36, 'brush', 160, .08, nstr=.25)
     redo('dimm', 'Memory board', (22, 62, 40), 0, .42); redo('blk', 'Black painted steel', (34, 35, 37), .25, .42, 'powder', 26, .1, nstr=.15); redo('blk2', 'Black panel', (26, 27, 29), .2, .5, 'powder', 40, .1, nstr=.5)
     redo('plate', 'Nickel-plated cold plate', (190, 184, 174), 1, .33, 'cast', 60, .12, nstr=.3); redo('heatcu', 'Copper fins', (196, 124, 92), 1, .3); redo('wirecu', 'Copper cable', (186, 116, 86), .9, .33)
+    redo('ringg', 'Grey locking ring', (150, 152, 156), 0, .45); redo('aledx', 'Amber fault light', (255, 120, 8), 0, .3, emit=1.1)
     redo('gled', 'Green light', (120, 230, 60), 0, .3, emit=1.5); redo('aled', 'Amber light', (240, 190, 60), 0, .3, emit=1.); redo('white3', 'White connector', (206, 204, 196), 0, .5)
     # DGX B200 colours, sampled from the photos
     redo('shell', 'Black powder-coated steel', (48, 49, 52), .4, .42, 'powder', 45, .10, nstr=.3); redo('shell2', 'Black door panel', (46, 47, 50), .4, .42, 'powder', 40, .08, nstr=.3); redo('ear', 'Black rack ear', (58, 59, 62), .4, .42, 'powder', 60, .10, nstr=.7)

@@ -7,8 +7,8 @@ def cpu():
     dx = [s*CPUX+t*(45+i*7.5) for s in (-1, 1) for t in (-1, 1) for i in range(8)]
     bus = [([(s*CPUX+t*30, CPUZ-30+j*0), (s*CPUX+t*94, CPUZ-30)], 40, 1.2) for s in (-1, 1) for t in (-1, 1) for j in (0,)]+[([(s*CPUX, 20), (s*CPUX, 90), (s*60, 130)], 34, 1.3) for s in (-1, 1)]+[([(s*CPUX, -80), (s*CPUX, -190)], 44, 1.3) for s in (-1, 1)]
     im = [art(*bx, GREEN, s, 5, bus, [[(150, 150), (206, 150), (206, 206), (150, 206)], [(-60, -206), (60, -206), (60, -170), (-60, -170)]], [(-52, 66, 4, 'DGX B200  MAIN BOARD')], 280, 190) for s in (41, 42)]; board_mat('cpub', 'Processor main board', *bx, *im, GREEN['base'])
-    SL = [rect(155, 77, 210, 96), rect(-210, 77, -155, 96)]; b = B(); pg = rrect(*bx, 3).difference(unary_union(SL)).difference(unary_union([circ(x, z, 2, 16) for x, z in MH])); b.prism(pg, Y, Y+.4, 'cpub'); b.prism(pg.buffer(-.05), Y+.4, Y+2.4, 'fr4g'); c.part(G, 'Main board', b, 0, 'Joins the two processors to memory, drives, network and the GPUs above. The two slots let the copper bus bars through.'); b = B(); [screw(b, x, Y, z, 3, 'steel') for x, z in MH]; c.part(G, 'Board screws', b, 0)
-    used = SL+[circ(x, z, 5) for x, z in MH]+[rect(s*CPUX-40, CPUZ-52, s*CPUX+40, CPUZ+52) for s in (-1, 1)]+[rect(x-3.8, CPUZ-73, x+3.8, CPUZ+73) for x in dx]
+    b = B(); pg = rrect(*bx, 3).difference(unary_union([circ(x, z, 2, 16) for x, z in MH])); b.prism(pg, Y, Y+.4, 'cpub'); b.prism(pg.buffer(-.05), Y+.4, Y+2.4, 'fr4g'); c.part(G, 'Main board', b, 0, 'Joins the two processors to memory, drives, network and the GPUs above.'); b = B(); [screw(b, x, Y, z, 3, 'steel') for x, z in MH]; c.part(G, 'Board screws', b, 0)
+    used = [circ(x, z, 5) for x, z in MH]+[rect(s*CPUX-40, CPUZ-52, s*CPUX+40, CPUZ+52) for s in (-1, 1)]+[rect(x-3.8, CPUZ-73, x+3.8, CPUZ+73) for x in dx]
     # ---- sockets, processors, coolers
     b, k = B(), B()
     for s in (-1, 1):
@@ -24,7 +24,7 @@ def cpu():
     for s in (-1, 1): x = s*CPUX; b.prism(rrect(x-28.6, CPUZ-37.6, x+28.6, CPUZ+37.6, 1), Y-4.6, Y-3.1, 'subst'); lid.prism(rrect(x-25, CPUZ-33, x+25, CPUZ+33, 2), Y-7, Y-4.6, 'plate'); mk.box(x-20, x+20, Y-7.04, Y-7, CPUZ-25, CPUZ+25, 'kunp'); [smd(b, x+a*26.6, CPUZ-30+j*3.3, .5, .9, Y-5.2, Y-4.6, 'ceramic') for a in (-1, 1) for j in range(19)]
     c.part('Processors', 'Processor substrate', b, 0, 'Fans the tiny contacts of the chip out to the socket.'); c.part('Processors', 'Processor lid', lid, .4, 'Two Intel Xeon Platinum 8570 processors run the system and feed the GPUs. Package shape and lettering are illustrative.'); c.part('Processors', 'Processor lettering', mk, 0)
     for s, nm in ((-1, 'Left '), (1, 'Right ')):
-        n0 = len(c.objs); tower(c, 'Processor coolers', 37, 52, Y-7.1, 112, 4, pre=nm, bolts=[(a*33.5, e*43.5) for a in (-1, 1) for e in (-1, 1)])
+        n0 = len(c.objs); tower(c, 'Processor coolers', 37, 52, Y-7.1, 63, 4, pre=nm, bolts=[(a*33.5, e*43.5) for a in (-1, 1) for e in (-1, 1)])
         for o in c.objs[n0:]: o.location += Vector((s*CPUX, 0, CPUZ))*U
     # ---- memory
     b, k, l, g = B(), B(), B(), B()

@@ -15,7 +15,7 @@ def mid():
     win = [rrect(max(a, -186), z0, min(b, 186), z1, 5) for x in cols for a, b in ((x-32, x+32),) for z0, z1 in ((-132, -66), (-54, 10))]
     hole = unary_union(win+[circ(*q, 2, 14) for q in MH])
     im = [art(*bx, GREEN, s, 6, [([(x, -140), (x, 16)], 9, 1.) for x in rib]+[([(-190, z), (190, z)], 8, 1.) for z in (-60, -139)], [], [(-22, 51, 3.4, 'MIDPLANE')], 190, 110) for s in (91, 92)]; board_mat('midpcb', 'Midplane circuit board', *bx, *im, GREEN['base'])
-    b = B(); b.prism(rrect(*bx, 2).difference(hole), -2.6, 0, 'midpcb'); c.part(G, 'Midplane circuit board', b, 0, 'Both trays plug into it from the rear, so they slide out without unplugging a cable. The openings let air from the fans through.')
+    b = B(); b.prism(rrect(*bx, 2).difference(hole), -2.6, 0, 'midpcb'); c.part(G, 'Midplane circuit board', b, 0, 'Both trays plug into it from the rear, so they slide out without unplugging a cable. Copper bars bring the power to its lower corners. The openings let air from the fans through.')
     b = B()
     for x, w in NCON:                                     # collars that close over the network board's connectors
         a = w/2+.8; b.prism(rect(x-a-1.1, NZ+.6, x+a+1.1, NZ+21.6).difference(rect(x-a, NZ, x+a, NZ+20.2)), 0, 5, 'black')
@@ -28,7 +28,7 @@ def mid():
         for z0, z1 in ((-128, -64), (6, 56)): b.box(*sorted((s*188, s*202.6)), .01, 1.4, z0, z1, 'galv'); b.box(*sorted((s*201.2, s*202.6)), 1.4, 16, z0, z1, 'galv')
     [screw(b, x, 1.4, z, 2.8, 'steel', 'y', 1) for x, z in MH]; c.part(G, 'Midplane brackets', b, 0, 'Hold the midplane to the frame. Illustrative.')
     # ---- small parts on the front face, on the solid strips above and below the openings
-    used = [circ(*q, 5) for q in MH]+[g.buffer(1) for g in win]+[rect(-26, 47, 26, 58)]; P = Parts(-2.6, rect(*bx).buffer(-3), used); P.cells(21, 260, (-198, 14, 198, 55)); P.cells(22, 200, (-198, -166, 198, -135)); c.part(G, 'Small parts', P.k, 0, 'Layout is illustrative.')
+    used = [circ(*q, 5) for q in MH]+[g.buffer(1) for g in win]+[rect(-26, 47, 26, 58)]+[rect(*sorted((s*186, s*202))[:1], -170, *sorted((s*186, s*202))[1:], -126) for s in (-1, 1)]; P = Parts(-2.6, rect(*bx).buffer(-3), used); P.cells(21, 260, (-198, 14, 198, 55)); P.cells(22, 200, (-198, -166, 198, -135)); c.part(G, 'Small parts', P.k, 0, 'Layout is illustrative.')
     # ---- bridge board, lying flat: local z runs to the rear, y = -height
     Y = -DZ; bb = (-198, 3, 198, BR); im = [art(*bb, GREEN, s, 6, [([(x, 16), (x, 74)], int(w/2.4), 1.) for x, w in tabs], [], [(-20, 40, 3, 'BRIDGE BOARD')], 160, 90) for s in (93, 94)]; board_mat('brpcb', 'Bridge circuit board', *bb, *im, GREEN['base'])
     SH = [(s*192, z) for s in (-1, 1) for z in (22, 84)]; pg = unary_union([rrect(-198, 15, 198, BR, 2)]+[rect(x-w/2, 3, x+w/2, 16) for x, w in tabs]).difference(unary_union([circ(*q, 2, 14) for q in SH]))

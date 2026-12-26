@@ -2,10 +2,11 @@
 The order front to back (midplane connectors, GPUs, NVSwitch chips, GPUs) and the spacing follow the GPU tray figure in NVIDIA's user guide."""
 from common import *
 import gpumod as gm
+from net import text
 POS = [(x, z) for z in (-106, 147) for x in (-156, -52, 52, 156)]; LIFT = 11.8
 def deck(CH):
-    c = Comp('DECK', 'GPU deck'); c.group('Air coolers', (0, 0, 330), 0, .7, rot=FLAT); c.group('GPU modules', (0, 0, 160), .12, .85, rot=FLAT); N_ = 'NVSwitch cover'; c.group(N_, (0, 0, 245), .06, .75, rot=FLAT); G = 'GPU baseboard'; c.group(G, (0, 0, 50), .2, .95, rot=FLAT); S_ = 'Steel deck'; c.group(S_)
-    for i, (x, z) in enumerate(POS): m = Matrix.Translation((x, -LIFT, z)); embed(c, 'GPU modules', CH, gm.SHOW, m, f'GPU {i+1}'); embed(c, 'Air coolers', CH, gm.TOWER, m, f'Cooler {i+1}')
+    c = Comp('DECK', 'GPU deck'); c.group('Air coolers', (0, 0, 330), 0, .7, rot=FLAT); c.group('GPU lids', (0, 0, 205), .1, .82, rot=FLAT); c.group('GPU modules', (0, 0, 160), .12, .85, rot=FLAT); N_ = 'NVSwitch cover'; c.group(N_, (0, 0, 245), .06, .75, rot=FLAT); G = 'GPU baseboard'; c.group(G, (0, 0, 50), .2, .95, rot=FLAT); S_ = 'Steel deck'; c.group(S_)
+    for i, (x, z) in enumerate(POS): m = Matrix.Translation((x, -LIFT, z)); embed(c, 'GPU modules', CH, gm.SHOW, m, f'GPU {i+1}'); embed(c, 'GPU lids', CH, gm.LID, m, f'Lid {i+1}'); embed(c, 'Air coolers', CH, gm.TOWER, m, f'Cooler {i+1}')
     Y = 0.; bx = (-209, -250, 209, 250); MH = [(x, z) for x in (-104, 0, 104) for z in (-168, -22, 158, 243)]+[(x, -243) for x in (-126, 0, 126)]+[(x, z) for x in (-204, 204) for z in (-168, -22, 158)]
     bus = [([(x*1.5, -34), (x*1.5, -20), (x, -8)], 26, 1.2) for x in (-104, -36, 36, 104)]+[([(x, 44), (x*1.5, 58), (x*1.5, 76)], 26, 1.2) for x in (-104, -36, 36, 104)]
     TH = dict(COAL, tr=(56, 57, 58), via=(120, 104, 70)); im = [art(*bx, TH, s, 5, bus, [[(s_*205, -246), (s_*20, -246), (s_*20, -178), (s_*205, -178)] for s_ in (-1, 1)], [(-52, 230, 4, 'DGX B200  GPU BASEBOARD')], 260, 170) for s in (1, 2)]; board_mat('deckb', 'GPU baseboard', *bx, *im, COAL['base'])
@@ -19,12 +20,13 @@ def deck(CH):
         for a, e in [(a*45, e*69) for a in (-1, 1) for e in (-1, 1)]+[(a*45, e*36.5) for a in (-1, 1) for e in (-1, 1)]: ringlathe(f, [(.01, 0), (3.4, 0), (3.4, 8.8), (.01, 8.8)], 'brass', (x+a, Y, z+e), -1, 6)
     c.part(G, 'Module sockets', b, .15, 'Two high-density sockets under each GPU.', seg=1); c.part(G, 'Socket contacts', k, 0); c.part(G, 'Module support frames', f, .2, 'Stiffen the board under each GPU and carry its screws.', seg=1); c.part(G, 'Thermal pads', p, .1, 'Gold-plated pads that draw heat out of the board.')
     # ---- front: copper bars, capacitors, power switches
-    cu, b, Q, L_, hb = B(), B(), [], B(), B()
+    cu, b, Q, L_, hb, rt, rm = B(), B(), [], B(), B(), B(), B()
     for s in (-1, 1):
         cu.box(*sorted((s*22, s*158)), Y-17, Y-1, -194, -182, 'cu'); [cu.prism(circ(s*q, -188, 3.4, 6), Y-20, Y-17, 'steel') for q in (32, 74, 106, 148)]; b.box(*sorted((s*159, s*174)), Y-15, Y, -195, -181, 'polycan'); used.append(rect(*sorted((s*20, s*176))[:1], -197, *sorted((s*20, s*176))[1:], -179))
         for i in range(10): can(b, s*(28+i*15), -207, Y, 4.8, 13, 'can', 'chip')
         used.append(rect(*sorted((s*22, s*170))[:1], -213, *sorted((s*22, s*170))[1:], -201))
-        for i in range(9): x = s*(30+i*17); b.prism(rrect(x-6.6, -230, x+6.6, -217, 1), Y-9, Y, 'choke'); [b.box(x-3, x+3, Y-2, Y, *q, 'solder') for q in ((-230.8, -230), (-217, -216.2))]
+        for i in range(4):                                  # PCIe retimers, one per GPU, between the midplane connectors and the GPUs
+            x = s*(42+i*37); rt.prism(rrect(x-11.4, -228, x+11.4, -219, .4), Y-.9, Y, 'subst'); rt.prism(rrect(x-10.4, -227.2, x+10.4, -219.8, .4), Y-2, Y-.9, 'chip'); text(rm, 'ASTERA LABS', x, -222.3, 1.9, Y-2.03); text(rm, 'PCIe Gen5 RETIMER', x, -225.1, 1.2, Y-2.03); [smd(b, x-10+j*2, z, .5, .9, Y-.8, Y, 'ceramic') for j in range(11) for z in (-230.2, -216.9)]
         used.append(rect(*sorted((s*22, s*175))[:1], -232, *sorted((s*22, s*175))[1:], -215))
         for i in range(3): [b.prism(rrect(s*(186+j*9)-3.8, -233+i*17, s*(186+j*9)+3.8, -219+i*17, .8), Y-13, Y, 'polycan') for j in (0, 1)]
         used.append(rect(*sorted((s*181, s*201))[:1], -242, *sorted((s*181, s*201))[1:], -190))
@@ -45,6 +47,7 @@ def deck(CH):
     used += [rect(q[0]-2, q[2]-2, q[1]+2, q[3]+2) for q in Q]; P = Parts(Y, rect(*bx).buffer(-3), used); [P.ring(q) for q in Q if q[6] not in (10, 11, 13)]
     for x, z in POS: P.rows(x, z-81*(1 if z > 0 else -1), 26, 2, 3.4, 2.4, .5, .9)
     P.cells(8, 260, (-205, -16, 205, 60)); P.cells(10, 150, (-205, 223, 205, 246)); P.cells(9, 200, (-205, -246, 205, -168)); b.join(P.k)
+    c.part(G, 'PCIe retimers', rt, .05, 'Eight Astera Labs chips. They receive the worn PCIe Gen5 signals from the processors and send them on clean and strong. Position and number are illustrative.'); c.part(G, 'Retimer lettering', rm, 0)
     c.part(G, 'Copper power bars', cu, .4, 'Solid copper carries hundreds of amps across the board.'); c.part(G, 'Power coils', L_, .25, 'Smooth the current for the switch chips.'); c.part(G, 'Capacitors and small parts', b, 0, 'Layout is illustrative.'); marks(c, G, 'Chip markings', Q, 'Example markings.')
     b = B(); b.prism(rrect(-207, -29, 207, 69, 2).difference(unary_union([circ(x, -22, 2.2, 16) for x in (-204+6, 0, 204-6)])), Y-40.5, Y-39, 'shell'); [b.box(-207, 207, Y-39, Y-36, *q, 'shell') for q in ((-29, -27.8), (67.8, 69))]; [b.box(*sorted((s*207, s*205.8)), Y-39, Y-3, -14, 60, 'shell') for s in (-1, 1)]; c.part(N_, 'NVSwitch cover', b, .3, 'One black cover over both NVSwitch chips. It is open at the front and rear, so air still reaches their heatsinks.')
     b = B(); st = B(); gh = [rrect(x-34, z-52, x+34, z+52, 8) for x, z in POS]; sheet_axis(b, rect(-210, -254, 210, 254).difference(unary_union(gh)), -12.6, -11.2, 'galv', 'z'); [b.box(*sorted((s*210, s*208.6)), -254, 254, -24, -12.6, 'galv') for s in (-1, 1)]; [b.box(-208, 208, *q, -22, -12.6, 'galv') for q in ((-254, -252.6), (252.6, 254))]; c.part(S_, 'Steel deck', b, 0, 'A galvanised shelf carries the eight GPUs and more than twenty kilograms of coolers.'); [st.cyl((x, z, -11.2), 3.2, 8, 'brass', 'z', 6) for x, z in MH]; c.part(S_, 'Brass standoffs', st, 0, 'Hold the board clear of the steel.')

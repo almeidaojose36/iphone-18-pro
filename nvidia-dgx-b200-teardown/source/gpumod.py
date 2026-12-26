@@ -1,25 +1,34 @@
 """B200 GPU module, 100 x 148 mm, drawn from the exploded photo. Flat groups: local z runs to the rear, local y = -height. The board's top face is y = 0."""
 from common import *
+from net import text
 TOWER = ('Copper base', 'Cooling fins', 'Fin end plates', 'Heat pipes', 'Spring screws')
-SHOW = ('Package frame', 'Compute dies', 'Memory stacks', 'Underfill', 'Package substrate', 'Substrate capacitors', 'Module board', 'Power inductors', 'Large capacitors', 'Power stages and small parts', 'Edge contacts', 'Chip markings')
+SHOW = ('Package frame', 'Compute dies', 'Memory stacks', 'Underfill', 'Interposer', 'Package substrate', 'Substrate capacitors', 'Module board', 'Power inductors', 'Large capacitors', 'Power stages and small parts', 'Edge contacts', 'Chip markings')
 CORE = [(-16.4, .35, 16.4, 26.2), (-16.4, -26.2, 16.4, -.35)]; HBM = [(s*22.6-5.4, -25.9+i*13.1, s*22.6+5.4, -25.9+i*13.1+12.4) for s in (-1, 1) for i in range(4)]; TOP = -3.6; HOLES = [(a*45, e*36.5) for a in (-1, 1) for e in (-1, 1)]+[(a*45, e*69) for a in (-1, 1) for e in (-1, 1)]
+LID = ('Gold module lid', 'Lid lettering')
 def gpu():
     c = Comp('GPU', 'B200 GPU module'); F, D, S_, G, K = 'Package frame', 'Dies and memory', 'Package substrate', 'Module board', 'Board connectors'
-    c.group('Air cooler', (0, 0, 190), 0, .7, rot=FLAT); c.group(F, (0, 0, 128), .05, .75, rot=FLAT); c.group(D, (0, 0, 92), .12, .85, rot=FLAT); c.group(S_, (0, 0, 54), .2, .95, rot=FLAT); c.group(G, rot=FLAT); c.group(K, (0, 0, -40), .2, .95, rot=FLAT)
-    cooler(c, 'Air cooler', TOP-1.05, 153)
+    c.group('Air cooler', (0, 0, 190), 0, .7, rot=FLAT); L_ = 'Module lid'; c.group(L_, (0, 0, 156), .03, .73, rot=FLAT); c.group(F, (0, 0, 132), .05, .75, rot=FLAT); c.group(D, (0, 0, 112), .08, .8, rot=FLAT); c.group('Silicon bridges', (0, 0, 92), .12, .85, rot=FLAT); I_ = 'CoWoS-L interposer'; c.group(I_, (0, 0, 74), .16, .9, rot=FLAT); c.group(S_, (0, 0, 54), .2, .95, rot=FLAT); c.group(G, rot=FLAT); c.group(K, (0, 0, -40), .2, .95, rot=FLAT)
+    cooler(c, 'Air cooler', TOP-4.1, 150)
+    b = B(); b.prism(rrect(-40, -40, 40, 40, 2), TOP-4.05, TOP-1.05, 'champ'); b.prism(rrect(-40, -40, 40, 40, 2).difference(rrect(-36, -36, 36, 36, 1.6)), TOP-1.05, -4.3, 'champ'); c.part(L_, 'Gold module lid', b, .5, 'Spreads the heat of both dies and the memory into the cooler. Shape is illustrative.'); b = B(); text(b, 'B200', 0, 0, 9, TOP-4.07, 'inkd'); c.part(L_, 'Lid lettering', b, 0)
     b = B(); b.prism(rrect(-40, -40, 40, 40, 2).difference(rrect(-32.4, -31.4, 32.4, 31.4, 1.6)), -4.3, -1.5, 'alu'); c.part(F, 'Package frame', b, .45, 'A metal ring keeps the large package flat, so the cooler touches every chip evenly.')
     b = B(); [b.prism(rect(*p), TOP-1, TOP, 'b200') for p in CORE]; c.part(D, 'Compute dies', b, .06, 'Two dies side by side, joined so tightly that software sees one GPU.')
     b = B(); [b.prism(rect(*p), TOP-1, TOP, 'hbm') for p in HBM]; c.part(D, 'Memory stacks', b, .08, 'Eight stacks of HBM3e memory, 180 GB in total, millimetres away from the dies.')
     b = B(); al = unary_union([rect(*p).buffer(.02) for p in CORE+HBM]); b.prism(rrect(-29.4, -28, 29.4, 28, 1).difference(al), TOP-.55, TOP, 'fillet'); c.part(D, 'Underfill', b, 0, 'Resin that locks the dies in place.')
-    # ---- substrate
-    bx = (-39, -39, 39, 39); TL = dict(base=(24, 34, 44), pour=(28, 40, 52), tr=(42, 58, 72), via=(70, 78, 80), silk=(170, 186, 190)); k_ = 14; im = art(*bx, TL, 5, k_, [([(s*31, -36), (s*31, 36)], 22, .5) for s in (-1, 1)]+[([(-30, s*31), (30, s*31)], 18, .5) for s in (-1, 1)], [], [], 60, 0); d = ImageDraw.Draw(im); w = lambda x, z: ((x+39)*k_, (39-z)*k_)
+    # ---- CoWoS-L interposer with silicon bridges set into it
+    BR = [(x-5.4, -2.6, x+5.4, 2.6) for x in (-10.6, 0, 10.6)]+[(s*16.8-2.6, z+1.8, s*16.8+2.6, z+10.6) for s in (-1, 1) for z in [-25.9+i*13.1 for i in range(4)]]; IN = rrect(-30.2, -28.8, 30.2, 28.8, .8)
+    k_ = 20; bi = (-31, -30, 31, 30); IL = dict(base=(58, 40, 22), pour=(66, 46, 26), tr=(120, 84, 44), via=(150, 110, 60), silk=(190, 170, 130)); im = art(*bi, IL, 15, k_, [([(-28, z), (28, z)], 10, .35) for z in (-20, -9, 9, 20)], [], [], 90, 0); d = ImageDraw.Draw(im); w = lambda x, z: ((x+31)*k_, (30-z)*k_)
     for x0, y0, x1, y1 in CORE+HBM:                         # landing pads, seen once the dies lift off
         n, m = int((x1-x0-.8)/.66), int((y1-y0-.8)/.66)
         for i in range(n):
-            for j in range(m): u, v = w(x0+.4+(i+.5)*(x1-x0-.8)/n, y0+.4+(j+.5)*(y1-y0-.8)/m); d.ellipse((u-2.5, v-2.5, u+2.5, v+2.5), fill=(212, 176, 104))
+            for j in range(m): u, v = w(x0+.4+(i+.5)*(x1-x0-.8)/n, y0+.4+(j+.5)*(y1-y0-.8)/m); d.ellipse((u-3.5, v-3.5, u+3.5, v+3.5), fill=(212, 176, 104))
+    board_mat('cowos', 'CoWoS-L interposer', *bi, im, im, IL['base']); b = B(); pk = unary_union([rect(*q) for q in BR]); b.prism(IN.difference(pk.buffer(.03)), TOP, TOP+.3, 'cowos'); b.prism(IN.buffer(-.02), TOP+.3, TOP+.6, 'lami'); c.part(I_, 'Interposer', b, 0, 'Organic layer with fine copper wiring. It holds the dies and the memory side by side.')
+    b = B(); [b.prism(rect(*q), TOP+.01, TOP+.29, 'hbm') for q in BR]; c.part('Silicon bridges', 'Silicon bridges', b, 0, 'Small pieces of silicon set into the interposer. Three join the two compute dies at 10 TB/s, eight more link the memory. Number and size are illustrative.')
+    # ---- substrate
+    bx = (-39, -39, 39, 39); TL = dict(base=(24, 34, 44), pour=(28, 40, 52), tr=(42, 58, 72), via=(70, 78, 80), silk=(170, 186, 190)); k_ = 14; im = art(*bx, TL, 5, k_, [([(s*31, -36), (s*31, 36)], 22, .5) for s in (-1, 1)]+[([(-30, s*31), (30, s*31)], 18, .5) for s in (-1, 1)], [], [], 60, 0); d = ImageDraw.Draw(im); w = lambda x, z: ((x+39)*k_, (39-z)*k_)
+    [d.ellipse((*[v-4 for v in w(x, z)], *[v+4 for v in w(x, z)]), fill=(206, 204, 196)) for x in np.linspace(-29.4, 29.4, 50) for z in np.linspace(-28, 28, 48)]      # solder bumps under the interposer
     d.polygon([w(-38, -38), w(-34.5, -38), w(-38, -34.5)], fill=(220, 184, 104)); bk = Image.new('RGB', im.size, TL['base']); e = ImageDraw.Draw(bk); [e.ellipse((u-6, v-6, u+6, v+6), fill=(212, 204, 186)) for u in range(20, im.size[0]-8, 21) for v in range(20, im.size[0]-8, 21)]
-    board_mat('sub', 'Package substrate', *bx, im, bk, TL['base']); b = B(); b.prism(rrect(*bx, 1), TOP+.5, TOP, 'sub'); b.prism(rrect(*bx, 1).buffer(-.05), -.7, TOP+.5, 'lami'); c.part(S_, 'Package substrate', b, 0, 'A dense miniature board that spreads thousands of tiny die contacts out to the solder balls below.'); b = B(); [b.box(x-.4, x+.4, -.7, -.02, z-.4, z+.4, 'solder') for x in np.linspace(-37, 37, 30) for z in np.linspace(-37, 37, 30)]; c.part(S_, 'Solder balls', b, 0, 'Solder joints carry power and data into the board. Number is illustrative.')
-    b = B(); [smd(b, x, s*29.8, .3, .55, TOP-.5, TOP, 'ceramic') for x in np.linspace(-27, 27, 38) for s in (-1, 1)]; [smd(b, s*30.9, z, .55, .3, TOP-.5, TOP, 'ceramic') for z in np.linspace(-26, 26, 38) for s in (-1, 1)]; c.part(S_, 'Substrate capacitors', b, 0, 'Smooth the supply right at the edge of the chip.')
+    board_mat('sub', 'Package substrate', *bx, im, bk, TL['base']); b = B(); b.prism(rrect(*bx, 1), TOP+1.1, TOP+.6, 'sub'); b.prism(rrect(*bx, 1).buffer(-.05), -.7, TOP+1.1, 'lami'); c.part(S_, 'Package substrate', b, 0, 'A dense miniature board that spreads thousands of tiny die contacts out to the solder balls below.'); b = B(); [b.box(x-.4, x+.4, -.7, -.02, z-.4, z+.4, 'solder') for x in np.linspace(-37, 37, 30) for z in np.linspace(-37, 37, 30)]; c.part(S_, 'Solder balls', b, 0, 'Solder joints carry power and data into the board. Number is illustrative.')
+    b = B(); [smd(b, x, s*29.8, .3, .55, TOP+.1, TOP+.6, 'ceramic') for x in np.linspace(-27, 27, 38) for s in (-1, 1)]; [smd(b, s*30.9, z, .55, .3, TOP+.1, TOP+.6, 'ceramic') for z in np.linspace(-26, 26, 38) for s in (-1, 1)]; c.part(S_, 'Substrate capacitors', b, 0, 'Smooth the supply right at the edge of the chip.')
     # ---- module board
     Y = 0.; bx = (-50, -74, 50, 74); bus = [([(s*20, e*40), (s*20, e*58)], 40, .8) for s in (-1, 1) for e in (-1, 1)]+[([(s*40, -30), (s*47, -20), (s*47, 20), (s*40, 30)], 7, .8) for s in (-1, 1)]
     A = [art(*bx, COAL, s, 9, bus, [[(-44, e*46), (44, e*46), (44, e*72), (-44, e*72)] for e in (-1, 1)], [(-16, 4, 5, 'B200')] if s == 8 else [], 90, 40) for s in (7, 8)]; d = ImageDraw.Draw(A[0]); w = lambda x, z: ((x+50)*9, (74-z)*9)

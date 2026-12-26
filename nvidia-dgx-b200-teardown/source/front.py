@@ -24,6 +24,9 @@ def front(FAN, DRV):
     for s in (-1, 1): ringlathe(b, [(.01, 0), (2.2, 0), (2.2, 3.4), (.01, 3.4)], 'hexgold', (FX(694.5+s*22), y-2.3, FZ(816)), -1, 6)
     c.part(E, 'Front USB and display ports', b, 0, 'For a keyboard and monitor when standing at the rack.'); b = B(); [b.cyl((a, y-1.9, e), 3.7, 3.2, 'shell2', n=32) for a, e in bt]; c.part(E, 'Power and ID buttons', b, 0, recalc=True)
     b = B(); [b.box(FX(u)-1.1, FX(u)+1.1, y-1.62, y-1.4, FZ(816)-1.1, FZ(816)+1.1, 'gled' if i < 2 else 'gund') for i, u in enumerate((591, 606, 621, 636))]; [b.box(FX(u)-1, FX(u)+1, y-1.62, y-1.4, FZ(v)-1, FZ(v)+1, 'cagef') for u in (152, 333, 514, 694) for v in (850, 887)]; c.part(E, 'Status lights and bay marks', b, 0)
+    # ---- fault light on the right ear, where NVIDIA's bezel figure shows it
+    fx, fz = 224, 105; tri = lambda q: Polygon([(fx+q*sin(k*2*pi/3), fz+q*cos(k*2*pi/3)) for k in range(3)]).buffer(.5); b = B(); b.prism(tri(3.2).difference(tri(2.3)), y-.5, y+.2, 'black'); b.prism(tri(2.3), y-.2, y+.2, 'gund'); c.part(E, 'Fault light', b, 0, 'Lights up amber when something fails, such as a power supply. Position from NVIDIA\'s guide.')
+    L_ = 'Fault light on'; c.group(L_); b = B(); b.prism(tri(2.35), y-.6, y-.21, 'aledx'); c.part(L_, 'Fault light, lit', b, 0, 'Amber: something needs attention.'); c.groups[L_].scale = (.0001,)*3
     # ---- champagne bezel: two hexagon grilles standing 27 mm proud, sides slanted
     yb, yf = y-.5, y-27; xo, xi = 213.6, FX(890)+1.2
     for nm, v0, v1, w0, w1, holes in (('Upper', 153, 453, 172, 446, lambda q: lattice(267, 99, q, 5.1)), ('Lower', 494, 803, 503, 788, lambda q: lattice(619, 88, q, 5.1))):

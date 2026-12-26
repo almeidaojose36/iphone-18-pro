@@ -56,7 +56,7 @@ def lid():
 def base():
     c = Comp('BASE', 'Chassis'); T, S_, D, G = 'Chassis tray', 'Deck rails', 'Power supply bay', 'Power backplane'; c.group(T); c.group(S_, (0, 0, 210), 0, .7); c.group('Processor tray', (0, -60, 105), .05, .75); c.group(D, (0, 190, 0), .1, .8); c.group(G, (0, 0, 250), .1, .8)
     b = B(); sheet_axis(b, rect(-BW+1.8, F0, BW-1.8, 425), -222, -220.6, 'shell', 'z'); sheet_axis(b, rect(-BW+2, F0, BW-2, 424), -220.6, -219.8, 'galv', 'z'); [b.box(*sorted((s*(BW-3), s*(BW-3.9))), F0, 350, -219.8, -157, 'galv') for s in (-1, 1)]; c.part(T, 'Chassis tray', b, 0, 'Black outside, bright galvanised steel inside. Everything else bolts into it.')
-    b = B(); sheet_axis(b, rect(-210, -315.5, 210, 232).difference(unary_union([rect(154, 98, 207, 119), rect(-207, 98, -154, 119)])), -158.2-DROP, -157.2-DROP, 'galv', 'z'); [b.box(*sorted((s*210, s*208.8)), -315.5, 232, -157.2-DROP, -138-DROP, 'galv') for s in (-1, 1)]; [b.cyl((x, z_+22, -157.2-DROP), 3.2, 4.8, 'brass', 'z', 6) for x in (-204, 0, 204) for z_ in (-202, -104, 62, 202)]; [b.cyl((x, z_-253, -157.2-DROP), 3.2, 4.8, 'brass', 'z', 6) for x in (-198, 0, 198) for z_ in (-54, 40)]; c.part('Processor tray', 'Processor tray', b, 0, 'Carries the processor board and the network board. It slides out as one drawer.')
+    b = B(); sheet_axis(b, rect(-209.9, -315.5, 209.9, 299), -173.3, -172.5, 'galv', 'z'); [b.box(*sorted((s*209.9, s*208.9)), -315.5, 415.5, -172.5, -91.1, 'galv') for s in (-1, 1)]; [b.cyl((x, z_+22, -172.5), 3.2, 1.1, 'brass', 'z', 6) for x in (-204, 0, 204) for z_ in (-202, -104, 62, 202)]; [b.cyl((x, z_-253, -172.5), 3.2, 1.1, 'brass', 'z', 6) for x in (-198, 0, 198) for z_ in (-54, 40)]; c.part('Processor tray', 'Processor tray', b, 0, 'Carries the processor board and the network board. It slides out as one drawer.')
     b = B()
     for s in (-1, 1): b.box(*sorted((s*211.6, s*210.4)), -300, 404, -19, 27, 'galv'); b.box(*sorted((s*211.6, s*192)), -300, 404, 3.6, 5, 'galv'); [screw(b, s*210.4, y, -11, 2.4, 'steel', 'x', -s) for y in range(-280, 400, 80)]
     c.part(S_, 'GPU deck rails', b, 0, 'Two steel ledges hold the GPU deck.')
@@ -68,5 +68,13 @@ def base():
     b = B()
     for s in (-1, 1):
         for i, z_ in enumerate((-197, -208.5)):
-            yy = y-7-i*4.5; b.box(*sorted((s*14, s*204)), yy, yy+3, z_-4.6, z_+4.6, 'cu'); x = s*(168+i*26); b.box(x-10, x+10, yy, yy+3, z_-4.6, 0, 'cu'); b.box(x-10, x+10, yy-26, yy+3, 0, 3, 'cu'); [b.prism(circ(q, h, 3.8, 6), yy-3, yy, 'steel') for q, h in ((x, z_), (s*40, z_), (s*100, z_), (x, -30))]; [b.cyl((s*q, yy+3, z_), 3, y-yy-3, 'brass', 'y', 12) for q in (40, 100)]
-    c.part(G, 'Copper bus bars', b, .4, 'Solid copper carries the current of eight GPUs up to their deck. Routing is illustrative.'); return c
+            yy = y-7-i*4.5; b.box(*sorted((s*14, s*201)), yy, yy+3, z_-4.6, z_+4.6, 'cu'); xa, xb = sorted((s*191, s*201)); yv = -323.8-i*5; zt = -150+i*16
+            b.box(xa, xb, yv, yy, z_-1.5, z_+1.5, 'cu'); b.box(xa, xb, yv, yv+3.1, z_-1.5, zt, 'cu'); b.prism(circ(s*196, zt-5, 3.4, 6), yv-3, yv, 'steel')      # forward under the tray, then up to the midplane
+            if i: b.cyl((s*196, yv+3.1, zt-5), 3, -320.65-yv-3.1, 'cu', 'y', 14)
+            [b.prism(circ(s*q, z_, 3.8, 6), yy-3, yy, 'steel') for q in (40, 100)]; [b.cyl((s*q, yy+3, z_), 3, y-yy-3, 'brass', 'y', 12) for q in (40, 100)]
+    c.part(G, 'Copper bus bars', b, .4, 'Solid copper runs under the motherboard tray to the midplane, which feeds both trays. Routing is illustrative.'); return c
+def traylid():
+    c = Comp('TLID', 'Motherboard tray lid'); G, D = 'Main lid', 'I/O door'; c.group(G); c.group(D, (0, 90, 20), .1, .8); z0, z1 = -90.95, -90.05
+    for g, nm, y0, y1, n in ((G, 'Main lid', -298, 213, 'Closes the drawer and guides the air over the processors.'), (D, 'I/O door', 213.6, 415.4, 'The rear part of the lid opens on its own, for the network cards and boot drives.')):
+        b = B(); sheet_axis(b, rect(-208.7, y0, 208.7, y1).difference(unary_union([Polygon([(x+3.2*cos(a*pi/12), y+3.2*sin(a*pi/12)) for a in range(24)]) for x in (-150, 150) for y in (y0+30, y1-30)])), z0, z1, 'galv', 'z'); [b.box(*sorted((s*208.7, s*207.8)), y0, y1, z0-8, z0, 'galv') for s in (-1, 1)]; c.part(g, nm, b, 0, n)
+    return c

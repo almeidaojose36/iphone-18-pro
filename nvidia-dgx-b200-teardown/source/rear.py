@@ -20,6 +20,6 @@ def rear():
     for s in (-1, 1): x, z = s*12.1, z0+20; b.prism(rrect(x-6.6, z-6.4, x+6.6, z+6.4, 1), y-1.2, y, 'psuface'); ringlathe(b, [(3.4, 0), (5.3, 0), (5.3, 4), (4.8, 4.5), (3.7, 4.5), (3.4, 4), (3.4, 0)], 'lime', (x, y-1.2, z), -1, 32); screw(b, x, y-3.4, z, 3.4, 'steel')
     c.part(G, 'Green thumbscrews', b, 0, 'Loosen these two to release the GPU tray levers.', recalc=True)
     b = B(); [b.box(*sorted((s*2.2, s*4)), y-4.4, y-.05, z0+1.4, z0+26.5, 'psuface') for s in (-1, 1)]; [b.box(*sorted((s*4, s*44)), y-4.4, y-.05, z0+1.4, z0+3, 'psuface') for s in (-1, 1)]; c.part(G, 'GPU tray levers', b, 0, 'Two levers push the GPU tray home and pull it out again.')
-    op = [rect(-211.5, TRAYZ-41.8, 212.6-.4, TRAYZ+41.8)]+[rect(FX(px)-w/2, PSUZ-19.8, FX(px)+w/2, PSUZ+19.8) for px, w in [(p, 66) for p in PSUX]]
+    op = [rect(-211.5, TRAYZ-41.8, 212.65, TRAYZ+41.8)]+[rect(FX(px)-w/2, PSUZ-19.8, FX(px)+w/2, PSUZ+19.8) for px, w in [(p, 66) for p in PSUX]]
     b = B(); sheet_axis(b, rect(-214, -221, 214, (FZ(651.5)-DROP)).difference(unary_union(op)), y+1.2, y+3.2, 'shell'); sheet_axis(b, rect(-214, (FZ(651.5)-DROP), 214, 221).difference(rect(-206, (FZ(645)-DROP), 206, 214)), y+4, y+6, 'shell'); [b.box(-214, 214, y+1.2, y+18, *q, 'shell') for q in ((219.6, 221), (-221, -219.6), ((FZ(804.5)-DROP)-.6, (FZ(804.5)-DROP)+.6), ((FZ(652)-DROP)-.6, (FZ(652)-DROP)+.6))]; [b.box(*sorted((s*214, s*212.6)), y+1.2, y+18, -221, 221, 'shell') for s in (-1, 1)]; c.part(E, 'Rear frame', b, .15, 'Openings for the motherboard tray and six power supplies.')
     return c
