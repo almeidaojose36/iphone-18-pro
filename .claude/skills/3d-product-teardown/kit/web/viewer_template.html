@@ -270,7 +270,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-prev)/1000,dt=Math.m
  if(tween){const k=Math.min(1,Math.max(0,(t-tween.t)/tween.ms)),s=k*k*(3-2*k),q=tween;ctl.target.lerpVectors(q.a,q.b,s);persp.position.setFromSpherical(new T.Spherical(q.from.radius+(q.to.radius-q.from.radius)*s,q.from.phi+(q.to.phi-q.from.phi)*s,q.from.theta+q.dt*s)).add(ctl.target);if(k===1)tween=null;dirty=true}
  for(const k in OPEN){const o=OPEN[k];if(o.v!==o.to){const d=o.to-o.v,s=dt/1.6;o.v=Math.abs(d)<=s?o.to:o.v+Math.sign(d)*s;for(const a of M.items)if(a.open)pose(a);shade=dirty=true}}
  if(playing&&!tween){const n=e+playing*dt/8;if(n>=1||n<=0)playing=0;setE(n)}
- if(spin&&M.fans.length){for(const f of M.fans)f.userData.axis==='x'?f.rotateX(dt*2.6*f.userData.dir):f.rotateZ(-dt*7*f.userData.spin);turn-=dt*7;for(const t of glow)t.rotation=turn;dirty=true}
+ if(spin&&M.fans.length){for(const f of M.fans)f.userData.axis==='x'?f.rotateX(dt*2.6*f.userData.dir*f.userData.spin):f.rotateZ(-dt*7*f.userData.spin);turn-=dt*7;for(const t of glow)t.rotation=turn;dirty=true}
  if((CFG.runLabel?mech&&(M.key!=='ALL'||e>.01||xray||Object.values(OPEN).some(o=>o.v)):spin)&&M.kin.length)run(M,RUN+=Math.min(.25,raw)*(CFG.runSpeed||3.2));
  ctl.update(dt);pinCheck(t);if(!dirty)return;dirty=false;placeRoom();if(shade){sun();shade=false}
  // slow graphics: drop to the lighter setting once, on its own

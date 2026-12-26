@@ -6,7 +6,7 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 |---|---|
 | `skynomad_n90_max_preview.html` | The interactive page. Download it and open it in any browser. It works offline. |
 | `skynomad_n90_max.blend` | The whole car, assembled, plus one scene per component. |
-| `components/` | Each component as its own `.blend`: roof lid, tent, body, doors, hood, tailgate, cabin, engine, tank and rear motor, battery, chassis, wheel. |
+| `components/` | Each component as its own `.blend`: roof lid, tent, body, doors, hood, tailgate, cabin, engine, tank and rear motor, battery, charging, heating and cooling, chassis, wheel. |
 | `renders/` | Still pictures of the key views. |
 | `references/` | The pictures the model follows. |
 | `source/` | The scripts that build everything. |
@@ -19,7 +19,8 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 - **Take it apart** plays the teardown. The slider stops it anywhere.
 - **Lower roof**, **Open doors**, **Open hood**, **Open tailgate**, **See-through body** and **Wheels turn** work on the assembled car.
 - **Engine runs** starts and stops the engine. In the assembled car it runs while the hood is open, the body is see-through or the car is apart. The **Engine** tab adds **Cutaway**, which shows the pistons and valves at work.
-- The tabs open each component on its own, with its own exploded view.
+- The tabs open each component on its own, with its own exploded view. **Charging** has the charge port, charger with V2L and DC-DC converter. **Heating and cooling** has the heat pump, coolant pipes, climate unit, air for the roof tent and heated floor.
+- Both electric motors come apart along their shaft, and both inverters open upwards.
 - Click a part to read what it does, hide it, or show only that part.
 - The Background buttons include green, for keying. Press **H** to hide all controls while recording.
 
@@ -56,7 +57,9 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 
 **Illustrative (not visible in the pictures)**
 - Inside the engine: firing order, valve timing and most hidden parts. Its charge pipe and EGR cooler were added on request and only show when the engine is taken apart.
-- The bare body structure, door mechanism, underside of the hood, insides of the motors, battery cells and their number, screen content, mattress, suspension details and most of the underside.
+- All of charging, heating and cooling: shapes, positions and the routes of pipes and cables. The figures (6.6 kW V2L, 1.7 m² heated floor, 38 °C) come from the video script, not from a source checked here.
+- The fuel tank sits 58 mm lower than first drawn, so cables and coolant pipes fit between it and the floor.
+- The bare body structure, door mechanism, underside of the hood, insides of the motors and inverters, battery cells and their number, contactors, pyro-fuse and control board, screen content, mattress, suspension details and most of the underside.
 
 **Sources for the figures:** [CarNewsChina](https://carnewschina.com/2026/09/07/xiaomi-launches-skynomad-n90-max-featuring-a-native-electric-pop-up-roof-cabin/), [Electrek](https://electrek.co/2026/07/10/xiaomi-skynomad-n90-erev-suv), [ArenaEV](https://www.arenaev.com/xiaomi_skynomad_n90_max_2026-specs-1016.php), [CnEVPost](https://cnevpost.com/2026/07/10/xiaomi-sky-nomad-suvs-regulatory-filing/).
 

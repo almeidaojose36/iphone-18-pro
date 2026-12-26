@@ -52,6 +52,14 @@
    "Battery"
   ],
   [
+   "CHARGE",
+   "Charging"
+  ],
+  [
+   "THERMAL",
+   "Heating and cooling"
+  ],
+  [
    "CHASSIS",
    "Chassis"
   ],
@@ -71,9 +79,11 @@
   "CABIN": "Seats, bed, cabinets and dashboard follow the cutaway photo. The steel structure is illustrative.",
   "ENGINE": "The complete M15DRE engine, generator and inverter with all moving parts. Hidden details are illustrative.",
   "POWER": "Fuel tank, rear motor and orange cables from the exploded photo. The parts inside the motor are illustrative.",
-  "BATTERY": "The case follows the exploded photo. The cells inside and their number are illustrative.",
+  "BATTERY": "The case follows the exploded photo. Everything inside, and the number of cells, is illustrative.",
   "CHASSIS": "Air springs, brakes, front motor and exhaust, laid out as in the exploded photo. Hidden details are illustrative.",
-  "WHEEL": "Eight-paddle wheel from the cutaway photo. All four are the same."
+  "WHEEL": "Eight-paddle wheel from the cutaway photo. All four are the same.",
+  "CHARGE": "Charge port, on-board charger with V2L and DC-DC converter. None of it shows in the photos, so shapes and positions are illustrative.",
+  "THERMAL": "Heat pump, coolant pipes, climate unit, air for the tent and the 1.7 m² heated floor. None of it shows in the photos, so shapes and positions are illustrative."
  },
  "views": {
   "ALL": [
@@ -145,6 +155,16 @@
    1,
    0.25,
    0.7
+  ],
+  "CHARGE": [
+   -0.8,
+   0.6,
+   -1
+  ],
+  "THERMAL": [
+   -0.8,
+   0.8,
+   1
   ]
  },
  "explodedViews": {
@@ -216,6 +236,16 @@
   "WHEEL": [
    0.6,
    0.3,
+   1
+  ],
+  "CHARGE": [
+   -0.7,
+   0.5,
+   -1
+  ],
+  "THERMAL": [
+   -0.8,
+   0.5,
    1
   ]
  },
