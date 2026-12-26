@@ -47,6 +47,7 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 - Body outline, panel gaps, glass, lamps, rear light loop, bumpers, trim, wheels and lettering.
 - Roof lid, tent, windows and folding arms, from the side, front and rear photos.
 - Seats, bed, cabinets, wood-look floor and dashboard, from the cutaway photo.
+- With the roof down the lid closes flush on a shaped surround. No picture shows that position.
 - Battery case, tank, motors, orange cables, axles and the order of the layers, from the exploded photo.
 
 **Where the pictures disagree**
@@ -62,6 +63,7 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 | Second pair of characters on the tailgate | Garbled in the photo | Left out |
 
 **Illustrative (not visible in the pictures)**
+- The premium cabin finish: leather seams, piping, perforation, walnut and copper trim, crystal dial, speakers and orange ambient light in the doors.
 - Inside the engine: firing order, valve timing and most hidden parts. Its charge pipe and EGR cooler were added on request and only show when the engine is taken apart.
 - Energy flows follow the cables and shafts in the model. Their speed and thickness only show direction and more or less power.
 - The charge port sits at the rear left because the video script says so. The fuel filler is therefore on the right.

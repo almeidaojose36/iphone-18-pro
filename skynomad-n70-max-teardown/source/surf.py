@@ -146,6 +146,8 @@ _bf = sm_((-1760-Y0)/600)[:, None]; _br = sm_((Y0-1800)/560)[:, None]; _k = sm_(
 _I = I_FR(ZG)[None]*(1-_k)+I_MID(ZG)[None]*_k; _WW = np.interp(Y0, [-2425, -2000, 2050, 2535], [900, 975, 975, 940])[:, None]
 PVF, PVR = -1000., 900.; YY = Y0[:, None]+F_FR(ZG)[None]*np.clip((PVF-Y0)/(PVF+2425), 0, 1)[:, None]+F_RR(ZG)[None]*np.clip((Y0-PVR)/(2535-PVR), 0, 1)[:, None]; _tp = 78*sm_((YY-300)/1500)*np.clip((ZG[None]-1240)/480, 0, 1.2); XX = X0[:, None]*(1-(_I+_tp)/_WW)
 for _yc in (AXF, AXR): _r = np.hypot(YY-_yc, ZG[None]-RF); XX += np.where((ZG[None] > 300), 16*np.exp(-((_r-CLAD+30)/70)**2), 0)*sm_((ZG[None]-300)/80)          # muscles over the wheels
+_cr = sm_((YY+1330)/260)*sm_((1330-YY)/260)                         # crease lines along the doors: crisp shoulder, hollow above the sill
+_soft = lambda z, z0, w: np.exp(-(np.maximum(z0-z, 0)/w)**2)*np.exp(-(np.maximum(z-z0, 0)/(w*.28))**2); XX += 7*_soft(ZG[None], 1010+.018*(YY+1475), 150)-17*_cr*np.exp(-((ZG[None]-505)/95)**2)*(XX > 500)+6*_cr*sm_((430-ZG[None])/60)
 _e = 640                                                         # samples carried past both centre lines
 _P = np.stack([XX, YY, np.broadcast_to(ZG[None], XX.shape)], 2); _m = np.array([-1., 1., 1.]); _full = np.concatenate([_P[_e:0:-1]*_m, _P, _P[-2:-_e-2:-1]*_m]); WRAP = Grid(np.arange(-_e, len(S_)+_e)*5., ZG, _full, None)
 if np.sum(WRAP.N[_e+400]*[1, 0, 0]) < 0: WRAP.N = -WRAP.N; WRAP.sg = -WRAP.sg

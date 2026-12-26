@@ -13,13 +13,16 @@ DY = 65.; DROP = {'Loft air duct', 'Loft vents'}
 def fit(p, key):
     """N90 position -> N70 position: both axles move in by 65 mm, wheels follow the narrower track, a few parts move to their own place on this body"""
     x, y, z = p; a = abs(x); q = y-math.copysign(DY, y) if abs(y) >= 950 else y*(1-DY/950)
-    if key == 'CHASSIS': t = float(sm_((a-560)/140)); x -= math.copysign((19 if y < 0 else 25)*t, x); z -= 6*t
-    if key == 'CHARGE' and y > 1500: t = float(sm_((a-700)/90)*sm_((z-690)/130)); q -= 201*t; z += 236*t; q -= 95*float(sm_((y-2150)/300))
+    if key == 'CHASSIS': t = float(sm_((a-560)/140)); x -= math.copysign((19 if y < 0 else 25)*t, x); z -= 6*t; q += 80*float(sm_((-2040-q)/60))*float(z < 420); z += 78*float(sm_((y-2300)/90))*float(z < 300 and a > 500); q -= .86*max(q-2215, 0) if q > 2215 and z < 420 else 0
+    if key == 'CHARGE' and y > 1500: t = float(sm_((a-700)/90)*sm_((z-690)/130)); q -= 201*t; z += 236*t; x += math.copysign((12 if a > 860 else 48)*t, x); q -= 119*float(sm_((y-2150)/300)); q -= 75*float(sm_((y-2190)/90)*sm_((2530-y)/30))
     if key == 'POWER' and y > 1200 and a > 600: t = float(sm_((z-720)/240)); q -= 110*t; z += 92*t; x -= math.copysign(14*t, x)
     return (x, q, z)
 class Fit(Comp):
     def part(s, g, name, b, *a, **k):
         if isinstance(g, str) and g in DROP: return {}
+        if not isinstance(g, str) and g.get('mount'):                      # circuit boards sit on their own mount: move the mount once, leave the board as drawn
+            if not g.get('fitted'): g.location = Vector(fit(tuple(g.location/U), s.key))*U; g['fitted'] = 1
+            return super().part(g, name, b, *a, **k)
         b.v = [fit(p, s.key) for p in b.v]
         if k.get('origin') is not None: k['origin'] = fit(k['origin'], s.key)
         return super().part(g, name, b, *a, **k)
