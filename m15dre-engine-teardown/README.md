@@ -18,6 +18,7 @@ An editable Blender model and an interactive 3D page of the turbo engine, genera
 - **Pistons and valves**, **Generator inside**, **Turbo** and **Belt drive** go straight to those angles.
 - **Cutaway** slides the front of the engine off to show the inside. **Moving parts turn** spins the shafts and wheels.
 - **Take it apart** plays the teardown. The slider stops it anywhere.
+- The parts list on the right switches each subassembly on and off: camshafts, valves, pistons, crankshaft, turbo parts, generator parts, power modules and so on.
 - The tabs open each component on its own. Click a part to read what it does.
 - The Background buttons include green, for keying. Press **H** to hide all controls while recording.
 
@@ -40,7 +41,13 @@ An editable Blender model and an interactive 3D page of the turbo engine, genera
 - The front and left photos show the engine at slightly different scales. The front photo is used.
 
 **Illustrative (not visible in the pictures)**
-- The inverter board and its chips, oil and coolant passages, parts of the timing drive, and winding and gear tooth counts.
+- Inverter: board, SiC power modules, busbars and capacitor count.
+- Engine: torsional damper, oil pickup, piston ring details, parts of the timing drive, winding and tooth counts.
+- Fuel: the rail sits where the rear photo shows it. That it feeds direct injectors, and its high-pressure pump, are illustrative.
+- Turbo: the split into two channels (twin-scroll) is illustrative. The photos only show the outside.
+
+**Added on request, not in the pictures**
+- The charge pipe and the EGR cooler. They stay hidden on the assembled engine, so it still matches the photos, and appear as soon as it comes apart.
 
 ## Rebuild
 

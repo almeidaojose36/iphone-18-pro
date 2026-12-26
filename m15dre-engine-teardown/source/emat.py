@@ -14,5 +14,5 @@ def materials():
     m('lam', 'Laminated core steel', (150, 150, 153), .95, .34); m('copperw', 'Enamelled copper', (190, 98, 48), .9, .26); m('capb', 'Black capacitor', (22, 22, 25), 0, .34, coat=.3); m('gask', 'Steel gasket', (70, 74, 82), .7, .4); m('hone', 'Honed cylinder wall', (120, 121, 124), 1, .22); m('chain', 'Timing chain', (88, 88, 92), .95, .34); m('bronze', 'Bronze bearing', (186, 142, 78), 1, .26); m('dark', 'Shadowed inside', (24, 24, 26), .1, .7)
     n = 256; y, x = np.mgrid[0:n, 0:n]/n*8; hx = np.clip(1-((((x+.5*(np.floor(y) % 2)) % 1)-.5)**2+((y % 1)-.5)**2)/.16, 0, 1)**.7; mat('shield', 'Dimpled heat shield', (206, 204, 199), 1, .24, ntex=normal_img('shield_dimples', hx, 1.6), uv=boxuv(62))
     w = np.sin(np.arange(512)/512*2*pi*64)[:, None].repeat(512, 1); M_ = normal_img('lamination', w, .9); mat('lamx', 'Rotor and stator laminations', (158, 158, 161), .95, .32, ntex=M_, uv=lambda p, n: (p[1]/60, p[0]/60))
-    m('altwire', 'Varnished winding', (122, 58, 30), .8, .34)
+    m('friction', 'Friction lining', (74, 66, 58), 0, .74, 'cast', 24, .06, .03, 1.); m('spring', 'Painted damper spring', (56, 92, 150), .3, .36); m('sic', 'Power module resin', (30, 31, 34), 0, .42, 'powder', 40, .06, .02, .5); m('altwire', 'Varnished winding', (122, 58, 30), .8, .34)
     detail.CELLS[0] = ('IGBT', '95kW', '')

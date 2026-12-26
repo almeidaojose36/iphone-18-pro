@@ -1,6 +1,6 @@
 """Generator with its bell housing, and the inverter on top of it."""
 from ancillary import *
-XG = 292.; CUT = (-40., 38.)                                     # cut-out sector, degrees up from straight ahead
+PCB_ = dict(GREEN, base=(22, 100, 58), pour=(32, 126, 76), tr=(72, 164, 112)); XG = 292.; CUT = (-40., 38.)                                     # cut-out sector, degrees up from straight ahead
 def sector(r, a0, a1): return Polygon([(0, CZ)]+[(-r*cos(radians(a)), CZ+r*sin(radians(a))) for a in np.linspace(a0, a1, 40)])
 def generator():
     c = Comp('GEN', 'Generator'); G = c.group; P = comp_part(c); G('Bell housing', (-420, 0, 0), .1, .8); G('Stator', (-120, 0, 0), .15, .85); G('Stator, front part', (-120, 0, 0), .15, .85); G('Rotor', (110, 0, 0), .15, .85); G('Generator housing', (400, 0, 0), .05, .75); G('Housing, front part', (400, 0, 0), .05, .75); G('End cover', (640, 0, 0), 0, .7)
@@ -48,10 +48,9 @@ def generator():
     for i in range(8):
         for s in (-1, 1): r = affinity.rotate(affinity.rotate(rect(-20, CZ+92, 20, CZ+99), s*17, origin=(0, CZ+96)), 0, origin=(0, 0)); r = affinity.rotate(affinity.translate(r, s*21, 0), 45*i, origin=(0, CZ)); b2 = r; mg.prism(b2, 224.4, 357.6, 'magnet', 'x')
     for x, d in ((228, -1), (354, 1)): turn(b, ring_(30, 114, 4), 'mach', (x, 0, CZ), d=d, n=96); [turn(b, ring_(1, 7, 5), 'steel', (x+d*4, *an(56, a)), d=d, n=20) for a in np.arange(8)*pi/4]
-    turn(b, [(.01, 0), (22, 0), (22, 60), (30, 62), (30, 330), (22, 332), (22, 400), (.01, 400)], 'ground', (86, 0, CZ), n=48); o = (290, 0, CZ); ob = P('Rotor', 'Rotor', b, .3, 'Spun by the engine. It carries strong magnets.'+ILL_, origin=o, smooth=30); ob['spin'] = 1; ob['axis'] = 'x'; ob = P('Rotor', 'Magnets', mg, 0, 'Eight pairs of permanent magnets.'+ILL_, origin=o); ob['spin'] = 1; ob['axis'] = 'x'
-    b = B(); N = 26; P_ = [(q*cos(2*pi*(i+t)/N), CZ+q*sin(2*pi*(i+t)/N)) for i in range(N) for t, q in ((-.28, 29), (-.12, 36), (.12, 36), (.28, 29))]
-    for k_ in range(9): b.prism(affinity.rotate(Polygon(P_), k_*2.2, origin=(0, CZ)).difference(circ(0, CZ, 20, 32)), 108+k_*4, 112+k_*4+.01, 'ground', 'x')
-    ob = P('Rotor', 'Input gear', b, 0, 'Meets the engine side.'+ILL_, origin=(126, 0, CZ), smooth=30); ob['spin'] = 1; ob['axis'] = 'x'; b = B()
+    turn(b, [(.01, 0), (22, 0), (22, 60), (30, 62), (30, 330), (22, 332), (22, 400), (.01, 400)], 'ground', (86, 0, CZ), n=48); turn(b, solid(20, 34), 'ground', (54, 0, CZ), n=48); o = (290, 0, CZ); ob = P('Rotor', 'Rotor', b, .3, 'Spun by the engine. It carries strong magnets.'+ILL_, origin=o, smooth=30); ob['spin'] = 1; ob['axis'] = 'x'; ob = P('Rotor', 'Magnets', mg, 0, 'Eight pairs of permanent magnets.'+ILL_, origin=o); ob['spin'] = 1; ob['axis'] = 'x'
+    b = B(); N = 24; P_ = [(q*cos(2*pi*(i+t)/N), CZ+q*sin(2*pi*(i+t)/N)) for i in range(N) for t, q in ((-.3, 19.5), (-.18, 22.6), (.18, 22.6), (.3, 19.5))]; b.prism(Polygon(P_).difference(circ(0, CZ, 17, 32)), 40, 82, 'ground', 'x')
+    ob = P('Rotor', 'Input shaft splines', b, 0, 'Lock into the damper hub. The generator turns at engine speed, with no gearbox between.'+ILL_, origin=(61, 0, CZ), smooth=30); ob['spin'] = 1; ob['axis'] = 'x'; b = B()
     for x in (180, 392): turn(b, ring_(30, 38, 20), 'ground', (x, 0, CZ), n=60); turn(b, ring_(50, 58, 20), 'ground', (x, 0, CZ), n=60); [b.join(_ball(8), Matrix.Translation((x+10, *an(44, a)))) for a in np.arange(12)*pi/6]
     P('Rotor', 'Ball bearings', b, 0, 'Let the rotor spin freely.'+ILL_, smooth=60)
     # ---- end cover
@@ -64,7 +63,7 @@ def generator():
 def _ball(r, n=12):
     e = B(); e.lathe([(max(.01, r*sin(a)), -r*cos(a)) for a in np.linspace(0, pi, 9)], 'steel', n=n); return e
 def inverter():
-    c = Comp('INV', 'Inverter'); G = c.group; P = comp_part(c); G('Lid', (0, 0, 330), 0, .65)['shell'] = 1; G('Lid, front part', (0, 0, 330), 0, .65)['shell'] = 1; G('Power board', (0, 0, 190), .1, .75); G('Case')['shell'] = 1; G('Case, front wall')['shell'] = 1; G('Connectors', (0, -150, 0), .1, .8); G('Stand', (0, 0, -170), .1, .8)
+    c = Comp('INV', 'Inverter'); G = c.group; P = comp_part(c); G('Lid', (0, 0, 640), 0, .65)['shell'] = 1; G('Lid, front part', (0, 0, 640), 0, .65)['shell'] = 1; G('Power board', (0, 0, 510), .05, .72); G('Capacitors', (0, 0, 380), .1, .78); G('Busbars', (0, 0, 270), .15, .84); G('Power modules', (0, 0, 180), .2, .9); G('Case')['shell'] = 1; G('Case, front wall')['shell'] = 1; G('Connectors', (0, -150, 0), .1, .8); G('Stand', (0, 0, -170), .1, .8)
     X0, X1, Y0, Y1, Z0, Z1 = 170, 448, -168, 172, 594, 716; o = rrect(X0, Y0, X1, Y1, 16, 6); wall = outline(o, 7); front = rect(182, -400, 436, -158)
     for nm, clip in (('Case', lambda g: g.difference(front)), ('Case, front wall', lambda g: g.intersection(front))):
         b = B(); b.prism(clip(wall), Z0+7, Z1, 'alu', 'z'); b.prism(clip(outline(o.buffer(7), 15)), Z1-9, Z1, 'mach', 'z')
@@ -84,14 +83,14 @@ def inverter():
             if lf.contains(p) == (nm != 'Lid'): hexb(b, (p.x, p.y, Z1+9), 'z', 1, 4.6, boss=9.5, bh=12, bm='cover')
         P(nm, 'Inverter lid' if nm == 'Lid' else 'Lid, front part', b, .9, 'Ribs shed heat and stiffen the lid.')
     # ---- board: drawn upright, laid flat by a mount
-    w, h = 250, 300; box = (-w/2, -h/2, w/2, h/2); ar = [art(*box, GREEN, 40+i, 7, [([(-100, 110), (-20, 110), (20, 60), (90, 60)], 12, 1.4), ([(-100, -60), (0, -60), (50, -10), (50, 60)], 9, 1.4)], [[(-118, 142), (-30, 142), (-30, 84), (-118, 84)], [(20, -80), (118, -80), (118, -140), (20, -140)]], [(-112, -128, 6, 'GEN INVERTER')], 170, 80) for i in (0, 1)]; board_mat('pcbgen', 'Inverter PCB', *box, *ar, GREEN['base'])
+    w, h = 250, 300; box = (-w/2, -h/2, w/2, h/2); ar = [art(*box, PCB_, 40+i, 7, [([(-100, 110), (-20, 110), (20, 60), (90, 60)], 12, 1.4), ([(-100, -60), (0, -60), (50, -10), (50, 60)], 9, 1.4)], [[(-118, 142), (-30, 142), (-30, 84), (-118, 84)], [(20, -80), (118, -80), (118, -140), (20, -140)]], [(-112, -128, 6, 'GEN INVERTER')], 170, 80) for i in (0, 1)]; board_mat('pcbgen', 'Inverter PCB', *box, *ar, PCB_['base'])
     e = empty('INV | board plane', c.col, .5); e.parent = c.groups['Power board']; e.matrix_local = Matrix.Translation(Vector((309, 2, 676))*U) @ Matrix.Rotation(-pi/2, 4, 'X'); e['mount'] = 1; F = lambda n, b, bev=0, note='': c.part(e, n, b, bev, note)
+    e2 = empty('INV | capacitor plane', c.col, .5); e2.parent = c.groups['Capacitors']; e2.matrix_local = Matrix.Translation(Vector((309, 2, 676))*U) @ Matrix.Rotation(-pi/2, 4, 'X'); e2['mount'] = 1
     b = B(); b.prism(rrect(*box, 6, 3).difference(unary_union([circ(s*(w/2-9), t*(h/2-9), 4, 20) for s in (-1, 1) for t in (-1, 1)])), 0, 2.4, 'pcbgen'); F('Inverter board', b, 0, 'Switches the generator current thousands of times a second.'+ILL_)
     b, k, Q, cp, m = B(), B(), [], B(), B()
     for x in range(3):
         for z in range(4): can(cp, 0, 0, 0, 1, 1) if 0 else cp.join(_cap(17, 56), Matrix.Translation((-92+x*40, 2.6, 118-z*42)))
-    for z in (-70, -112): [m.prism(rrect(-108+q*36, z-15, -80+q*36, z+15, 2, 2), 2.6, 14, 'chip') or m.box(-108+q*36, -80+q*36, 14, 17, z-15, z+15, 'copper') for q in range(5)]
-    for z in (30, 74, 118): m.prism(rrect(48, z-18, 108, z+18, 4, 3), 2.6, 44, 'film' if z == 74 else 'capb')
+    for z in (30, 74, 118): cp.prism(rrect(48, z-18, 108, z+18, 4, 3), 2.6, 44, 'film' if z == 74 else 'capb')
     for x, z, s, cell in ((40, 20, 15, 2), (86, 14, 10, 1), (0, -40, 11, 4), (-60, 60, 9, 3), (70, 96, 11, 6), (-96, -30, 9, 8), (96, 60, 8, 5), (20, 110, 9, 15)): b.box(x-s, x+s, -2.6, 0, z-s, z+s, 'chip'); leads(k, x-s, x+s, z-s, z+s, 0, 1.6, 2.6); Q.append((x-s*.9, x+s*.9, z-s*.9, z+s*.9, -2.65, -1, cell))
     chokes(b, Q, -20, 70, 13, 0, 11); chokes(b, Q, 20, 66, 13, 0, 11); [can(k, x, z, 0, 8, 18) for x, z in ((-100, 110), (-80, 110), (-60, 110), (100, 120))]; [toroid(b, Matrix.Translation((x, 0, z)) @ Matrix.Rotation(pi, 4, 'Z'), 9, 18, 10, 22, .9, 'coregreen') for x, z in ((-92, 20), (60, -40))]
     for q in range(6): b.prism(rrect(-104+q*34, -134, -80+q*34, -104, 3, 2), 0, -8, 'chip'); Q.append((-101+q*34, -83+q*34, -130, -108, -8.05, -1, 0)); [k.box(-104+q*34+3+j*6, -104+q*34+6+j*6, -4, 0, -104, -96, 'solder') for j in range(4)]
@@ -100,7 +99,19 @@ def inverter():
         x, z = R.uniform(-116, 116), R.uniform(-90, 140)
         if any(abs(x-(q[0]+q[1])/2) < (q[1]-q[0])/2+7 and abs(z-(q[2]+q[3])/2) < (q[3]-q[2])/2+7 for q in Q) or (x < -50 and z > 98) or math.hypot(x+92, z-20) < 24 or math.hypot(x-60, z+40) < 24 or (x > 88 and z > 108): continue
         smd(k, round(x/3)*3, round(z/3)*3, *R.choice([(1.7, .9), (.9, 1.7)]), -1.3, 0, R.choice(['ceramic', 'chip']))
-    F('Capacitor bank', cp, .3, 'Evens out the current.'+ILL_); F('Power switches', m, .4, 'Turn alternating current into direct current.'+ILL_); F('Controller and coils', b, .3); F('Small parts and solder', k, 0); marks(c, e, 'Chip markings', Q, 'Example markings.'); b = B(); b.prism(rrect(192, -140, 426, 150, 6, 3), Z0+7, Z0+12, 'mach', 'z'); [beam(b, (x, y, Z0+10), (x, y, 674), 8, 8, 'brass', 2) for x in (194, 424) for y in (-138, 142)]; [b.box(204+q*46, 226+q*46, -150, -146, 610, 664, 'copper') or b.box(204+q*46, 226+q*46, -150, -110, 660, 664, 'copper') for q in range(5)]; P('Power board', 'Copper bars and posts', b, .5, 'Carry hundreds of amps.'+ILL_)
+    c.part(e2, 'DC-link capacitors', cp, .3, 'Twelve black cans store a little charge and smooth the current for the battery.'+ILL_); F('Controller and coils', b, .3); F('Small parts and solder', k, 0); marks(c, e, 'Chip markings', Q, 'Example markings.'); b = B(); b.prism(rrect(186, -152, 432, 158, 6, 3), Z0+7, Z0+12, 'mach', 'z'); [beam(b, (x, y, Z0+10), (x, y, 674), 8, 8, 'brass', 2) for x in (194, 424) for y in (-146, 152)]
+    # three half-bridge modules, one per phase, on the cooling plate
+    mk, k2 = B(), B()
+    for q in range(3):
+        x0, x1 = 206+q*70, 270+q*70; xm = (x0+x1)/2; b.prism(rrect(x0-2, -142, x1+2, -32, 4, 3), Z0+12, Z0+15, 'copper', 'z'); mk.prism(rrect(x0, -128, x1, -46, 5, 4), Z0+15, Z0+31, 'sic', 'z'); mk.prism(rrect(x0+7, -120, x1-7, -54, 4, 3), Z0+31, Z0+34, 'sic', 'z'); [hexb(k2, (x, y, Z0+15), 'z', 1, 4) for x in (x0+6, x1-6) for y in (-136, -38)]
+        [k2.prism(rrect(xm+u*18-9, -54, xm+u*18+9, -40, 2, 3), Z0+31, Z0+33.5, 'copper', 'z') for u in (-1, 1)]; k2.prism(rrect(xm-14, -140, xm+14, -118, 2, 3), Z0+31, Z0+33.5, 'copper', 'z'); [k2.cyl((x0+12+i*8, y, Z0+34), 1, 14, 'gold', 'z', 8) for i in range(6) for y in (-104, -70)]; mk.prism(rrect(xm-16, -96, xm+16, -80, 2, 3), Z0+34, Z0+34.3, 'white2', 'z')
+    P('Power modules', 'Cooling plate and posts', b, .4, 'Coolant under this plate carries heat out of the power modules.'+ILL_); P('Power modules', 'SiC power modules', mk, .6, 'Three modules, one per phase. They switch thousands of times a second to turn generator current into direct current.'+ILL_); P('Power modules', 'Module terminals', k2, .2, 'Copper tabs carry the power, gold pins the control signals.'+ILL_)
+    b, bi = B(), B()                                                                       # laminated plus and minus plates, then one bar per phase
+    for y0, y1, zz, u in ((-64, -29, 646, -1), (-60, -28, 652, 1)): g = rrect(200, y0, 418, y1, 6, 4).difference(unary_union([circ(x, y, 4.5, 20) for x in range(220, 410, 24) for y in (-36,)])); b.prism(g, zz, zz+2.6, 'copper', 'z'); [b.prism(rrect(206+q*70+32+u*18-8, y0-(0 if u < 0 else 4), 206+q*70+32+u*18+8, y0+10, 2, 3), Z0+35, zz+2.6, 'copper', 'z') for q in range(3)]
+    bi.prism(rrect(198, -66, 420, -26.5, 6, 4), 649.2, 651.4, 'film', 'z')
+    for x, x2, zz in ((236, 236, 646), (318, 318, 652)): b.prism(rrect(x-10, -154, x+10, -40, 3, 3), zz+3, zz+6, 'copper', 'z'); b.prism(rrect(x-10, -156, x+10, -151, 2, 3), zz+3, zz+26, 'copper', 'z'); hexb(b, (x, -154, zz+18), 'y', -1, 4)
+    for q in range(3): xm = 238+q*70; b.prism(rrect(xm-12, -150, xm+12, -122, 3, 3), Z0+34, Z0+37, 'copper', 'z')
+    P('Busbars', 'DC busbars', b, .4, 'Wide copper plates, plus above minus, lead direct current to the battery plugs.'+ILL_); P('Busbars', 'Busbar insulation', bi, 0, 'Thin film keeps plus and minus apart.'+ILL_)
     # ---- connectors
     b = B(); e = B(); r = rrect(-23, -23, 23, 23, 5, 4); e.prism(r, 0, -5, 'blk'); [hexb(e, (x, -5, z), 'y', -1, 3) for x in (-17, 17) for z in (-17, 17)]; turn(e, ring_(8, 18, 22), 'blk', (0, -5, 0), 'y', -1); turn(e, ring_(10, 21, 8), 'blk', (0, -16, 0), 'y', -1); b.join(e, Matrix.Translation((236, -170, 664))); pipe(b, [(236, -190, 664), (236, -228, 658), (236, -234, 640)], 12, 'blk', 24, 20, 4); P('Connectors', 'Battery plug, minus', b, .6)
     b = B(); b.prism(rrect(292, 632, 344, 690, 7, 4), -170, -182, 'hvd'); b.prism(rrect(298, 652, 338, 686, 6, 4), -182, -226, 'hvd'); b.prism(rrect(302, 604, 334, 660, 7, 4), -190, -232, 'hvd'); [b.box(300+q*8, 304+q*8, -234, -230, 610, 648, 'hvd') for q in range(4)]; b.prism(rrect(306, 668, 330, 692, 3, 3), -196, -222, 'hvd'); [hexb(b, (x, -182, z), 'y', -1, 3.4) for x in (297, 339) for z in (640, 684)]; P('Connectors', 'Battery plug, plus', b, 1, 'Orange plug to the high-voltage battery.')

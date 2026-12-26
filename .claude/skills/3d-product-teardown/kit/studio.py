@@ -64,15 +64,20 @@ class Project:
     def _assembly(s):
         s.PC = bpy.data.scenes.new('00 '+s.title); setup_scene(s.PC); s.root = bpy.data.collections.new(s.title); s.PC.collection.children.link(s.root)
         s.ctrl = control(s.root, 'EXPLODE_CONTROL', ['explode']+['explode_'+k for k in s.C]); s.top = empty('ROOT ALL', s.root); s.top['solo'] = 'ALL'; s.top['label'] = s.title; s.view['ALL'] = ((-1, -1.05, .5),)*2
-    def place(s, c, name, mx, off=(0, 0, 0), t0=0., t1=1., note='', skip=(), split=None):
+    def place(s, c, name, mx, off=(0, 0, 0), t0=0., t1=1., note='', skip=(), split=None, only=None):
         """linked copy of a component in the assembled product: meshes are shared, so one edit updates every copy.
-        split = {group: (offset, t0, t1)} lets the panels of an enclosure move on their own instead of as one block"""
+        split = {group: (offset, t0, t1)} lets the panels of an enclosure move on their own instead of as one block.
+        only = group names: places just those groups, so one component can fill several entries of the parts list"""
         if s.PC is None: s._assembly()
         col = bpy.data.collections.new(name); s.root.children.link(col); a = empty('ASM '+name, col, 3); a.parent = s.top; loc, rot, _ = mx.decompose(); a.rotation_mode = 'QUATERNION'; a.rotation_quaternion = rot
         a['asm'] = 1; a['label'] = name; a['mm'] = [float(v) for v in off]; a['win'] = [t0, t1]; a['note'] = note; a['comp'] = c.key; drive(a, off, t0, t1, s.ctrl, 'explode', loc); new = {c.root: a}
         if split is not None: a['split'] = 1
         for o in c.col.objects:
             if o in (c.root, c.ctrl) or o.get('label') in skip: continue
+            if only is not None:
+                q = o
+                while q.parent not in (None, c.root): q = q.parent
+                if q.get('label') not in only: continue
             n = o.copy(); n.animation_data_clear(); n.name = f'{name} | '+(o['label'] if 'label' in o else o.name); col.objects.link(n); new[o] = n
         for o, n in new.items():
             if o is c.root: continue

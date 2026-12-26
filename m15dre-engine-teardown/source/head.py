@@ -14,7 +14,7 @@ def cog(b, y, z, r, n, x, w, m, hub=True):
     g = Polygon(P); g = g.difference(unary_union([circ(y+r*.62*cos(a), z+r*.62*sin(a), r*.17, 20) for a in np.arange(5)*2*pi/5])) if hub else g; b.prism(g, x, x+w, m, 'x'); return b
 def head():
     c = Comp('HEAD', 'Cylinder head'); G = c.group
-    G('Ignition coils', (0, 0, 520), 0, .6); G('Valve cover', (0, 0, 340), .05, .7)['shell'] = 1; G('Valve cover, front part', (0, 0, 340), .05, .7)['shell'] = 1; G('Camshafts', (0, 0, 200), .15, .8); G('Cylinder head'); G('Cylinder head, front part'); G('Valves', (0, 0, -170), .2, .85); G('Head gasket', (0, 0, -260), .2, .9)
+    G('Ignition coils', (0, 0, 640), 0, .6); G('Valve cover', (0, 0, 500), .04, .66)['shell'] = 1; G('Valve cover, front part', (0, 0, 500), .04, .66)['shell'] = 1; G('Camshafts', (0, 0, 410), .1, .74); G('Spark plugs', (0, 0, 350), .14, .8); G('Valves', (0, 0, 200), .18, .86); G('Cylinder head'); G('Cylinder head, front part'); G('Head gasket', (0, 0, -120), .2, .9)
     P = lambda g, n, b, bev=0, note='', **k: c.part(g, n, b, bev, note, **{'recalc': True, **k}); Z0 = 664
     # ---- valve cover: a hollow shell, with a separate front strip that comes off for the cutaway
     prof = poly([(y, Z0+z) for y, z in VC]).buffer(-10).buffer(10).union(rect(-142, Z0, 150, Z0+12)); inn = prof.buffer(-7).union(rect(-132, Z0-1, 140, Z0+10)); shell = prof.difference(inn); cut = rect(-200, 0, -34, 2000)
@@ -41,7 +41,7 @@ def head():
     b = B(); cam(b, -48, 636); P('Camshafts', 'Exhaust camshaft', b, .5, 'Its egg-shaped lobes push the exhaust valves open.'+ILL_, smooth=30); b = B(); cam(b, 58, 636); P('Camshafts', 'Intake camshaft', b, .5, 'Opens the intake valves.'+ILL_, smooth=30)
     b = B()
     for y in (-48, 58): cog(b, y, 636, 46, 36, -436, 9, 'forged'); turn(b, solid(34, 14), 'mach', (-427, y, 636)); turn(b, solid(24, 12), 'forged', (-436, y, 636), d=-1); hexb(b, (-448, y, 636), 'x', -1, 9)
-    P('Camshafts', 'Cam gears', b, .4, 'Turned by the timing chain at half the speed of the crankshaft.'+ILL_, smooth=25)
+    P('Camshafts', 'Cam sprockets', b, .4, 'Toothed wheels turned by the timing chain at half the speed of the crankshaft.'+ILL_, smooth=25)
     b = B()
     for x in (-352, -262, -178, -92, -12):
         for y in (-48, 58): b.prism(poly([(y-34, 632), (y-34, 640), (y-20, 646), (y-14, 658), (y+14, 658), (y+20, 646), (y+34, 640), (y+34, 632)]).difference(circ(y, 636, 17.5, 32)), x-7, x+7, 'mach', 'x'); [hexb(b, (x, y+q, 641), 'z', 1, 4.5) for q in (-27, 27)]
@@ -68,5 +68,5 @@ def head():
     P('Valves', 'Sixteen valves', b, 0, 'Two let air in and two let exhaust out of every cylinder.'+ILL_); P('Valves', 'Valve springs', sp, 0, 'Snap the valves shut.'+ILL_); P('Valves', 'Tappets', tp, .3, 'Sit between cam lobe and valve.'+ILL_)
     b = B()
     for x in CX: rod(b, (x, 0, 526), (x, 0, 548), 7, 'steel', 20); rod(b, (x, 0, 548), (x, 0, 560), 10, 'nickel', 6); rod(b, (x, 0, 560), (x, 0, 604), 6.5, 'white2', 20); rod(b, (x, 0, 520), (x, 0, 526), 1.6, 'nickel', 10)
-    P('Valves', 'Spark plugs', b, .2, 'Light the mixture of air and petrol.'+ILL_)
+    P('Spark plugs', 'Spark plugs', b, .2, 'Light the mixture of air and petrol.'+ILL_)
     b = B(); g = rrect(-400, -115, 0, 120, 8, 4).difference(unary_union([circ(x, 0, 38.5, 64) for x in CX]+[circ(x+42.5, y, 6, 16) for x in CX[:3] for y in (-62, 62)]+[rrect(x-20, y-4, x+20, y+4, 4, 3) for x in CX for y in (-54, 54)])); b.prism(g, 516.5, 519.5, 'gask', 'z'); [b.prism(outline(circ(x, 0, 41, 64), 2.4), 516, 520, 'mach', 'z') for x in CX]; P('Head gasket', 'Head gasket', b, 0, 'Thin steel seal that holds back combustion pressure.'+ILL_); return c
