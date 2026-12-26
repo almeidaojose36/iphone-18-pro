@@ -18,6 +18,7 @@ An editable Blender model and an interactive 3D page of the five-seat SkyNomad N
 - **Engine bay**, **Dashboard**, **Front seats**, **Rear seats**, **Boot**, **Rear lights** and **Underside** go straight to those angles and open the right parts.
 - **Take it apart** plays the teardown. The slider stops it anywhere.
 - **Open doors**, **Open hood**, **Open tailgate**, **See-through body**, **Wireframe body**, **Wheels turn** and **Engine runs** work on the assembled car.
+- **Steer left or right** turns the front wheels, their brakes, the steering rods and the steering wheel together. In Blender, use `steer` on `EXPLODE_CONTROL` (1 = full left, -1 = full right). The angles are illustrative.
 - **Flow** buttons turn the car to glass and show moving energy: pure electric, motorway cruise, full power, braking, charging and camping power.
 - The tabs open each component on its own, with its own exploded view. The **Engine** tab has a **Cutaway**, and the **Battery** tab can lift one module.
 - Click a part to read what it does, hide it, or show only that part.

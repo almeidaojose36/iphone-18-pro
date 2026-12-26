@@ -342,6 +342,29 @@ def driven(host, path, i, ctrl, ex, **v):
     d = (host.driver_add(path, i) if i is not None else host.driver_add(path)).driver; d.type = 'SCRIPTED'
     for n, p in v.items(): w = d.variables.new(); w.name = n; w.targets[0].id = ctrl; w.targets[0].data_path = f'["{p}"]'
     d.expression = ex
+def steered(o, axis=None, left=30., right=30., slide=None):
+    """marks an object that follows the steering: turns about `axis` through its own origin (degrees to the left and right), or slides by `slide` mm at full left lock. steering(P) connects them"""
+    o['steer'] = [0., *map(float, slide), 0., 0.] if slide else [1., *Vector(axis).normalized(), math.radians(left), math.radians(right)]
+    if not slide: o.rotation_mode = 'QUATERNION'
+def steering(P):
+    """`steer` on every EXPLODE_CONTROL that has steered parts: -1 = full right, 0 = straight, 1 = full left. The page shows a slider for it (product.json steerLabel)"""
+    for S in bpy.data.scenes:
+        L = [o for o in S.objects if 'steer' in o and not o.name.startswith('EXPLODE_CONTROL')]; ct = next((o for o in S.objects if o.name.startswith('EXPLODE_CONTROL') and 'explode' in o), None)
+        if not L or ct is None: continue
+        ct['steer'] = 0.; ct.id_properties_ui('steer').update(min=-1., max=1., soft_min=-1., soft_max=1., description='-1 = full right, 0 = straight ahead, 1 = full left')
+        for o in L:
+            q = list(o['steer'])
+            if q[0] < .5:
+                for i in range(3):
+                    if q[1+i]: driven(o, 'delta_location', i, ct, f'{q[1+i]*U:.4f}*s', s='steer')
+                continue
+            h = f'(s*(({q[4]:.5f}) if s > 0 else ({q[5]:.5f}))*.5)'; driven(o, 'delta_rotation_quaternion', 0, ct, f'cos{h}', s='steer')
+            for i in range(3):
+                if abs(q[1+i]) > 1e-6: driven(o, 'delta_rotation_quaternion', i+1, ct, f'{q[1+i]:.6f}*sin{h}', s='steer')
+def tuck(P, o, prop):
+    """part that disappears once the `prop` slider is fully on, for example trim that folds away under a closed lid"""
+    o['tuck'] = prop
+    for q in ('hide_render', 'hide_viewport'): driven(o, q, None, P.ctrl, 'k > .985', k=prop)
 def stream(P, mode, no, pts, col, r=20., speed=1., per=260., R=70.):
     """pulses that run along pts (mm) in the assembled product, shown when `flow` on EXPLODE_CONTROL equals no. The page shows them for product.json flows[mode]"""
     V = [Vector(p) for p in pts]; L = [V[0]]                       # rounded corners

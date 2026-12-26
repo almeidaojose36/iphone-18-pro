@@ -430,5 +430,6 @@
    ],
    "parked": true
   }
- }
+ },
+ "steerLabel": "Steer left or right"
 }

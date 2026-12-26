@@ -133,7 +133,7 @@ def door_trim(put, pb, skin_, W, G2, zone_, lin_, panel_, k_, front, P):
     b = B(); q = P(k_(-60), 640, 112); ringlathe(b, [(86, 0), (86, 7), (80, 10), (77, 5), (74, 5)], 'cuacc', q, -1, 56, 'x'); ringlathe(b, [(76, 5), (60, 8), (.01, 9.5)], 'spk', q, -1, 56, 'x'); pb('Lining', 'Speaker grille', b, 0, 'Perforated metal over the door speaker.', recalc=True, smooth=50)
 def lux_steering(c, x, y, z, tilt=24, pedals=True, zf=520):
     """leather steering wheel with stitched grips, metal spokes, switches and paddles"""
-    M_ = Matrix.Translation((x, y, z)) @ Matrix.Rotation(radians(tilt), 4, 'X') @ Matrix.Rotation(pi, 4, 'Z'); b, t = B(), B(); R_ = 181; N = 96; P = [Vector((R_*cos(a), 0, max(R_*sin(a)*.97, -R_*.86))) for a in np.arange(N)*2*pi/N]
+    M_ = Matrix.Translation((x, y, z)) @ Matrix.Rotation(radians(tilt), 4, 'X') @ Matrix.Rotation(pi, 4, 'Z'); b, t, col_ = B(), B(), B(); R_ = 181; N = 96; P = [Vector((R_*cos(a), 0, max(R_*sin(a)*.97, -R_*.86))) for a in np.arange(N)*2*pi/N]
     V = []; k = 16
     for i, p in enumerate(P):
         d = (P[(i+1) % N]-P[i-1]).normalized(); u = p.normalized(); a = math.degrees(math.atan2(p.z, p.x)) % 180; g = 1+.13*math.exp(-((min(a, 180-a)-14)/15)**2); s_ = Vector((0, 1, 0)); V += [p+(u*13.5*cos(q)+s_*17*sin(q))*g for q in np.arange(k)*2*pi/k]
@@ -142,8 +142,8 @@ def lux_steering(c, x, y, z, tilt=24, pedals=True, zf=520):
     for s_ in (-1, 1):
         sp = rnd(Polygon([(s_*78, 34), (s_*176, 26), (s_*178, -10), (s_*78, -26)]), 8); b.prism(sp, -6, 10, 'satin'); q = affinity.translate(rrect(-28, -21, 28, 21, 9, 5), s_*122, 4); b.prism(q, -12, -5, 'gloss'); [b.prism(affinity.translate(rrect(-9, -5, 9, 5, 3, 4), s_*122+i*13, 4+j*9), -13.4, -11, 'satdk') for i in (-1, 1) for j in (-1, 1)]; ringlathe(b, [(7, 0), (7, 5), (5.4, 6.4), (.01, 6.4)], 'nickel', (s_*122, -12, 4), -1, 28)
         b.prism(rnd(Polygon([(s_*92, 74), (s_*150, 96), (s_*156, 30), (s_*96, 18)]), 10), 24, 29, 'satin')
-        rod(b, (s_*36, 60, 4), (s_*138, 48, 34), 6.5, 'trimdk', 14, 8.5); b.cyl((s_*138-6, 48, 34), 9, 12, 'satin', 'x', 18)
-    b.prism(rnd(Polygon([(-17, -56), (17, -56), (24, -158), (-24, -158)]), 6), -2, 10, 'satin'); rod(b, (0, 26, 0), (0, 230, -30), 36, 'trimdk', 32); b.join(t); c.part('Steering wheel', 'Steering wheel', B().join(b, M_), .5, 'Stitched leather rim with metal spokes. Drawn on the left, as in the photos.', recalc=True, smooth=45)
+        rod(col_, (s_*36, 60, 4), (s_*138, 48, 34), 6.5, 'trimdk', 14, 8.5); col_.cyl((s_*138-6, 48, 34), 9, 12, 'satin', 'x', 18)
+    b.prism(rnd(Polygon([(-17, -56), (17, -56), (24, -158), (-24, -158)]), 6), -2, 10, 'satin'); rod(col_, (0, 34, 0), (0, 230, -30), 36, 'trimdk', 32); b.join(t); w_ = c.part('Steering wheel', 'Steering wheel', B().join(b, M_), .5, 'Stitched leather rim with metal spokes. Drawn on the left, as in the photos.', origin=(x, y, z), recalc=True, smooth=45); steered(w_, (0, cos(radians(tilt)), sin(radians(tilt))), 450, 450); c.part('Steering wheel', 'Steering column and stalks', B().join(col_, M_), .5, 'Holds the wheel. The stalks work the indicators and wipers.'+' Illustrative.', recalc=True)
 def mi_(w):
     h = w*.62; pl = rrect(-w/2, -h/2, w/2, h/2, h*.46, 10); s = w/90.; bar = lambda x0, z0, x1, z1: rect(x0*s, z0*s, x1*s, z1*s); return pl, unary_union([rrect(-26*s, -13*s, 9*s, 13*s, 8*s, 5).difference(rrect(-20*s, -20*s, 3*s, 7*s, 4*s, 4)).difference(rect(-40*s, -30*s, 40*s, -12.9*s)), bar(-12, -13, -5, 2), bar(15, -13, 22, 13)])
 def pedals(c, zf=520, x0=340):

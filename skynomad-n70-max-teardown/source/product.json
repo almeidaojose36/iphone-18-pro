@@ -73,7 +73,7 @@
   "CHASSIS": "Air springs, brakes, front motor and exhaust, laid out as in the exploded photo. Hidden details are illustrative.",
   "WHEEL": "Traced from the side photos.",
   "CHARGE": "Charge port, on-board charger with V2L and DC-DC converter. None of it shows in the photos, so shapes and positions are illustrative.",
-  "THERMAL": "Heat pump, coolant pipes, climate unit, air for the tent and the 1.7 m\u00b2 heated floor. None of it shows in the photos, so shapes and positions are illustrative."
+  "THERMAL": "Heat pump, coolant pipes, climate unit, air for the tent and the 1.7 m² heated floor. None of it shows in the photos, so shapes and positions are illustrative."
  },
  "views": {
   "ALL": [
@@ -403,5 +403,6 @@
    ],
    "parked": true
   }
- }
+ },
+ "steerLabel": "Steer left or right"
 }
