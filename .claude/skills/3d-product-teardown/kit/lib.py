@@ -1,6 +1,6 @@
 """Shared modelling helpers. Every dimension is millimetres; scene unit is 1 BU = 1 cm.
 Component space: X = right in the front view, -Y = towards the viewer, +Z = up, origin = component centre."""
-import bpy, bmesh, math, os, random, tempfile
+import bpy, bmesh, math, os, random, tempfile, json
 import numpy as np, shapely
 from math import sin, cos, pi, radians
 from mathutils import Vector, Matrix
@@ -274,6 +274,43 @@ def drive(e, off, t0, t1, ctrl, prop, base=(0, 0, 0)):
         if not v: continue
         d = e.driver_add('location', i).driver; d.type = 'SCRIPTED'; w = d.variables.new(); w.name = 'e'; w.targets[0].id = ctrl; w.targets[0].data_path = f'["{prop}"]'
         d.expression = f'{base[i]*U:.4f}+{v*U:.4f}*smoothstep({t0:.3f},{t1:.3f},e)'
+
+# ---------------------------------------------------------------- mechanisms: one shaft angle moves every linked part
+def kin(ob, t, **k):
+    """link a part to the running angle. f = angle in radians, the x axis is the shaft, lengths in mm.
+    rot(r): turns r*f about x | piston(a, T, R): slides in z, crank throw T at angle a, rod length R | rod(a, T, R): origin on the crank pin
+    lift(u, p, d, c): moves max(0, d*cos(f/2+p)-c) along u | spring(p, d, c, L): shortened by that lift along its own z
+    flow(path, r, per): runs r*f along the closed (y, z) path; per = distance after which it looks the same again"""
+    if isinstance(ob, dict): return ob
+    if t == 'flow':
+        o = np.array(ob.location)/U; k['path'] = [[round(float(y-o[1]), 3), round(float(z-o[2]), 3)] for y, z in k['path']]
+        Q = np.array(k['path']+k['path'][:1]); d = np.diff(Q, axis=0); l = np.hypot(*d.T); d = d/l[:, None]; C = np.r_[0, np.cumsum(l)]; me = ob.data; v = np.empty(len(me.vertices)*3); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3)/U
+        w = v[:, None, 1:]-Q[None, :-1]; s = np.clip((w*d).sum(2), 0, l); g = w-s[..., None]*d; i = (g**2).sum(2).argmin(1); j = np.arange(len(v)); S = C[i]+s[j, i]; n = g[j, i]; a, b = (n*d[i]).sum(1), n[:, 1]*d[i, 0]-n[:, 0]*d[i, 1]
+        N = k['n'] = max(2, math.ceil(k['per']/5)); ob.shape_key_add(name='Basis', from_mix=False)
+        for q in range(1, N+1):
+            x = (S+k['per']*q/N) % C[-1]; i = np.clip(np.searchsorted(C, x, 'right')-1, 0, len(l)-1); p = Q[i]+d[i]*(x-C[i])[:, None]; z = np.c_[v[:, 0], p[:, 0]+a*d[i, 0]-b*d[i, 1], p[:, 1]+a*d[i, 1]+b*d[i, 0]]; ob.shape_key_add(name=f'Step {q}', from_mix=False).data.foreach_set('co', (z*U).ravel())
+    ob['kin'] = json.dumps({'t': t, **k}); return ob
+def run_drivers(S, ctrl):
+    """Blender side of kin(): drivers on the control's engine_angle, keyed so that pressing play runs the machine"""
+    L = [o for o in S.objects if 'kin' in o]
+    if not L: return
+    ctrl['engine_angle'] = 0.; ctrl.id_properties_ui('engine_angle').update(description='Shaft angle in degrees. Play the timeline to run the machine'); E_ = bpy.context.preferences.edit; old = E_.keyframe_new_interpolation_type; E_.keyframe_new_interpolation_type = 'LINEAR'
+    for f, v in ((1, 0.), (241, 1440.)): ctrl['engine_angle'] = v; ctrl.keyframe_insert('["engine_angle"]', frame=f)
+    E_.keyframe_new_interpolation_type = old; ctrl['engine_angle'] = 0.
+    def dr(host, path, i, ex):
+        d = (host.driver_add(path, i) if i is not None else host.driver_add(path)).driver; d.type = 'SCRIPTED'; w = d.variables.new(); w.name = 'g'; w.targets[0].id = ctrl; w.targets[0].data_path = '["engine_angle"]'; d.expression = ex
+    f = '(g*.01745329)'
+    for o in L:
+        k = json.loads(o['kin']); t = k['t']; z = o.location.copy()
+        if t in ('piston', 'rod'): A, T, R = f"({k['a']:.5f}-{f})", k['T']*U, k['R']*U; h = lambda c, s: f'{T:.4f}*{c}+sqrt({R*R:.4f}-pow({T:.4f}*{s},2))'
+        if t in ('lift', 'spring'): m = f"max(0,{k['d']}*cos({f}/2+{k['p']:.5f})-{k['c']})"
+        if t == 'rot': dr(o, 'rotation_euler', 0, f"{f}*{k['r']:.6f}")
+        elif t == 'piston': dr(o, 'location', 2, f"{z.z-T*cos(k['a'])-math.sqrt(R*R-(T*sin(k['a']))**2):.5f}+"+h(f'cos({A})', f'sin({A})'))
+        elif t == 'rod': dr(o, 'location', 1, f"{z.y-T*sin(k['a']):.5f}+{T:.4f}*sin({A})"); dr(o, 'location', 2, f"{z.z-T*cos(k['a']):.5f}+{T:.4f}*cos({A})"); dr(o, 'rotation_euler', 0, f'asin({T/R:.5f}*sin({A}))')
+        elif t == 'lift': [dr(o, 'location', i, f"{z[i]:.5f}+{k['u'][i]*U:.6f}*{m}") for i in (1, 2)]
+        elif t == 'spring': dr(o, 'scale', 2, f"1-{m}/{k['L']}")
+        elif t == 'flow' and not o.data.shape_keys.animation_data:
+            for q in range(1, k['n']+1): dr(o.data.shape_keys, f'key_blocks["Step {q}"].value', None, f"max(0,1-abs(fmod({f}*{k['r']/k['per']:.6f},1)*{k['n']}-{q}))")
 
 def blades(n, r0, r1, sweep, ch0, ch1, y0, y1, th, m, ns=9, nt=7, bulge=.12):
     """swept impeller blades around Y. sweep/chords in degrees, + = anticlockwise seen from the front"""

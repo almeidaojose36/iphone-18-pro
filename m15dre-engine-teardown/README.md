@@ -19,6 +19,8 @@ An editable Blender model and an interactive 3D page of the turbo engine, genera
 - **Cutaway** slides the front of the engine off to show the inside. **Moving parts turn** spins the shafts and wheels.
 - **Take it apart** plays the teardown. The slider stops it anywhere.
 - The parts list on the right switches each subassembly on and off: camshafts, valves, pistons, crankshaft, turbo parts, generator parts, power modules and so on.
+- **Engine runs** starts and stops the whole mechanism, also while it is taken apart. One crank angle drives everything: pistons, rods, crankshaft, chain, camshafts at half speed, 16 valves and springs (firing order 1-3-4-2), belt and pulleys, flywheel, damper and generator rotor. The turbo turns only about five times as fast as the crankshaft, so you can see it; a real one is far faster.
+- In Blender, press play to run it, or set `engine_angle` (degrees) on the EXPLODE_CONTROL object.
 - The tabs open each component on its own. Click a part to read what it does.
 - The Background buttons include green, for keying. Press **H** to hide all controls while recording.
 
@@ -42,7 +44,7 @@ An editable Blender model and an interactive 3D page of the turbo engine, genera
 
 **Illustrative (not visible in the pictures)**
 - Inverter: board, SiC power modules, busbars and capacitor count.
-- Engine: torsional damper, oil pickup, piston ring details, parts of the timing drive, winding and tooth counts.
+- Engine: firing order, valve timing and valve angle, torsional damper, oil pickup, piston ring details, parts of the timing drive, winding and tooth counts.
 - Fuel: the rail sits where the rear photo shows it. That it feeds direct injectors, and its high-pressure pump, are illustrative.
 - Turbo: the split into two channels (twin-scroll) is illustrative. The photos only show the outside.
 

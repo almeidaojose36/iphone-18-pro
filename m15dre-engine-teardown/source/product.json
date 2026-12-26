@@ -162,8 +162,8 @@
  "open": {
   "cut": "Cutaway"
  },
- "spinOff": true,
- "spinLabel": "Moving parts turn",
+ "spinOff": false,
+ "spinLabel": "Engine runs",
  "lightLabel": "Lights",
  "floor": true,
  "metalLight": 1.2,

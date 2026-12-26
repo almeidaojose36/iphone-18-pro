@@ -266,28 +266,45 @@ function sun(){const b=bounds(e),r=b.getSize(v).length()/2;b.getCenter(c);
  sheenRig.position.copy(c);const q=Math.max(1,r/20);for(const l of sheen){const [w,h,x,y,z]=l.dim;l.width=w*q;l.height=h*q;l.position.set(x*q,y*q,z*q)}   // softboxes stay outside big products
  key.target.position.copy(c);key.position.copy(c).add(new T.Vector3(-.75,1.05,.95).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,az+LT.dir*Math.PI/180).multiplyScalar(r*2.2));key.shadow.normalBias=Math.max(.05,r/500);const s=key.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=r*.5;s.far=r*4;s.updateProjectionMatrix();key.target.updateMatrixWorld();ren.shadowMap.needsUpdate=true;FL&&FL.shoot()}
 let prev=performance.now(),slow=.02,cnt=0;
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-prev)/1000);prev=t;
+function frame(t){requestAnimationFrame(frame);const raw=(t-prev)/1000,dt=Math.min(.05,raw);prev=t;
  if(tween){const k=Math.min(1,Math.max(0,(t-tween.t)/tween.ms)),s=k*k*(3-2*k),q=tween;ctl.target.lerpVectors(q.a,q.b,s);persp.position.setFromSpherical(new T.Spherical(q.from.radius+(q.to.radius-q.from.radius)*s,q.from.phi+(q.to.phi-q.from.phi)*s,q.from.theta+q.dt*s)).add(ctl.target);if(k===1)tween=null;dirty=true}
  for(const k in OPEN){const o=OPEN[k];if(o.v!==o.to){const d=o.to-o.v,s=dt/1.6;o.v=Math.abs(d)<=s?o.to:o.v+Math.sign(d)*s;for(const a of M.items)if(a.open)pose(a);shade=dirty=true}}
  if(playing&&!tween){const n=e+playing*dt/8;if(n>=1||n<=0)playing=0;setE(n)}
  if(spin&&M.fans.length){for(const f of M.fans)f.userData.axis==='x'?f.rotateX(dt*2.6*f.userData.dir):f.rotateZ(-dt*7*f.userData.spin);turn-=dt*7;for(const t of glow)t.rotation=turn;dirty=true}
+ if(spin&&M.kin.length)run(M,RUN+=Math.min(.25,raw)*(CFG.runSpeed||3.2));
  ctl.update(dt);pinCheck(t);if(!dirty)return;dirty=false;placeRoom();if(shade){sun();shade=false}
  // slow graphics: drop to the lighter setting once, on its own
  if(auto&&still.matches===false){slow=slow*.95+dt*.05;if(++cnt>90&&slow>.045){auto=0;$('o-hq').click()}}
  if(ortho){const D=persp.position.distanceTo(ctl.target),h=D*Math.tan(persp.fov*Math.PI/360),w=h*persp.aspect;flat.left=-w;flat.right=w;flat.top=h;flat.bottom=-h;flat.near=D-400;flat.far=D+400;flat.position.copy(persp.position);flat.quaternion.copy(persp.quaternion);flat.updateProjectionMatrix();flat.updateMatrixWorld()}
  draw(ortho?flat:persp);tags()}
 
+// ---- mechanisms (kin() in lib.py): every linked part follows one shaft angle
+let RUN=0;
+function linkUp(k){const n=k.node;k.p=n.position.clone();k.q=n.quaternion.clone();if(k.t!=='flow')return;
+ const P=k.path.concat([k.path[0]]),C=[0];for(let i=1;i<P.length;i++)C.push(C[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));k.len=C[C.length-1];const N=k.N=2048,T_=k.tab=new Float32Array(N*4);
+ for(let i=0,j=0;i<N;i++){const s=i/N*k.len;while(C[j+1]<=s)j++;const l=C[j+1]-C[j],a=(P[j+1][0]-P[j][0])/l,b=(P[j+1][1]-P[j][1])/l,q=s-C[j];T_.set([P[j][0]+a*q,P[j][1]+b*q,a,b],i*4)}
+ k.geo=[];n.traverse(m=>{if(!m.isMesh)return;const g=m.geometry;if(g.userData.flow){k.geo.push(g);return}const A=g.attributes.position,B=g.attributes.normal,c=A.count,F=g.userData.flow=new Float32Array(c*5),p=new Float32Array(c*3),r=new Float32Array(c*3);
+  for(let i=0;i<c;i++){const y=-A.getZ(i)*10,z=A.getY(i)*10;let bd=1e9,bj=0;for(let j=0;j<N;j+=2){const d=(y-T_[j*4])**2+(z-T_[j*4+1])**2;if(d<bd){bd=d;bj=j}}
+   const X=T_[bj*4],Y=T_[bj*4+1],a=T_[bj*4+2],b=T_[bj*4+3],e=(y-X)*a+(z-Y)*b,ny=-B.getZ(i),nz=B.getY(i);F.set([bj+e/k.len*N,(z-Y)*a-(y-X)*b,ny*a+nz*b,nz*a-ny*b,0],i*5);p[i*3]=A.getX(i);r[i*3]=B.getX(i)}
+  g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(r,3).setUsage(T.DynamicDrawUsage));k.geo.push(g)})}
+function run(m,f){for(const k of m.kin){const n=k.node,t=k.t;
+  if(t==='rot')n.quaternion.copy(k.q).multiply(hq4.setFromAxisAngle(XA,f*k.r));
+  else if(t==='piston'||t==='rod'){const a=k.a-f,s=k.T*Math.sin(a),z=k.T*Math.cos(a),h=q=>Math.sqrt(k.R*k.R-q*q),s0=k.T*Math.sin(k.a),z0=k.T*Math.cos(k.a);if(t==='piston')n.position.y=k.p.y+(z+h(s)-z0-h(s0))*.1;else{n.position.y=k.p.y+(z-z0)*.1;n.position.z=k.p.z-(s-s0)*.1;n.quaternion.setFromAxisAngle(XA,Math.asin(s/k.R))}}
+  else if(t==='lift'||t==='spring'){const l=Math.max(0,k.d*Math.cos(f/2+k.p0)-k.c);if(t==='lift')n.position.set(k.p.x+k.u[0]*l*.1,k.p.y+k.u[2]*l*.1,k.p.z-k.u[1]*l*.1);else n.scale.y=1-l/k.L}
+  else for(const g of k.geo){const F=g.userData.flow,A=g.attributes.position,B=g.attributes.normal,p=A.array,r=B.array,T_=k.tab,N=k.N,o=f*k.r/k.len*N;for(let i=0,c=A.count;i<c;i++){const j=i*5,s=F[j]+o,w=Math.floor(s),q=((w%N)+N)%N*4,a=T_[q+2],b=T_[q+3],e=(s-w)*k.len/N,d=F[j+1];p[i*3+2]=-(T_[q]+a*e-b*d)*.1;p[i*3+1]=(T_[q+1]+b*e+a*d)*.1;r[i*3+2]=-(F[j+2]*a-F[j+3]*b);r[i*3+1]=F[j+2]*b+F[j+3]*a}A.needsUpdate=B.needsUpdate=true}}
+ dirty=true}
+const XA=new T.Vector3(1,0,0);
 const NOTES=CFG.notes||{};
 const short=n=>n.replace(/ \d+$/,'');
-function build(root){const key=root.userData.solo,m={key,root,title:root.userData.label,note:NOTES[key]||'',items:[],fans:[]};root.updateMatrixWorld(true);
- const own=(n,it)=>{for(const k of n.children){const u=k.userData;if(it.stop&&u.grp)continue;if(u.part){const p={node:k,name:u.label,note:u.note,on:true,item:it,mesh:[]};k.traverse(q=>{if(q.isMesh)p.mesh.push(q)});for(const q of p.mesh){q.userData.mat=q.material;q.userData.part=p;q.receiveShadow=true}if(u.spin){u.dir=Math.sign(new T.Vector3(1,0,0).applyQuaternion(k.getWorldQuaternion(new T.Quaternion())).x)||1;m.fans.push(k)};it.parts.push(p)}else own(k,it)}};
+function build(root){const key=root.userData.solo,m={key,root,title:root.userData.label,note:NOTES[key]||'',items:[],fans:[],kin:[]};root.updateMatrixWorld(true);
+ const own=(n,it)=>{for(const k of n.children){const u=k.userData;if(it.stop&&u.grp)continue;if(u.part){const p={node:k,name:u.label,note:u.note,on:true,item:it,mesh:[]};k.traverse(q=>{if(q.isMesh)p.mesh.push(q)});for(const q of p.mesh){q.userData.mat=q.material;q.userData.part=p;q.receiveShadow=true}if(u.spin){u.dir=Math.sign(new T.Vector3(1,0,0).applyQuaternion(k.getWorldQuaternion(new T.Quaternion())).x)||1;m.fans.push(k)}if(u.kin){const q=JSON.parse(u.kin);q.p0=q.p;q.node=k;linkUp(q);m.kin.push(q)}it.parts.push(p)}else own(k,it)}};
  const add=(n,o)=>{const it={node:n,parts:[],base:n.position.clone(),pq:n.parent.getWorldQuaternion(new T.Quaternion()),...o};const h=n.userData.hinge;if(h){it.hinge=new T.Vector3(h[0],h[2],-h[1]);it.hang=h[3];it.piv=n.getWorldPosition(new T.Vector3())}if(n.userData.open){it.open=n.userData.open;it.hwin=n.userData.hwin;it.slide=n.userData.slide;it.strut=n.userData.strut}own(n,it);if(!it.parts.length)return;it.box=new T.Box3();for(const p of it.parts)for(const q of p.mesh)it.box.expandByObject(q);it.short=short(it.name);m.items.push(it)};
  if(key==='ALL'){for(const a of root.children){const u=a.userData;if(!u.asm)continue;if(u.split)a.traverse(g=>{const w=g.userData;if(w.grp)add(g,{name:w.label,mm:w.pcmove?w.mm:[0,0,0],win:w.win,comp:u.comp,split:1,shell:!!w.shell,ghost:!!w.ghost})});else add(a,{name:u.label,mm:u.mm,win:u.win,comp:u.comp,shell:!!u.shell})}
   m.items.sort((a,b)=>(a.split||0)-(b.split||0)||a.name.localeCompare(b.name,undefined,{numeric:true}))}
  else root.traverse(g=>{const u=g.userData;if(u.grp)add(g,{name:u.label,mm:u.mm,win:u.win,shell:!!u.shell,ghost:!!u.ghost})});
  const seen={};for(const it of m.items){(seen[it.short]||=[]).push(it)}for(const s in seen){const q=seen[s];q[q.length>>1].label=q.length>1?`${s} × ${q.length}`:s}
  return m}
-function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=models[k];scene.add(M.root);e=0;playing=0;$('tags').replaceChildren(svg);$('list').replaceChildren();mark('#tabs',k);$('o-xray').hidden=!M.items.some(a=>a.shell);$('o-fan').hidden=!M.fans.length;for(const q in CFG.open||{}){OPEN[q]={v:0,to:0};const b=$('o-open-'+q);b.hidden=!M.items.some(a=>a.open===q);b.setAttribute('aria-pressed',false)}
+function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=models[k];if(M.kin.length)run(M,RUN);scene.add(M.root);e=0;playing=0;$('tags').replaceChildren(svg);$('list').replaceChildren();mark('#tabs',k);$('o-xray').hidden=!M.items.some(a=>a.shell);$('o-fan').hidden=!(M.fans.length+M.kin.length);for(const q in CFG.open||{}){OPEN[q]={v:0,to:0};const b=$('o-open-'+q);b.hidden=!M.items.some(a=>a.open===q);b.setAttribute('aria-pressed',false)}
  for(const a of M.items){a.w=0;const d=document.createElement('details'),s=document.createElement('summary'),q=a.chk=document.createElement('input'),b=document.createElement('b'),n=document.createElement('small');q.type='checkbox';q.checked=true;q.id='c-'+a.name.replace(/\W/g,'');q.setAttribute('aria-label','Show '+a.name);q.onclick=ev=>ev.stopPropagation();q.onchange=()=>{for(const p of a.parts)p.on=q.checked;sync()};b.textContent=a.name;n.textContent=a.parts.length;s.append(q,b,n);d.append(s);
   for(const p of a.parts){const t=p.btn=document.createElement('button');t.textContent=p.name;t.onclick=()=>pick(p===sel?null:p);d.append(t)}$('list').append(d);if(a.label){a.tag=document.createElement('span');a.tag.textContent=a.label;$('tags').append(a.tag)}}
  $('list').scrollTop=0;pick(null);ctl.target.set(0,0,0);persp.position.set(-10,8,20);const b=bounds(1).getSize(v).length();ctl.minDistance=b*.06;ctl.maxDistance=b*8;size();setE(0);view('3D',true);
@@ -304,6 +321,6 @@ function show(k){if(M===models[k])return;if(M){setE(0);scene.remove(M.root)}M=mo
  for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=1.5}
  for(const m of mats)if(m.userData.glow){m.userData.ei=m.emissiveIntensity;glowM.push(m)}
  for(const k in models){const r=models[k];models[k]=build(r);r.removeFromParent()}
- $('load').remove();const h=location.hash.slice(1).toUpperCase();show(models[h]?h:TABS[0][0]);if(TABS.length<2)$('tabs').hidden=true;if(!CFG.room)$('roomb').remove();addEventListener('hashchange',()=>{const q=location.hash.slice(1).toUpperCase();if(models[q])show(q)});requestAnimationFrame(frame);window.viewer={camera:persp,shot,ren,LT,relight,key,fx:fiM.uniforms,redraw(){dirty=true},setE,view,show,setRoom,get model(){return M}};
+ $('load').remove();const h=location.hash.slice(1).toUpperCase();show(models[h]?h:TABS[0][0]);if(TABS.length<2)$('tabs').hidden=true;if(!CFG.room)$('roomb').remove();addEventListener('hashchange',()=>{const q=location.hash.slice(1).toUpperCase();if(models[q])show(q)});requestAnimationFrame(frame);window.viewer={run:f=>run(M,RUN=f),get angle(){return RUN},camera:persp,shot,ren,LT,relight,key,fx:fiM.uniforms,redraw(){dirty=true},setE,view,show,setRoom,get model(){return M}};
 }catch(err){const l=$('load');if(l)l.textContent='The 3D model could not load. This page needs a browser with WebGL turned on.';console.error(err)}
 </script></body></html>
