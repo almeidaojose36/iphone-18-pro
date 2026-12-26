@@ -1,0 +1,407 @@
+{
+ "title": "Xiaomi SkyNomad N70 Max teardown",
+ "slug": "skynomad_n70_max",
+ "description": "Interactive 3D teardown of the Xiaomi SkyNomad N70 Max. Rotate it, open the doors, hood and tailgate, pull it apart with a slider, or open each part on its own.",
+ "tabs": [
+  [
+   "ALL",
+   "Assembled"
+  ],
+  [
+   "BODY",
+   "Body"
+  ],
+  [
+   "DOORF",
+   "Front door"
+  ],
+  [
+   "DOORB",
+   "Rear door"
+  ],
+  [
+   "BONNET",
+   "Hood"
+  ],
+  [
+   "HATCH",
+   "Tailgate"
+  ],
+  [
+   "CABIN",
+   "Cabin"
+  ],
+  [
+   "ENGINE",
+   "Engine"
+  ],
+  [
+   "POWER",
+   "Tank and motor"
+  ],
+  [
+   "BATTERY",
+   "Battery"
+  ],
+  [
+   "CHARGE",
+   "Charging"
+  ],
+  [
+   "THERMAL",
+   "Heating and cooling"
+  ],
+  [
+   "CHASSIS",
+   "Chassis"
+  ],
+  [
+   "WHEEL",
+   "Wheel"
+  ]
+ ],
+ "notes": {
+  "BODY": "Painted panels, glass, lights and bumpers, traced from the photos.",
+  "DOORF": "The left front door. The mechanism and lining are illustrative.",
+  "DOORB": "The left rear door. The mechanism and lining are illustrative.",
+  "BONNET": "Clamshell hood that wraps over the wings. The underside is illustrative.",
+  "HATCH": "Carries the light bar, rear window, spoiler and lettering.",
+  "CABIN": "Seats, screens, walnut trim and light line follow the cutaway photo. The steel structure and the boot are illustrative.",
+  "ENGINE": "The complete M15DRE engine, generator and inverter with all moving parts. Hidden details are illustrative.",
+  "POWER": "Fuel tank, rear motor and orange cables from the exploded photo. The parts inside the motor are illustrative.",
+  "BATTERY": "The case follows the exploded photo. Everything inside, and the number of cells, is illustrative.",
+  "CHASSIS": "Air springs, brakes, front motor and exhaust, laid out as in the exploded photo. Hidden details are illustrative.",
+  "WHEEL": "Traced from the side photos.",
+  "CHARGE": "Charge port, on-board charger with V2L and DC-DC converter. None of it shows in the photos, so shapes and positions are illustrative.",
+  "THERMAL": "Heat pump, coolant pipes, climate unit, air for the tent and the 1.7 m\u00b2 heated floor. None of it shows in the photos, so shapes and positions are illustrative."
+ },
+ "views": {
+  "ALL": [
+   0.72,
+   0.28,
+   1
+  ],
+  "BODY": [
+   0.72,
+   0.42,
+   1
+  ],
+  "DOORF": [
+   1,
+   0.18,
+   0.55
+  ],
+  "DOORB": [
+   1,
+   0.18,
+   0.45
+  ],
+  "BONNET": [
+   0.55,
+   -0.35,
+   1
+  ],
+  "HATCH": [
+   0.5,
+   0.35,
+   -1
+  ],
+  "CABIN": [
+   0.75,
+   0.6,
+   1
+  ],
+  "ENGINE": [
+   -0.62,
+   0.5,
+   1
+  ],
+  "POWER": [
+   0.8,
+   0.7,
+   1
+  ],
+  "BATTERY": [
+   0.6,
+   0.7,
+   1
+  ],
+  "CHASSIS": [
+   0.7,
+   0.6,
+   1
+  ],
+  "WHEEL": [
+   1,
+   0.25,
+   0.7
+  ],
+  "CHARGE": [
+   0.8,
+   0.6,
+   -1
+  ],
+  "THERMAL": [
+   -0.8,
+   0.8,
+   1
+  ]
+ },
+ "explodedViews": {
+  "ALL": [
+   0.95,
+   0.3,
+   1
+  ],
+  "BODY": [
+   0.95,
+   0.4,
+   1
+  ],
+  "DOORF": [
+   0.55,
+   0.3,
+   1
+  ],
+  "DOORB": [
+   0.55,
+   0.3,
+   1
+  ],
+  "BONNET": [
+   0.75,
+   0.4,
+   1
+  ],
+  "HATCH": [
+   0.95,
+   0.35,
+   -0.8
+  ],
+  "CABIN": [
+   0.95,
+   0.45,
+   1
+  ],
+  "ENGINE": [
+   -0.22,
+   0.36,
+   1
+  ],
+  "POWER": [
+   0.9,
+   0.45,
+   1
+  ],
+  "BATTERY": [
+   0.75,
+   0.42,
+   1
+  ],
+  "CHASSIS": [
+   0.75,
+   0.5,
+   1
+  ],
+  "WHEEL": [
+   0.6,
+   0.3,
+   1
+  ],
+  "CHARGE": [
+   0.7,
+   0.5,
+   -1
+  ],
+  "THERMAL": [
+   -0.8,
+   0.5,
+   1
+  ]
+ },
+ "open": {
+  "doors": "Open doors",
+  "hood": "Open hood",
+  "hatch": "Open tailgate",
+  "cut": "Cutaway",
+  "module": "Lift one module"
+ },
+ "vehicle": true,
+ "spinOff": true,
+ "spinLabel": "Wheels turn",
+ "lightLabel": "Lights",
+ "floor": true,
+ "metalLight": 1.15,
+ "normalBits": 9,
+ "snap": 128,
+ "ao": 9,
+ "glass": 0.22,
+ "shellLabel": "See-through body",
+ "shots": {
+  "Engine bay": {
+   "d": [
+    0.4,
+    0.8,
+    1
+   ],
+   "at": [
+    0,
+    95,
+    173
+   ],
+   "zoom": 0.36,
+   "open": [
+    "hood"
+   ]
+  },
+  "Dashboard": {
+   "d": [
+    -0.05,
+    0.34,
+    -1
+   ],
+   "at": [
+    6,
+    108,
+    72
+   ],
+   "zoom": 0.15,
+   "open": [
+    "doors"
+   ]
+  },
+  "Front seats": {
+   "d": [
+    1,
+    0.32,
+    0.42
+   ],
+   "at": [
+    30,
+    95,
+    20
+   ],
+   "zoom": 0.24,
+   "open": [
+    "doors"
+   ]
+  },
+  "Rear seats": {
+   "d": [
+    1,
+    0.35,
+    0.62
+   ],
+   "at": [
+    30,
+    92,
+    -60
+   ],
+   "zoom": 0.24,
+   "open": [
+    "doors"
+   ]
+  },
+  "Boot": {
+   "d": [
+    -0.3,
+    0.42,
+    -1
+   ],
+   "at": [
+    0,
+    100,
+    -170
+   ],
+   "zoom": 0.32,
+   "open": [
+    "hatch"
+   ]
+  },
+  "Rear lights": {
+   "d": [
+    0.3,
+    0.12,
+    -1
+   ],
+   "at": [
+    0,
+    88,
+    -235
+   ],
+   "zoom": 0.34
+  },
+  "Underside": {
+   "d": [
+    0.62,
+    -0.8,
+    0.42
+   ],
+   "zoom": 0.95
+  }
+ },
+ "runLabel": "Engine runs",
+ "wireLabel": "Wireframe body",
+ "flows": {
+  "ev": {
+   "label": "Flow: pure electric",
+   "focus": [
+    "ENGINE",
+    "POWER",
+    "BATTERY",
+    "CHASSIS",
+    "WHEEL"
+   ]
+  },
+  "cruise": {
+   "label": "Flow: motorway cruise",
+   "focus": [
+    "ENGINE",
+    "POWER",
+    "BATTERY",
+    "CHASSIS",
+    "WHEEL"
+   ],
+   "engine": true
+  },
+  "boost": {
+   "label": "Flow: full power",
+   "focus": [
+    "ENGINE",
+    "POWER",
+    "BATTERY",
+    "CHASSIS",
+    "WHEEL"
+   ],
+   "engine": true
+  },
+  "regen": {
+   "label": "Flow: braking",
+   "focus": [
+    "ENGINE",
+    "POWER",
+    "BATTERY",
+    "CHASSIS",
+    "WHEEL"
+   ]
+  },
+  "charge": {
+   "label": "Flow: charging",
+   "focus": [
+    "CHARGE",
+    "BATTERY",
+    "WHEEL"
+   ],
+   "parked": true
+  },
+  "v2l": {
+   "label": "Flow: camping power",
+   "focus": [
+    "CHARGE",
+    "BATTERY",
+    "WHEEL"
+   ],
+   "parked": true
+  }
+ }
+}

@@ -3,9 +3,9 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *; from studio import Project, at, frame, hinge
 import studio as st
 from photo import lights
-import engine_car as E, emat, skin as K, loft as T, struts as U_
+import lux, engine_car as E, emat, skin as K, loft as T, struts as U_
 from cabin import cabin; from chassis import chassis; from power import power; from battery import battery; from charging import charging; from thermal import thermal; import electronics; from hybrid import hybrid; import flows; from wheel import wheel
-reset(); P = Project('Xiaomi SkyNomad N90 Max', 'skynomad_n90_max'); emat.materials(); electronics.extra(); detail.CELLS[0] = ('IGBT', '', ''); lights(st); Q3 = (-.8, -1, .4)
+reset(); P = Project('Xiaomi SkyNomad N90 Max', 'skynomad_n90_max'); emat.materials(); electronics.extra(); lux.lux_materials(); next(n for n in M['paint'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Coat Roughness'].default_value = .025; detail.CELLS[0] = ('IGBT', '', ''); lights(st); Q3 = (-.8, -1, .27)
 LD = P.add(T.lid(), (-.7, 1, .7), (-.8, -1, .4)); TN = P.add(T.tent(), (-.8, -1, .35), (-.9, -1, .4)); BD = P.add(K.body(), Q3, (-.95, -1, .4)); BN = P.add(K.bonnet(), (-.55, -1, .7), (-.75, -1, .4)); HT = P.add(K.hatch(), (-.5, 1, .35), (-.95, .8, .35)); DF, DB, DFR, DBR = [P.add(K.door(f, l), ((1 if l else -1), -.5, .18), ((.6 if l else -.6), -1, .3)) for l in (1, 0) for f in (1, 0)]
 CB = P.add(cabin(), (-.8, -1, .7), (-.95, -1, .45)); EN = P.add(E.engine(), (-.62, -1, .5), (-.22, -1, .36)); PW = P.add(power(), (-.8, -1, .7), (-.9, -1, .45)); BT = P.add(battery(), (-.6, -1, .7), (-.75, -1, .42)); CH = P.add(chassis(), (-.7, -1, .6), (-.75, -1, .5)); CG = P.add(charging(), (.8, .9, .7), (.7, .9, .5)); HY = P.add(hybrid(), (-.5, -1, .75), (-.5, -1, .6)); TH = P.add(thermal(), (-.8, -1, .8), (-.8, -1, .5)); WH = P.add(wheel(), (1, -.7, .25), (.6, -1, .3)); SA, SB = [P.add(q, (1, -.5, .3)) for q in U_.pair_('STRUT', 'Hood strut', U_.HL_, U_.HP_, 0, 'Compressed gas holds the hood up.')]; TA, TB = [P.add(q, (1, -.5, .3)) for q in U_.pair_('TSTRUT', 'Tailgate strut', U_.TL, U_.TP, 0, 'Holds the tailgate up.')]
 LIDZ, TENTZ, UP, MID, SYS, ENZ, BATZ = 5900, 4950, 4100, 2650, 1750, 1230, 640             # layers, following the exploded photo
