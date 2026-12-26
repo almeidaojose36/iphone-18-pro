@@ -23,14 +23,15 @@ def engine():
         for m, q in zip(mods, old): m.Comp = q
     for e, d in CUT: cutaway(e, d, c.ctrl)
     return c
-def cutaway(o, d, ctrl):
-    """panel that slides off and hides, driven by `cut` on the engine's control"""
-    o['open'] = 'cut'; o['slide'] = [float(q) for q in d]; o['hwin'] = [2., 3.]
-    def var(f): w = f.driver.variables.new(); w.name = 'k'; w.targets[0].id = ctrl; w.targets[0].data_path = '["cut"]'
+def cutaway(o, d, ctrl, prop='cut', stay=False):
+    """panel that slides off and hides, driven by a slider on the component's control. stay: it only moves, it does not disappear"""
+    if stay: o['stay'] = 1
+    o['open'] = prop; o['slide'] = [float(q) for q in d]; o['hwin'] = [2., 3.]
+    def var(f): w = f.driver.variables.new(); w.name = 'k'; w.targets[0].id = ctrl; w.targets[0].data_path = f'["{prop}"]'
     for i, v in enumerate(d):
         if not v: continue
         f = next((q for q in o.animation_data.drivers if q.data_path == 'location' and q.array_index == i), None) if o.animation_data else None; ex = f.driver.expression if f else f'{o.location[i]:.4f}'
         if f is None: f = o.driver_add('location', i); f.driver.type = 'SCRIPTED'
         var(f); f.driver.expression = f'{ex}+{v*U:.3f}*k'
-    for q in [o]+list(o.children_recursive):
+    for q in [] if stay else [o]+list(o.children_recursive):
         for p in ('hide_render', 'hide_viewport'): f = q.driver_add(p); f.driver.type = 'SCRIPTED'; var(f); f.driver.expression = 'k > .985'

@@ -280,6 +280,7 @@ def kin(ob, t, **k):
     """link a part to the running angle. f = angle in radians, the x axis is the shaft, lengths in mm.
     rot(r): turns r*f about x | piston(a, T, R): slides in z, crank throw T at angle a, rod length R | rod(a, T, R): origin on the crank pin
     lift(u, p, d, c): moves max(0, d*cos(f/2+p)-c) along u | spring(p, d, c, L): shortened by that lift along its own z
+    gas(f0, a, T, R, H, L): filling of a cylinder between piston and head, L tall in the mesh, origin at its top, coloured by stroke; it burns at shaft angle f0
     flow(path, r, per): runs r*f along the closed (y, z) path; per = distance after which it looks the same again"""
     if isinstance(ob, dict): return ob
     if t == 'flow':
@@ -309,8 +310,68 @@ def run_drivers(S, ctrl):
         elif t == 'rod': dr(o, 'location', 1, f"{z.y-T*sin(k['a']):.5f}+{T:.4f}*sin({A})"); dr(o, 'location', 2, f"{z.z-T*cos(k['a']):.5f}+{T:.4f}*cos({A})"); dr(o, 'rotation_euler', 0, f'asin({T/R:.5f}*sin({A}))')
         elif t == 'lift': [dr(o, 'location', i, f"{z[i]:.5f}+{k['u'][i]*U:.6f}*{m}") for i in (1, 2)]
         elif t == 'spring': dr(o, 'scale', 2, f"1-{m}/{k['L']}")
+        elif t == 'gas':
+            u = f"(fmod(g+{720-math.degrees(k['f0']):.2f},720)/180)"; A = f"({k['a']:.5f}-{f})"; dr(o, 'scale', 2, f"({k['H']}-{k['T']}*cos({A})-sqrt({k['R']**2}-pow({k['T']}*sin({A}),2)))/{k['L']}")
+            for i, ex in enumerate((f'4-3*{u} if {u}<1 else (.4 if {u}<2 else .12+.1*max(0,{u}-3))', f'1.5-1.4*{u} if {u}<1 else (.36 if {u}<2 else .42)', f'.2-.17*{u} if {u}<1 else (.34 if {u}<2 else 1.)', f'.95-.6*{u} if {u}<1 else (.2 if {u}<2 else .24+.2*max(0,{u}-3))')): dr(o, 'color', i, ex)
+            d = [q for q in o.animation_data.drivers if q.data_path == 'color' and q.array_index == 3][0].driver; w = d.variables.new(); w.name = 'e'; w.targets[0].id = ctrl; w.targets[0].data_path = '["explode"]'; d.expression = f'({d.expression})*(1 if e<.01 else 0)'
         elif t == 'flow' and not o.data.shape_keys.animation_data:
             for q in range(1, k['n']+1): dr(o.data.shape_keys, f'key_blocks["Step {q}"].value', None, f"max(0,1-abs(fmod({f}*{k['r']/k['per']:.6f},1)*{k['n']}-{q}))")
+
+# ---------------------------------------------------------------- moving effects: gas, fading parts, streams of energy
+def gas_mat():
+    m = bpy.data.materials.new('Gas in the cylinder'); nt = m.node_tree
+    if nt is None: m.use_nodes = True; nt = m.node_tree
+    nt.nodes.clear(); N = nt.nodes.new; i, e, t, x, o = N('ShaderNodeObjectInfo'), N('ShaderNodeEmission'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'); e.inputs[1].default_value = 1.2; L = nt.links.new
+    L(i.outputs['Color'], e.inputs[0]); L(i.outputs['Alpha'], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(e.outputs[0], x.inputs[2]); L(x.outputs[0], o.inputs[0]); m.surface_render_method = 'BLENDED'; m.diffuse_color = (1, .5, .1, .5); M['gas'] = m
+def fadeable():
+    """every material follows the alpha of its object's colour, so a driver can turn single objects to glass. export_web.py takes this out again"""
+    for m in bpy.data.materials:
+        nt = m.node_tree; b = nt and next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if not b or nt.nodes.get('FADE'): continue
+        a = b.inputs['Alpha']; i = nt.nodes.new('ShaderNodeObjectInfo'); k = nt.nodes.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.name = 'FADE'; k.inputs[0].default_value = a.default_value
+        if a.is_linked: nt.links.new(a.links[0].from_socket, k.inputs[0])
+        nt.links.new(i.outputs['Alpha'], k.inputs[1]); nt.links.new(k.outputs[0], a)
+def unfade():
+    for m in bpy.data.materials:
+        nt = m.node_tree; k = nt and nt.nodes.get('FADE')
+        if not k: continue
+        a = k.outputs[0].links[0].to_socket; src = k.inputs[0].links[0].from_socket if k.inputs[0].is_linked else None; a.default_value = k.inputs[0].default_value; nt.nodes.remove(k)
+        if src: nt.links.new(src, a)
+def driven(host, path, i, ctrl, ex, **v):
+    """driver with several control properties: driven(o, 'color', 3, ctrl, '1-x', x='xray')"""
+    d = (host.driver_add(path, i) if i is not None else host.driver_add(path)).driver; d.type = 'SCRIPTED'
+    for n, p in v.items(): w = d.variables.new(); w.name = n; w.targets[0].id = ctrl; w.targets[0].data_path = f'["{p}"]'
+    d.expression = ex
+def stream(P, mode, no, pts, col, r=20., speed=1., per=260., R=70.):
+    """pulses that run along pts (mm) in the assembled product, shown when `flow` on EXPLODE_CONTROL equals no. The page shows them for product.json flows[mode]"""
+    V = [Vector(p) for p in pts]; L = [V[0]]                       # rounded corners
+    for a, b, c in zip(V, V[1:], V[2:]):
+        q = min(R, (a-b).length*.48, (c-b).length*.48); s, t = b+(a-b).normalized()*q, b+(c-b).normalized()*q; L += [s.lerp(b, k/6).lerp(b.lerp(t, k/6), k/6) for k in range(7)]
+    L.append(V[-1]); L = [p for i, p in enumerate(L) if i == 0 or (p-L[i-1]).length > .5]; C = [0.]
+    for a, b in zip(L, L[1:]): C.append(C[-1]+(b-a).length)
+    D = [L[0]]; S = [0.]; n = max(2, int(C[-1]/22)); j = 0         # even steps
+    for i in range(1, n+1):
+        s = C[-1]*i/n
+        while j < len(C)-2 and C[j+1] < s: j += 1
+        D.append(L[j].lerp(L[j+1], (s-C[j])/(C[j+1]-C[j]))); S.append(s)
+    vs, uv, F, K = [], [], [], 10; up = Vector((0, 0, 1))
+    for i, p in enumerate(D):
+        t = (D[min(i+1, n)]-D[max(i-1, 0)]).normalized(); x = t.cross(up); x = x.normalized() if x.length > .2 else t.cross(Vector((1, 0, 0))).normalized(); y = x.cross(t); up = y
+        for k in range(K+1): a = 2*pi*k/K; vs.append(tuple((p+(x*cos(a)+y*sin(a))*r)*U)); uv.append((S[i]/C[-1], k/K))
+    for i in range(n):
+        for k in range(K): a = i*(K+1)+k; F.append((a, a+1, a+K+2, a+K+1))
+    me = bpy.data.meshes.new(f'Flow {mode}'); me.from_pydata(vs, [], F); u = me.uv_layers.new(name='UV').data
+    for l in me.loops: u[l.index].uv = uv[l.vertex_index]
+    me.polygons.foreach_set('use_smooth', [True]*len(F)); k = f'Energy pulses {mode} {tuple(col)} {C[-1]/per:.2f} {speed}'; m = bpy.data.materials.get(k)
+    if not m:
+        m = bpy.data.materials.new(k); nt = m.node_tree
+        if nt is None: m.use_nodes = True; nt = m.node_tree
+        nt.nodes.clear(); N = nt.nodes.new; Lk = nt.links.new; uvn, sp, mu, ck, su, fr, pw, e, tr, mx, o = N('ShaderNodeTexCoord'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeMath'), N('ShaderNodeValue'), N('ShaderNodeMath'), N('ShaderNodeMath'), N('ShaderNodeMath'), N('ShaderNodeEmission'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial')
+        mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = C[-1]/per; su.operation = 'SUBTRACT'; fr.operation = 'FRACT'; pw.operation = 'POWER'; pw.inputs[1].default_value = 2.2; e.inputs[0].default_value = (*lin(col), 1); e.inputs[1].default_value = 14
+        Lk(uvn.outputs['UV'], sp.inputs[0]); Lk(sp.outputs[0], mu.inputs[0]); Lk(mu.outputs[0], su.inputs[0]); Lk(ck.outputs[0], su.inputs[1]); Lk(su.outputs[0], fr.inputs[0]); Lk(fr.outputs[0], pw.inputs[0]); Lk(pw.outputs[0], mx.inputs[0]); Lk(tr.outputs[0], mx.inputs[1]); Lk(e.outputs[0], mx.inputs[2]); Lk(mx.outputs[0], o.inputs[0]); m.surface_render_method = 'BLENDED'; m.diffuse_color = (*lin(col), 1); driven(ck.outputs[0], 'default_value', None, P.ctrl, f't*{speed}', t='flow_time')
+    me.materials.append(m); ob = bpy.data.objects.new(f'FLOW {no} {mode}', me); P.root.objects.link(ob); ob.parent = P.top; ob['fx'] = json.dumps({'m': mode, 'c': list(col), 'n': C[-1]/per, 's': speed}); ob.visible_shadow = False
+    for q in ('hide_render', 'hide_viewport'): driven(ob, q, None, P.ctrl, f'f != {no} or e > .01', f='flow', e='explode')
+    return ob
 
 def blades(n, r0, r1, sweep, ch0, ch1, y0, y1, th, m, ns=9, nt=7, bulge=.12):
     """swept impeller blades around Y. sweep/chords in degrees, + = anticlockwise seen from the front"""

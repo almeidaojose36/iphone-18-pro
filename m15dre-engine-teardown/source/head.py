@@ -57,6 +57,8 @@ def head():
     for y, nm in ((-48, 'Exhaust'), (58, 'Intake')):
         b = B(); cog(b, y, 636, 46, 36, -433.4, 2.8, 'forged', ph=chain_()['ph'][y]); turn(b, solid(34, 16), 'mach', (-430.6, y, 636)); turn(b, solid(24, 6), 'forged', (-433, y, 636), d=-1); hexb(b, (-439, y, 636), 'x', -1, 9)
         kin(P('Camshafts', nm+' cam sprocket', b, .4, 'Has twice as many teeth as the crankshaft sprocket, so the camshaft turns at half speed.'+ILL_, smooth=25, origin=(-436, y, 636)), 'rot', r=.5)
+        b = B(); turn(b, [(.01, 0), (19, 0), (20, 1), (20, 4), (19, 5), (.01, 5)], 'mach', (-438.5, y, 636), d=-1, n=48); [b.cyl((-443.4, y+15*cos(a), 636+15*sin(a)), 2, -1, 'steel', 'x', 12) for a in np.arange(4)*pi/2+pi/4]; b.cyl((-443.4, y, 636), 6, -1.6, 'steel', 'x', 6)
+        kin(P('Camshafts', nm+' cam phaser', b, .3, 'Oil pressure inside turns the camshaft a few degrees against the chain, so the valves open earlier or later.'+ILL_, smooth=25, origin=(-442, y, 636)), 'rot', r=.5)
     b = B()
     for x in (-352, -262, -178, -92, -12):
         for y in (-48, 58): b.prism(poly([(y-34, 632), (y-34, 640), (y-20, 646), (y-14, 658), (y+14, 658), (y+20, 646), (y+34, 640), (y+34, 632)]).difference(circ(y, 636, 17.5, 32)), x-7, x+7, 'mach', 'x'); [hexb(b, (x, y+q, 641), 'z', 1, 4.5) for q in (-27, 27)]

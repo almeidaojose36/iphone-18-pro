@@ -66,6 +66,10 @@
   [
    "WHEEL",
    "Wheel"
+  ],
+  [
+   "HYBRID",
+   "Hybrid comparison"
   ]
  ],
  "notes": {
@@ -83,7 +87,8 @@
   "CHASSIS": "Air springs, brakes, front motor and exhaust, laid out as in the exploded photo. Hidden details are illustrative.",
   "WHEEL": "Eight-paddle wheel from the cutaway photo. All four are the same.",
   "CHARGE": "Charge port, on-board charger with V2L and DC-DC converter. None of it shows in the photos, so shapes and positions are illustrative.",
-  "THERMAL": "Heat pump, coolant pipes, climate unit, air for the tent and the 1.7 m² heated floor. None of it shows in the photos, so shapes and positions are illustrative."
+  "THERMAL": "Heat pump, coolant pipes, climate unit, air for the tent and the 1.7 m² heated floor. None of it shows in the photos, so shapes and positions are illustrative.",
+  "HYBRID": "A teaching model. Left in the picture is this car, right an ordinary hybrid with clutch, gearbox, drive shaft and tunnel. Simplified, and not a copy of any real hybrid."
  },
  "views": {
   "ALL": [
@@ -157,13 +162,18 @@
    0.7
   ],
   "CHARGE": [
-   -0.8,
+   0.8,
    0.6,
    -1
   ],
   "THERMAL": [
    -0.8,
    0.8,
+   1
+  ],
+  "HYBRID": [
+   -0.5,
+   0.75,
    1
   ]
  },
@@ -239,13 +249,18 @@
    1
   ],
   "CHARGE": [
-   -0.7,
+   0.7,
    0.5,
    -1
   ],
   "THERMAL": [
    -0.8,
    0.5,
+   1
+  ],
+  "HYBRID": [
+   -0.5,
+   0.6,
    1
   ]
  },
@@ -254,7 +269,8 @@
   "doors": "Open doors",
   "hood": "Open hood",
   "hatch": "Open tailgate",
-  "cut": "Cutaway"
+  "cut": "Cutaway",
+  "module": "Lift one module"
  },
  "vehicle": true,
  "spinOff": true,
@@ -351,5 +367,68 @@
    "zoom": 0.95
   }
  },
- "runLabel": "Engine runs"
+ "runLabel": "Engine runs",
+ "wireLabel": "Wireframe body",
+ "flows": {
+  "ev": {
+   "label": "Flow: pure electric",
+   "focus": [
+    "ENGINE",
+    "POWER",
+    "BATTERY",
+    "CHASSIS",
+    "WHEEL"
+   ]
+  },
+  "cruise": {
+   "label": "Flow: motorway cruise",
+   "focus": [
+    "ENGINE",
+    "POWER",
+    "BATTERY",
+    "CHASSIS",
+    "WHEEL"
+   ],
+   "engine": true
+  },
+  "boost": {
+   "label": "Flow: full power",
+   "focus": [
+    "ENGINE",
+    "POWER",
+    "BATTERY",
+    "CHASSIS",
+    "WHEEL"
+   ],
+   "engine": true
+  },
+  "regen": {
+   "label": "Flow: braking",
+   "focus": [
+    "ENGINE",
+    "POWER",
+    "BATTERY",
+    "CHASSIS",
+    "WHEEL"
+   ]
+  },
+  "charge": {
+   "label": "Flow: charging",
+   "focus": [
+    "CHARGE",
+    "BATTERY",
+    "WHEEL"
+   ],
+   "parked": true
+  },
+  "v2l": {
+   "label": "Flow: camping power",
+   "focus": [
+    "CHARGE",
+    "BATTERY",
+    "WHEEL"
+   ],
+   "parked": true
+  }
+ }
 }

@@ -16,7 +16,7 @@ An editable Blender model and an interactive 3D page of the turbo engine, genera
 - Drag to rotate, scroll or pinch to zoom, right-drag to move.
 - View buttons: 3D, Front, Back, Left, Right, Top, Bottom, Exploded.
 - **Pistons and valves**, **Generator inside**, **Turbo** and **Belt drive** go straight to those angles.
-- **Cutaway** slides the front of the engine off to show the inside. **Moving parts turn** spins the shafts and wheels.
+- **Cutaway** slides the front of the engine off to show the inside. Colours in the cylinders show the four strokes: blue for fresh air, orange for burning, grey for exhaust. **Slow motion** slows it down. **Moving parts turn** spins the shafts and wheels.
 - **Take it apart** plays the teardown. The slider stops it anywhere.
 - The parts list on the right switches each subassembly on and off: camshafts, valves, pistons, crankshaft, turbo parts, generator parts, power modules and so on.
 - **Engine runs** starts and stops the whole mechanism, also while it is taken apart. One crank angle drives everything: pistons, rods, crankshaft, chain, camshafts at half speed, 16 valves and springs (firing order 1-3-4-2), belt and pulleys, flywheel, damper and generator rotor. The turbo turns only about five times as fast as the crankshaft, so you can see it; a real one is far faster.
@@ -43,6 +43,7 @@ An editable Blender model and an interactive 3D page of the turbo engine, genera
 - The front and left photos show the engine at slightly different scales. The front photo is used.
 
 **Illustrative (not visible in the pictures)**
+- The cam phasers, and the colours and timing of the gas in the cylinders.
 - Inverter: board, SiC power modules, busbars and capacitor count.
 - Engine: firing order, valve timing and valve angle, torsional damper, oil pickup, piston ring details, parts of the timing drive, winding and tooth counts.
 - Fuel: the rail sits where the rear photo shows it. That it feeds direct injectors, and its high-pressure pump, are illustrative.

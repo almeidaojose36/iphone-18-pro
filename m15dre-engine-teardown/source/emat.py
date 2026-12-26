@@ -15,4 +15,4 @@ def materials():
     n = 256; y, x = np.mgrid[0:n, 0:n]/n*8; hx = np.clip(1-((((x+.5*(np.floor(y) % 2)) % 1)-.5)**2+((y % 1)-.5)**2)/.16, 0, 1)**.7; mat('shield', 'Dimpled heat shield', (206, 204, 199), 1, .24, ntex=normal_img('shield_dimples', hx, 1.6), uv=boxuv(62))
     w = np.sin(np.arange(512)/512*2*pi*64)[:, None].repeat(512, 1); M_ = normal_img('lamination', w, .9); mat('lamx', 'Rotor and stator laminations', (158, 158, 161), .95, .32, ntex=M_, uv=lambda p, n: (p[1]/60, p[0]/60))
     m('friction', 'Friction lining', (74, 66, 58), 0, .74, 'cast', 24, .06, .03, 1.); m('spring', 'Painted damper spring', (56, 92, 150), .3, .36); m('sic', 'Power module resin', (30, 31, 34), 0, .42, 'powder', 40, .06, .02, .5); m('altwire', 'Varnished winding', (122, 58, 30), .8, .34)
-    detail.CELLS[0] = ('IGBT', '95kW', '')
+    gas_mat(); detail.CELLS[0] = ('IGBT', '95kW', '')

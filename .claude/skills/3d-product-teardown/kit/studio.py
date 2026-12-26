@@ -92,6 +92,7 @@ class Project:
         if s.PC: L.append(('ALL', s.PC, s.ctrl))
         for i, (k, S, ctrl) in enumerate(L):
             keys(ctrl); run_drivers(S, ctrl); size, V = cameras(S, *s.view[k]); ctrl.location = Vector((V['_c'][0]-size*.7, V['_c'][1], V['_c'][2]+size*.5))*U; studio(S, size, k, V); S['key'] = k
+            if k == 'ALL' and hasattr(s, 'timeline'): s.timeline(S, ctrl)              # a project may key its own scenes after the take-apart animation
             if k != 'ALL': S.name = f'{i+1:02d} {s.C[k].title}'
         bpy.context.window.scene = s.PC or L[0][1]; bpy.data.scenes.remove(s.base); bpy.ops.file.pack_all(); p = os.path.join(out, s.slug+'.blend'); bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=p, compress=True); print('saved', p, round(os.path.getsize(p)/1e6, 1), 'MB')
         if len(s.C) < 2: return

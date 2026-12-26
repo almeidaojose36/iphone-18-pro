@@ -19,6 +19,10 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 - **Take it apart** plays the teardown. The slider stops it anywhere.
 - **Lower roof**, **Open doors**, **Open hood**, **Open tailgate**, **See-through body** and **Wheels turn** work on the assembled car.
 - **Engine runs** starts and stops the engine. In the assembled car it runs while the hood is open, the body is see-through or the car is apart. The **Engine** tab adds **Cutaway**, which shows the pistons and valves at work.
+- **Flow** buttons turn the car to glass and show moving energy: pure electric, motorway cruise, full power, braking, charging and camping power. Blue is electricity, amber is fuel, engine power or camping power, green is energy won back.
+- **Wireframe body** draws the body as contour lines. **Slow motion** slows the engine down.
+- **Lift one module** in the Battery tab takes the lid away and raises one cell module off the cooling plate.
+- **Hybrid comparison** is a simplified teaching model of an ordinary hybrid next to this car.
 - The tabs open each component on its own, with its own exploded view. **Charging** has the charge port, charger with V2L and DC-DC converter. **Heating and cooling** has the heat pump, coolant pipes, climate unit, air for the roof tent and heated floor.
 - Both electric motors come apart along their shaft, and both inverters open upwards.
 - Click a part to read what it does, hide it, or show only that part.
@@ -30,6 +34,8 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 - Press play to run the take-apart animation.
 - To pose it by hand, select the empty whose name starts with `EXPLODE_CONTROL` and open Object Properties > Custom Properties. `explode` pulls the car apart. In the assembled scene, `roof` lowers the pop-up roof, and `doors`, `hood` and `hatch` open the panels. All run from 0 to 1.
 - The engine runs when you press play. By hand, turn `engine_angle` (degrees) on the same empty. In the engine's own scene, `cut` opens it up.
+- The whole-car timeline is 56 seconds long. The first 8 take the car apart, then each energy flow plays for 8 seconds. Markers name them. To pose by hand use `flow` (0 to 6), `see_through`, `xray` and `wireframe` on `EXPLODE_CONTROL`; they are keyed, so delete a keyframe track first if you want your own.
+- Use 64 or more render samples for the glass body, or it looks grainy.
 - If the sliders do nothing, allow Python when Blender asks on opening: the drivers need it.
 - Parts are ordinary named meshes with their own materials. 1 Blender unit is 1 cm.
 - `Left` and `Right` are named from the driver's seat, facing forward.
@@ -57,6 +63,9 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 
 **Illustrative (not visible in the pictures)**
 - Inside the engine: firing order, valve timing and most hidden parts. Its charge pipe and EGR cooler were added on request and only show when the engine is taken apart.
+- Energy flows follow the cables and shafts in the model. Their speed and thickness only show direction and more or less power.
+- The charge port sits at the rear left because the video script says so. The fuel filler is therefore on the right.
+- The roof sensors, cam phasers and the colours and timing of the gas in the cylinders.
 - All of charging, heating and cooling: shapes, positions and the routes of pipes and cables. The figures (6.6 kW V2L, 1.7 m² heated floor, 38 °C) come from the video script, not from a source checked here.
 - The fuel tank sits 58 mm lower than first drawn, so cables and coolant pipes fit between it and the floor.
 - The bare body structure, door mechanism, underside of the hood, insides of the motors and inverters, battery cells and their number, contactors, pyro-fuse and control board, screen content, mattress, suspension details and most of the underside.

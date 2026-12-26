@@ -11,6 +11,7 @@ def layout(put):
     put('HEAD', 'Cylinder head', ['Cylinder head', 'Cylinder head, front part'], (0, 0, 465), .15, .8, 'Holds valves, ports and spark plugs.', {'Cylinder head, front part': F()})
     put('HEAD', 'Head gasket', ['Head gasket'], (0, 0, 400), .18, .85, 'Seals the head to the block.')
     put('BLOCK', 'Pistons and connecting rods', ['Pistons and rods'], (0, 0, 335), .22, .9, 'Four pistons with rings and rods.')
+    put('BLOCK', 'Burning gas', ['Combustion'], (0, 0, 0), 0, 1, 'Fresh air, combustion and exhaust in each cylinder.')
     put('BLOCK', 'Engine block', ['Engine block', 'Block, front half'], (0, 0, 0), 0, 1, 'Four cylinders in one aluminium casting.', {'Block, front half': F()})
     put('BLOCK', 'Crankshaft', ['Crankshaft'], (0, 0, -240), .15, .8, 'Counterweights balance the pistons.')
     put('BLOCK', 'Oil pickup tube', ['Oil pickup'], (0, 0, -340), .08, .74, 'Feeds the oil pump.')
