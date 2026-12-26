@@ -32,7 +32,7 @@ def slide(o, d, name, win=(2, 3)):
 a = P.place(LD, 'Pop-up roof lid', at(None, *T.LPOS), (0, 0, LIDZ), 0, .66, 'Tilts up at the front to make room for the bed.', skip=('Ceiling light panel',))[0]; hinge(P, a, (1, 0, 0), T.LDEG, 'roof', (2, 3))
 r = P.place(TN, 'Roof tent', at(None, 0, 0, 0), split={'Tent fabric': ((0, 0, TENTZ), 0, .68), 'Tent windows': ((0, 0, TENTZ), 0, .68), 'Support arms': ((0, 0, TENTZ), 0, .68), 'Sleeping mat': ((0, 0, TENTZ), 0, .68), 'Base frame': ((0, 0, TENTZ), 0, .68)}, note='Canvas tent on folding arms.')
 for o, n in r[1].items():
-    if o.get('grp') and o.get('label') in ('Tent fabric', 'Tent windows', 'Support arms'): slide(n, (0, 0, -960), 'roof')
+    if o.get('grp') and o.get('label') in ('Tent fabric', 'Tent windows', 'Support arms', 'Sleeping mat'): slide(n, (0, 0, -70 if o.get('label') == 'Sleeping mat' else -960), 'roof')
 b = P.place(BD, 'Exterior body', at(None, 0, 0, 0), (0, 0, UP), 0, .7, 'Painted panels, glass, lights and bumpers.')[0]; b['shell'] = 1
 for c, k, nm, sg, comp in ((DF, 'DOORF', 'Front door, left', 1, 'DOORF'), (DFR, 'DOORFR', 'Front door, right', -1, 'DOORF'), (DB, 'DOORB', 'Rear door, left', 1, 'DOORB'), (DBR, 'DOORBR', 'Rear door, right', -1, 'DOORB')):
     a = P.place(c, nm, at(None, *K.PLACE[k]), (0, 0, UP), 0, .7, 'Opens forwards on two hinges.', skip=('Window lift', 'Side-impact beam', 'Lock and hinges'))[0]; hinge(P, a, (0, 0, 1), -62*sg, 'doors', (2, 3)); a['shell'] = 1; a['comp'] = comp

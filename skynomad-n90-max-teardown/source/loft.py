@@ -1,6 +1,6 @@
 """Pop-up roof: hinged lid, canvas tent and folding arms, drawn raised as in the photos. Lines traced from the side photo."""
 from skin import *
-RAISED = [(2145., 1980.), (69., 2786.)]; ZB = 1826.               # underside of the raised lid: rear end, front end
+RAISED = [(2145., 1980.), (69., 2786.)]; ZB, ZT = 1797., 1826.               # underside of the raised lid: rear end, front end
 LID_L = math.hypot(RAISED[1][0]-RAISED[0][0], RAISED[1][1]-RAISED[0][1]); LA = math.atan2(RAISED[1][1]-RAISED[0][1], RAISED[0][0]-RAISED[1][0]); Y1_, Y0_ = 2094., 2094.-LID_L
 def _pivot():
     c, s = cos(-LA), sin(-LA); R = np.array([[c, -s], [s, c]]); return np.linalg.solve(np.eye(2)-R, np.array(RAISED[0])-R @ np.array([Y1_, ZB]))
@@ -10,7 +10,7 @@ def up_(b):
     T = RAISE @ Matrix.Translation((0, -LPOS[1], -LPOS[2])); b.v = [tuple(T @ Vector(p)) for p in b.v]
     if hasattr(b, 'n'): R3 = RAISE.to_3x3(); b.n = [tuple(R3 @ Vector(p)) for p in b.n]
     return b
-HWX = 705.
+HWX = 662.
 def lid():
     c = Comp('LID', 'Pop-up roof lid'); G = c.group; G('Roof shell', (0, 0, 420), 0, .7); G('Seal and edge'); G('Lining', (0, 0, -420), .1, .8); a = np.arange(Y0_-20, Y1_+20.1, 5.); bx = np.arange(-HWX-15, HWX+15.1, 5.); yy, xx = np.meshgrid(a, bx, indexing='ij'); d0 = np.minimum(np.minimum(yy-Y0_, Y1_-yy), HWX-np.abs(xx)); q = 130.
     dx, dy = np.clip(np.abs(xx)-(HWX-q), 0, None), np.clip(np.maximum(Y0_+q-yy, yy-(Y1_-q)), 0, None); d = np.where((dx > 0) & (dy > 0), q-np.hypot(dx, dy), d0); t = np.clip(d/130, -.2, 1); z = ZB+22+54*(1-(1-t)**2.2*np.sign(1-t))+14*(1-(xx/HWX)**2)
@@ -23,10 +23,10 @@ def lid():
     for x in (-540, 540):
         for y in (Y0_+190, Y1_-190): z_ = ZB+22+54+14*(1-(x/HWX)**2); turn(b, solid(17, 9, 2), 'trimdk', (x, y, z_-5), 'z', n=36); turn(b, ring_(11, 13, 1.2, .3), 'satdk', (x, y, z_+4), 'z', n=36)
     c.part('Roof shell', 'Ultrasonic roof sensors', up_(b), 0, 'Feel for low ceilings and branches while the car is parked. The photos do not show them, so their places are a guess.'+ILL_)
-    b = B(); hole = rrect(-300, Y0_+330, 300, Y0_+760, 40, 6); b.prism(r.buffer(-34).difference(hole), ZB+12, ZB+20, 'fabric', 'z'); b.prism(outline(hole.buffer(14), 14), ZB+2, ZB+14, 'satin', 'z'); c.part('Lining', 'Beige lid lining', up_(b), 1.5, 'Soft ceiling above the bed.'); b = B(); b.prism(hole.buffer(-1), ZB+10, ZB+15, 'ledw', 'z'); c.part('Lining', 'Ceiling light panel', up_(b), 0, 'The cutaway photo shows a bright panel here.')
+    b = B(); hole = rrect(-300, Y0_+330, 300, Y0_+760, 40, 6); b.prism(r.buffer(-34).difference(hole), ZB+28, ZB+36, 'fabric', 'z'); b.prism(outline(hole.buffer(14), 14), ZB+18, ZB+30, 'satin', 'z'); c.part('Lining', 'Beige lid lining', up_(b), 1.5, 'Soft ceiling above the bed.'); b = B(); b.prism(hole.buffer(-1), ZB+26, ZB+31, 'ledw', 'z'); c.part('Lining', 'Ceiling light panel', up_(b), 0, 'The cutaway photo shows a bright panel here.')
     b = B()
     for s_ in (-1, 1):
-        for y in (Y0_+640, Y1_-420): b.box(s_*640-24, s_*640+24, y-60, y+60, ZB-16, ZB+12, 'strut'); rod(b, (s_*640-14, y, ZB-20), (s_*640+14, y, ZB-20), 9, 'steel', 20)
+        for y in (Y0_+640, Y1_-420): b.box(s_*612-20, s_*612+20, y-60, y+60, ZB-16, ZB+12, 'strut'); rod(b, (s_*612-14, y, ZB-20), (s_*612+14, y, ZB-20), 9, 'steel', 20)
     c.part('Seal and edge', 'Arm brackets', up_(b), 1.2, 'The folding arms bolt on here.'); return c
 # ---------------------------------------------------------------- tent
 Y0B, Y1B, XB_, Y0T, Y1T, XT_ = -98., 1915., 590., 92., 1948., 575.; ztop = lambda y: RAISED[0][1]+(RAISED[0][0]-y)*math.tan(LA)-6
@@ -42,7 +42,7 @@ def wall(P00, P10, P01, P11, out, amp=6.):
     if np.sum(G.N[len(a)//2, 60]*o) < 0: G.N, G.sg = -G.N, -G.sg
     return G, W
 def tent():
-    c = Comp('TENT', 'Roof tent'); G = c.group; G('Tent fabric', (0, 0, 200), 0, .6); G('Tent windows', (0, 0, 200), 0, .6); G('Support arms', (0, 0, 760), .1, .8); G('Sleeping mat', (0, 0, -260), .1, .8); G('Base frame', (0, 0, -560), 0, .7); zb = ZB+4
+    c = Comp('TENT', 'Roof tent'); G = c.group; G('Tent fabric', (0, 0, 200), 0, .6); G('Tent windows', (0, 0, 200), 0, .6); G('Support arms', (0, 0, 760), .1, .8); G('Sleeping mat', (0, 0, -260), .1, .8); G('Base frame', (0, 0, -560), 0, .7); zb = ZT+4
     L, LW = wall((XB_, Y0B, zb), (XB_, Y1B, zb), (XT_, Y0T, ztop(Y0T)), (XT_, Y1T, ztop(Y1T)), (1, 0, 0)); F, FW = wall((-XB_, Y0B, zb), (XB_, Y0B, zb), (-XT_, Y0T, ztop(Y0T)), (XT_, Y0T, ztop(Y0T)), (0, -1, 0)); K, KW = wall((-XB_, Y1B, zb), (XB_, Y1B, zb), (-XT_, Y1T, ztop(Y1T)), (XT_, Y1T, ztop(Y1T)), (0, 1, 0))
     def sv(pts):
         out = []
@@ -60,10 +60,16 @@ def tent():
     for s_ in (-1, 1): [sweep(b, [Vector((s_*XB_, y0, zb)).lerp(Vector((s_*XT_, y1, ztop(y1))), t) for t in np.linspace(0, 1, 12)], tb, 'canvas') for y0, y1 in ((Y0B, Y0T), (Y1B, Y1T))]
     sweep(b, [(-XB_, Y0B, zb+16), (XB_, Y0B, zb+16), (XB_, Y1B, zb+16), (-XB_, Y1B, zb+16)], [(-5, -12), (5, -12), (5, 12), (-5, 12)], 'mesh', True); c.part('Tent fabric', 'Seams and hem', b, 0, 'Doubled cloth where the load is highest.', recalc=True)
     # folding arms, both sides
-    b = B(); X = 634; q = lambda px: sp_([px])[0]
+    b = B(); X = 614; q = lambda px: sp_([px])[0]
     def arm(p0, p1, w=26, x=X): (y0, z0), (y1, z1) = q(p0), q(p1); beam(b, (x, y0, z0), (x, y1, z1), 9, w, 'strut', 3, up=(0, 1, 0) if abs(z1-z0) > abs(y1-y0) else (0, 0, 1)); [rod(b, (x-12, y, z), (x+12, y, z), 11, 'steel', 20) for y, z in ((y0, z0), (y1, z1))]
     arm((403, 437), (447, 283)); arm((489, 438), (404, 403), 24, X-13); arm((180, 440), (237, 377), 22); arm((203, 396), (250, 416), 20, X-12); arm((249, 440), (249, 415), 22, X-12); y0, z0 = q((412, 400)); y1, z1 = q((437, 310)); rod(b, (X+16, y0, z0), (X+16, (y0+y1)/2, (z0+z1)/2), 11, 'arm', 24); rod(b, (X+16, (y0+y1)/2, (z0+z1)/2), (X+16, y1, z1), 5.5, 'nickel', 20); [rod(b, (X, y, z), (X+24, y, z), 7, 'steel', 16) for y, z in ((y0, z0), (y1, z1))]; pairb(c, 'Support arms', 'Folding arms', b, 1., 'Grey arms carry the lid. Gas springs help it up. In the car a motor drives them.')
     b = B(); m0, m1 = q((262, 436)), q((282, 440))
-    for s_ in (-1, 1): beam(b, (s_*622, -112, 1808), (s_*622, 1968, 1804), 44, 34, 'trimdk', 6); [beam(b, (s_*640, y, 1826), (s_*640, y+70, 1826), 34, 26, 'arm', 5) for y in (q((403, 437))[0]-35, q((489, 438))[0]-35, q((180, 440))[0]-35, q((249, 440))[0]-35)]; b.prism(rrect(*sorted((s_*604, s_*668))[:1], m1[0]-40, max(s_*604, s_*668), m0[0]+60, 14, 5), 1822, 1858, 'trimdk', 'z')
-    beam(b, (-620, -112, 1816), (620, -112, 1816), 44, 30, 'trimdk', 6); beam(b, (-620, 1950, 1806), (620, 1950, 1806), 44, 34, 'trimdk', 6); [beam(b, (-610, y, 1818), (610, y, 1818), 60, 14, 'body', 4) for y in (170, 1400)]; c.part('Base frame', 'Black base frame', b, 1.5, 'Rails and motor units that bolt the roof to the car.')
+    for s_ in (-1, 1): beam(b, (s_*608, -96, 1800), (s_*608, 1950, 1792), 36, 30, 'trimdk', 6); [beam(b, (s_*610, y, 1822), (s_*610, y+70, 1822), 32, 24, 'arm', 5) for y in (q((403, 437))[0]-35, q((489, 438))[0]-35, q((180, 440))[0]-35, q((249, 440))[0]-35)]; b.prism(rrect(*sorted((s_*588, s_*630))[:1], m1[0]-40, max(s_*588, s_*630), m0[0]+60, 14, 5), 1812, 1840, 'trimdk', 'z')
+    beam(b, (-606, -96, 1806), (606, -96, 1806), 36, 24, 'trimdk', 6); beam(b, (-606, 1950, 1792), (606, 1950, 1792), 36, 30, 'trimdk', 6); [beam(b, (-610, y, 1818), (610, y, 1818), 60, 14, 'body', 4) for y in (170, 1400)]; c.part('Base frame', 'Black base frame', b, 1.5, 'Rails and motor units that bolt the roof to the car.')
+    b = B(); o = rrect(Y0_, -HWX, Y1_, HWX, 130, 16).buffer(-9).exterior; q = []                       # closes the joint between the flat lid and the curved roof
+    for t in np.arange(200)/200:
+        y, x = o.interpolate(t, True).coords[0]; x = math.copysign(min(abs(x), float(edge_x(y))+3), x); q.append((x, y, float(hz(ROOFG, x, y)[0])))
+    top = ZB-13; V = []; c_ = (0, 990)
+    for x, y, z in q: k = 1-22/math.hypot(x, y-c_[1]); V += [(x, y, z-6), (x, y, max(top, z+3)), (x*k, c_[1]+(y-c_[1])*k, max(top, z+3)), (x*k, c_[1]+(y-c_[1])*k, z-6)]
+    n = len(q); b.add(V, [[i*4+j, i*4+(j+1) % 4, ((i+1) % n)*4+(j+1) % 4, ((i+1) % n)*4+j] for i in range(n) for j in range(4)], 'gloss'); c.part('Base frame', 'Roof surround', b, 0, 'Shaped to the curved roof. The lid closes on it, so no gap is left.'+ILL_, recalc=True, smooth=50)
     b = B(); [cushion(b, -556, 556, y0, y1, 1834, 1896, 'fabric', n=9) for y0, y1 in ((1352, 1880), (840, 1346))]; b.prism(rrect(-560, 840, 560, 1884, 30, 5), 1824, 1836, 'trimdk', 'z'); c.part('Sleeping mat', 'Sleeping mat', b, 0, 'Two-part mattress for the roof bed.'+ILL_, recalc=True, smooth=60); return c
