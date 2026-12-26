@@ -69,7 +69,7 @@
   "BONNET": "Opens from the nose on two gas struts. The underside is illustrative.",
   "HATCH": "Carries the light loop, rear window, spoiler and lettering.",
   "CABIN": "Seats, bed, cabinets and dashboard follow the cutaway photo. The steel structure is illustrative.",
-  "ENGINE": "The M15DRE engine, generator and inverter. Its insides are in the separate engine teardown.",
+  "ENGINE": "The complete M15DRE engine, generator and inverter with all moving parts. Hidden details are illustrative.",
   "POWER": "Fuel tank, rear motor and orange cables from the exploded photo. The parts inside the motor are illustrative.",
   "BATTERY": "The case follows the exploded photo. The cells inside and their number are illustrative.",
   "CHASSIS": "Air springs, brakes, front motor and exhaust, laid out as in the exploded photo. Hidden details are illustrative.",
@@ -194,8 +194,8 @@
    1
   ],
   "ENGINE": [
-   -0.55,
-   0.42,
+   -0.22,
+   0.36,
    1
   ],
   "POWER": [
@@ -223,7 +223,8 @@
   "roof": "Lower roof",
   "doors": "Open doors",
   "hood": "Open hood",
-  "hatch": "Open tailgate"
+  "hatch": "Open tailgate",
+  "cut": "Cutaway"
  },
  "vehicle": true,
  "spinOff": true,
@@ -319,5 +320,6 @@
    ],
    "zoom": 0.95
   }
- }
+ },
+ "runLabel": "Engine runs"
 }

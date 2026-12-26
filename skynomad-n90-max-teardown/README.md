@@ -1,6 +1,6 @@
 # Xiaomi SkyNomad N90 Max teardown
 
-An editable Blender model and an interactive 3D page of the SkyNomad N90 Max with its pop-up roof, built from the 9 pictures in `references/`. Its engine has a detailed teardown of its own in [`../m15dre-engine-teardown`](../m15dre-engine-teardown).
+An editable Blender model and an interactive 3D page of the SkyNomad N90 Max with its pop-up roof, built from the 9 pictures in `references/`. The complete engine is inside, with every moving part. It also has a project of its own in [`../m15dre-engine-teardown`](../m15dre-engine-teardown).
 
 | File | What it is |
 |---|---|
@@ -18,6 +18,7 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 - **Roof tent**, **Engine bay**, **Dashboard**, **Bed and cabinets**, **Rear lights** and **Underside** go straight to those angles and open the right parts.
 - **Take it apart** plays the teardown. The slider stops it anywhere.
 - **Lower roof**, **Open doors**, **Open hood**, **Open tailgate**, **See-through body** and **Wheels turn** work on the assembled car.
+- **Engine runs** starts and stops the engine. In the assembled car it runs while the hood is open, the body is see-through or the car is apart. The **Engine** tab adds **Cutaway**, which shows the pistons and valves at work.
 - The tabs open each component on its own, with its own exploded view.
 - Click a part to read what it does, hide it, or show only that part.
 - The Background buttons include green, for keying. Press **H** to hide all controls while recording.
@@ -27,6 +28,7 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 - Pick a scene at the top right: `00 Xiaomi SkyNomad N90 Max` is the whole car, the others are single components.
 - Press play to run the take-apart animation.
 - To pose it by hand, select the empty whose name starts with `EXPLODE_CONTROL` and open Object Properties > Custom Properties. `explode` pulls the car apart. In the assembled scene, `roof` lowers the pop-up roof, and `doors`, `hood` and `hatch` open the panels. All run from 0 to 1.
+- The engine runs when you press play. By hand, turn `engine_angle` (degrees) on the same empty. In the engine's own scene, `cut` opens it up.
 - If the sliders do nothing, allow Python when Blender asks on opening: the drivers need it.
 - Parts are ordinary named meshes with their own materials. 1 Blender unit is 1 cm.
 - `Left` and `Right` are named from the driver's seat, facing forward.
@@ -53,6 +55,7 @@ An editable Blender model and an interactive 3D page of the SkyNomad N90 Max wit
 | Second pair of characters on the tailgate | Garbled in the photo | Left out |
 
 **Illustrative (not visible in the pictures)**
+- Inside the engine: firing order, valve timing and most hidden parts. Its charge pipe and EGR cooler were added on request and only show when the engine is taken apart.
 - The bare body structure, door mechanism, underside of the hood, insides of the motors, battery cells and their number, screen content, mattress, suspension details and most of the underside.
 
 **Sources for the figures:** [CarNewsChina](https://carnewschina.com/2026/09/07/xiaomi-launches-skynomad-n90-max-featuring-a-native-electric-pop-up-roof-cabin/), [Electrek](https://electrek.co/2026/07/10/xiaomi-skynomad-n90-erev-suv), [ArenaEV](https://www.arenaev.com/xiaomi_skynomad_n90_max_2026-specs-1016.php), [CnEVPost](https://cnevpost.com/2026/07/10/xiaomi-sky-nomad-suvs-regulatory-filing/).
